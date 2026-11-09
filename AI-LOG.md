@@ -49,6 +49,101 @@ This log records assistant requests, resulting changes, and the checks reported 
 - **Changed** — The assistant organized the original build prompts, described the prototype and its limitations, and drafted this log from the conversation.
 - **Checks recorded** — The team names and student IDs came from the student's message. The final verification evidence will be added after the student runs the checks.
 
-## Final verification to record
+## 7. Documentation commit and final-check preparation
 
-Add the results for all three pages at 360, 768, and 1280 px with JavaScript disabled, the final W3C results, and the keyboard and accessibility checks. Record the specific fix or decision if a check finds a problem. Add screenshot paths and commit IDs once they exist.
+- **Tool** — ChatGPT.
+- **Request** — Keep the AI log and brief current during PA#2 and advise on the next step after the documentation commit.
+- **Changed** — The assistant added this entry and copied the original request into `brief.md` with an English translation. The student reported adding and committing the three documentation files.
+- **Checks recorded** — This exchange produced no new browser or W3C results. The next check is the complete three-page flow with JavaScript disabled, starting at 360 px. Evidence and any fixes will be recorded after testing.
+
+## 8. Review the 360 px test evidence
+
+- **Tool** — ChatGPT.
+- **Request** — Record the student's report that all three pages showed no issues at 360 px and review the supplied screenshots.
+- **Checks recorded** — The student reported a visual pass at 360 px for `index.html`, `review.html`, and `schedule.html`. The assistant reviewed the supplied sectional captures and saw no obvious horizontal clipping or overlapping in the areas shown. The review details sit below the list, and the two conflicting assignments are readable in the scheduling view.
+- **Changed** — Recorded the student-reported result in this log and appended the original message to `brief.md`. The 13 supplied images are sectional captures. The submission still needs one full-page capture per page at 360 px. The images do not establish JavaScript status, tap-target measurements, or validator results.
+
+## 9. Set the remaining viewport sizes
+
+- **Tool** — ChatGPT.
+- **Request** — Confirm whether 768 × 800 px and 1280 × 800 px are suitable for the remaining responsive checks.
+- **Changed** — Recorded 800 px as a convenient viewport height. The required widths are 768 and 1280 px, and full-page captures should include the whole document.
+- **Checks recorded** — No new test results were reported in this exchange.
+
+## 10. Review the 768 px and 1280 px test evidence
+
+- **Tool** — ChatGPT.
+- **Request** — Record the student's report that all three pages looked normal and did not overflow at 768 px and 1280 px.
+- **Checks recorded** — The student reported that `index.html`, `review.html`, and `schedule.html` had no visual overflow at both widths. The assistant reviewed 12 sectional screenshots. In the areas shown, the layout appears readable and there is no obvious horizontal clipping or overlap. The 1280 px review view shows the application list beside its detail panel. The schedule shows two cards per row at 768 px and three at 1280 px.
+- **Changed** — Added the student-reported checks and screenshot review to this log and the original message to `brief.md`. The supplied images show sections of the pages. Full-page captures, JavaScript state, console measurements, and HTML validator results have not been confirmed in this exchange.
+
+## 11. Verify the HTML validation results
+
+- **Tool** — ChatGPT.
+- **Request** — Review the three HTML validator screenshots and record that the student saved the responsive screenshots.
+- **Checks recorded** — The three supplied screenshots show Nu HTML Checker v26.11.9 results for `index.html`, `review.html`, and `schedule.html`. Each result reports zero errors and zero warnings. The student reported saving the responsive screenshots in the screenshot folder. The exact count and filenames of the responsive files in the repository have not been inspected.
+- **Changed** — Recorded the validation results and added the original message to `brief.md`. Use `checks/validator-index.png`, `checks/validator-review.png`, and `checks/validator-schedule.png` as evidence paths after saving the files under those names.
+
+## 12. Audit the evidence and draft the self-assessment
+
+- **Tool** — ChatGPT.
+- **Request** — Use the terminal output to identify submission evidence and prepare the self-assessment.
+- **Checks recorded** — The pasted directory listing contains three correctly named validator screenshots and 25 sectional responsive screenshots. None of the nine required unsuffixed full-page filenames appears in the listing. The Git output shows the rules commit and a separate commit for each page. `checks/` and `screenshots/` were untracked when the commands were run, and the listed history has no separate responsive-pass commit.
+- **Changed** — Drafted `SELF_ASSESSMENT_REPORT.md` with a provisional score of 84/100, linked the available evidence, and flagged what to revise after capturing the required images and committing the evidence.
+
+## 13. Clarify the screenshot deliverable
+
+- **Tool** — ChatGPT.
+- **Request** — Determine whether the 25 sectional screenshots can serve as the submission screenshots.
+- **Checks recorded** — The rubric specifies nine full-page captures, one per page at each required width, with JavaScript disabled for static pages.
+- **Changed** — Recorded that the sectional screenshots are supplementary visual evidence. The submission still needs the nine full-page files with the required names.
+
+## 14. Locate the full-page capture command
+
+- **Tool** — ChatGPT.
+- **Request** — Identify where to click in the supplied Chrome DevTools screenshot.
+- **Checks recorded** — The screenshot shows the DevTools menu with **Run command** visible above **More tools**.
+- **Changed** — Documented the route through **Run command** to **Capture full size screenshot**. No new full-page captures were supplied with this question.
+
+## 15. Review the full-page captures and prioritize final checks
+
+- **Tool** — ChatGPT.
+- **Request** — Review the new full-page screenshots and identify improvements that could raise the PA#2 score.
+- **Checks recorded** — The nine attached files cover all combinations of three pages and three labeled viewport widths. All show the page from its header to its footer. The mobile and desktop layouts differ as expected. The uploaded PNGs have been presented at varying pixel dimensions, so the filenames and layout are visual evidence, while the browser viewport, overflow, tap targets, and contrast still need independent measurement. The campaign setup shows only Front-End Web Development, but the review and schedule also reference Web Interface Testing.
+- **Changed** — Updated the self-assessment to cite the nine full-page filenames and raised the provisional responsive claim from 20/25 to 23/25. The provisional total is 87/100. Recommended aligning the advertised positions and running the final responsive and accessibility checks before committing the evidence.
+
+## 16. Record responsive console and form accessibility results
+
+- **Tool** — ChatGPT.
+- **Request** — Record the student's completed responsive checks and form-field accessibility check.
+- **Checks recorded** — The student reported that the responsive checks returned the expected results at the three target widths. The reported Console results matched the configured viewport widths and showed no horizontal overflow. The student also reported that the form inputs passed the accessibility check. Specific mobile target heights, a complete keyboard pass, and contrast ratios were not supplied separately.
+- **Changed** — Added the results to this log and updated the responsive claim to 24/25. The provisional total is 88/100. The evidence commit is still to be cited.
+
+## 17. Verify the evidence commit and finalize the score
+
+- **Tool** — ChatGPT.
+- **Request** — Use the final test-evidence commit to complete the self-assessment.
+- **Checks recorded** — The student's terminal output shows that commit `d8b57de` added nine full-page responsive screenshots and three Nu HTML Checker screenshots under the required filenames. The earlier log shows the rules commit and separate commits for the three pages.
+- **Changed** — Added `d8b57de` to the self-assessment as the dedicated responsive-pass commit. Raised the Git-history claim from 4/5 to 5/5 and finalized the self-assessed total at 89/100. This entry records the supplied Git output. It does not add new browser measurements.
+
+## 18. Strengthen the three-screen workflow
+
+- **Tool** — ChatGPT.
+- **Request** — Improve the implementation and evidence for the three linked screens criterion, previously self-assessed at 16/20.
+- **Checks recorded** — Compared the supplied PA#2 brief and the prototype. The campaign omitted Web Interface Testing, application details showed text in place of attached PDFs, and the resolution controls did not lead to the resolved schedule example.
+- **Changed** — Prepared a patch archive with both advertised positions, native Publish Campaign navigation to Review, five local fictional CV PDFs, and a route from the sample conflict and save actions to the resolved schedule and confirmation example. Updated `PROTOTYPE.md` to describe these behaviors. All examples remain static.
+- **Verification** — Checked the HTML source links and labels, matching position names, PDF contents and rendered PDF previews, schedule status counts, and ZIP contents. Browser interactions, responsive checks, and W3C validation for the revised HTML are pending. The earlier score and evidence refer to the version before this patch.
+
+## 19. Record the upgraded workflow test and refreshed evidence
+
+- **Tool** — ChatGPT.
+- **Request** — Record the successful workflow test and refreshed evidence, then prepare the commit instructions.
+- **Checks recorded** — The student reported that the upgraded three-screen flow worked and provided nine refreshed full-page screenshots for the three target widths. The Campaign captures show both positions. The new Nu HTML Checker captures for `index.html` and `review.html` visibly report zero errors and zero warnings. The new `schedule.html` capture ends before the result, so its outcome cannot be verified from that attachment.
+- **Changed** — Raised the provisional three-screen claim to 19/20 based on the reported workflow test and revised prototype evidence. The provisional total is 92/100. The upgraded evidence commit and the complete `schedule.html` validation screenshot are pending.
+
+## 20. Record the upgraded workflow commit
+
+- **Tool** — ChatGPT.
+- **Request** — Record the upgraded workflow commit and clarify whether the final three documentation files were included.
+- **Checks recorded** — The terminal output shows commit `f0ad3b8` on `feat/pa2-schedule`. The staging command selected the three pages, stylesheet, prototype guide, attachments, and screenshot folders. It did not list `AI-LOG.md`, `brief.md`, or `SELF_ASSESSMENT_REPORT.md`. The commit includes a replacement `checks/validator-schedule.png`. The terminal output does not show the validator result itself.
+- **Changed** — Cited `f0ad3b8` in the self-assessment and documented a separate commit for the three final documentation files.

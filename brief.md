@@ -97,3 +97,134 @@ rồi bạn làm trang tiếp theo đi
 English translation — “Go ahead and build the next page.”
 
 The preceding exchange established that the next page was `schedule.html`. It would use the shared stylesheet and English interface, carry over shortlisted applications CF-101, CF-103, and CF-104, and use the campaign's interview date of 23 Nov 2026. It also identified the pending review record and the shared applicant in CF-101 and CF-104.
+
+## 7. Maintain the documentation and start final checks
+
+```text
+từ giờ mỗi lần tui hỏi gì, thì bạn điều cập nhật lại ai-log với brief mới cho tui, giờ thì tui đã thêm 3 file và commit rồi thì giờ tui nên làm gì
+```
+
+English translation — “From now on, whenever I ask something, update the AI log and brief for me. I have added and committed the three files. What should I do next?”
+
+## 8. Report the 360 px browser check
+
+```text
+3 trang với 360px đều không có lỗi
+```
+
+English translation — “All three pages have no issues at 360 px.” The message included 13 sectional screenshots of the three pages.
+
+## 9. Confirm the viewport sizes
+
+```text
+768x800 với 1280x800 đúng không
+```
+
+English translation — “Are 768 × 800 and 1280 × 800 correct?”
+
+## 10. Report the 768 px and 1280 px browser checks
+
+```text
+768 với 1280 đều bình thường và không bị tràn
+```
+
+English translation — “Both 768 and 1280 look normal and have no overflow.” The message included 12 sectional screenshots of the three pages.
+
+## 11. Provide the HTML validation evidence
+
+```text
+3 ảnh check đây, và tui đã lưu các ảnh vào screenshot rồi
+```
+
+English translation — “Here are the three validation screenshots, and I have saved the images in the screenshot folder.” The message attached `index.png`, `review.png`, and `schedule.png` from the Nu HTML Checker.
+
+## 12. Supply the evidence and Git status
+
+The student supplied terminal output from the three requested repository commands.
+
+```powershell
+Get-ChildItem screenshots, checks -Name
+git log --oneline -15
+git status --short
+```
+
+The output identified the validator screenshots, the sectional responsive images, the rules and page commits, and the files still to be staged. The assistant used this evidence to draft the self-assessment.
+
+## 13. Clarify the screenshot deliverable
+
+```text
+nếu dùng 25 ảnh được không
+```
+
+English translation — “Can I use the 25 images?”
+
+## 14. Locate the full-page capture command
+
+```text
+nhấn ở đâu
+```
+
+English translation — “Where do I click?” The message included a screenshot of the open Chrome DevTools menu.
+
+## 15. Review the full-page captures and prioritize final checks
+
+```text
+tui đã làm thành các ảnh toàn trang, tui nên làm gì để hoàn thiện cho điểm cao hơn
+```
+
+English translation — “I have taken full-page screenshots. What else should I do to improve the submission and get a higher score?” The message included all nine full-page screenshots.
+
+## 16. Report the final responsive and form-field checks
+
+```text
+tui đã kiểm tra phần responsive kết quả nhận được như bạn nói, còn phần accesibility các ô  nhập đều ổn
+```
+
+English translation — “I ran the responsive checks and got the results you described. The form inputs were also fine in the accessibility check.”
+
+## 17. Provide the final test-evidence commit
+
+The student supplied the terminal output of these commands.
+
+```powershell
+git add screenshots/ checks/
+git diff --cached --stat
+git commit -m "test: record responsive and HTML validation evidence"
+git log -1 --oneline
+```
+
+The output shows that commit `d8b57de` added all nine responsive captures and all three HTML validation screenshots. This evidence was used to finalize the Git-history row.
+
+## 18. Improve the three linked screens criterion
+
+The student asked how to improve the three linked screens criterion from 16/20 and requested help with the implementation. Their message was:
+
+```text
+hiện tại thì tui thấy điểm phần
+
+| # | Criterion                                                  | Points claimed | Evidence and rationale |
+| - | ---------------------------------------------------------- | -------------: | ---------------------- |
+| 1 | Three linked screens that trace back to the ClubFlow brief |                |                        |
+
+chỉ có 16/20 tui muốn có thể lên được 20/20, bạn hãy giúp tui, và cho biết tui cần làm gì
+```
+
+English translation — “I see that the three linked screens criterion is only 16/20. I want to reach 20/20. Please help and tell me what to do.”
+
+## 19. Report upgraded test results and prepare the commit
+
+```text
+tui đã test phần 1, và tui đã làm lại và chụp lại phần 2, phần 1 đã ổn, giờ thì còn phần 3 commit nữa,
+```
+
+English translation — “I tested step 1 and it worked. I redid step 2 and took new screenshots. I still need to do step 3, the commit.” The message included nine refreshed full-page screenshots and three validator screenshots.
+
+## 20. Supply the upgraded workflow commit
+
+The terminal output reported `f0ad3b8` for the upgraded workflow and evidence. The student asked:
+
+```text
+mà hình như chưa commit 3 file ailog, brief, selff report
+```
+
+English translation — “It looks like I have not committed the three files AI log, brief, and self-assessment report.”
