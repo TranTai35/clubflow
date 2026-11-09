@@ -535,3 +535,132 @@ button:hover, .next-link:hover {
 .review-return {
   justify-self: start;
 }
+
+
+/* Interview Scheduling */
+.schedule-layout,
+.schedule-list {
+  display: grid;
+  gap: var(--s4);
+}
+
+.schedule-select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: var(--s2) var(--s3);
+  border: 1px solid var(--control-line);
+  border-radius: var(--s2);
+  color: var(--ink);
+  background: white;
+  font: inherit;
+}
+
+.schedule-select:focus-visible,
+.schedule-example summary:focus-visible {
+  outline: 3px solid #755019;
+  outline-offset: 2px;
+}
+
+.schedule-prototype-note {
+  margin-top: var(--s3);
+}
+
+.schedule-alert {
+  margin-top: var(--s4);
+  padding: var(--s3);
+  border: 1px solid #b87368;
+  border-radius: var(--s2);
+  background: #f8e8e3;
+}
+
+.schedule-alert strong {
+  color: #7b312b;
+}
+
+.schedule-list {
+  margin: var(--s4) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.schedule-item {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: var(--s2);
+  padding: var(--s4);
+  border: 1px solid var(--line);
+  border-radius: var(--s2);
+}
+
+.schedule-item-heading,
+.schedule-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s3);
+}
+
+.schedule-item h3 {
+  margin: 0;
+  font-size: 1.125rem;
+  line-height: 1.3;
+}
+
+.schedule-facts {
+  display: grid;
+  gap: var(--s2);
+  padding-block: var(--s2);
+  border-block: 1px solid var(--line);
+}
+
+.schedule-facts dt {
+  font-weight: 650;
+}
+
+.schedule-row-action {
+  justify-self: start;
+}
+
+.schedule-checklist {
+  padding-inline-start: var(--s5);
+}
+
+.schedule-layout button:disabled {
+  border-color: var(--control-line);
+  color: var(--muted);
+  background: var(--paper);
+  cursor: not-allowed;
+}
+
+.schedule-example {
+  margin-top: var(--s4);
+  padding-inline: var(--s3);
+  border: 1px solid var(--line);
+  border-radius: var(--s2);
+}
+
+.schedule-example summary {
+  min-height: 44px;
+  padding-block: var(--s3);
+  color: var(--accent);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.schedule-example[open] {
+  padding-bottom: var(--s3);
+}
+
+@media (min-width: 48rem) {
+  .schedule-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 64rem) {
+  .schedule-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
