@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tạo chiến dịch tuyển thành viên · ClubFlow</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Đến nội dung chính</a>
+  <header class="site-header">
+    <div class="container masthead">
+      <a class="wordmark" href="index.html"><span aria-hidden="true" class="brand-mark">C</span> ClubFlow</a>
+      <nav aria-label="Các bước tuyển thành viên">
+        <ol class="steps">
+          <li aria-current="step"><span>01</span> Tạo chiến dịch</li>
+          <li><span>02</span> Duyệt hồ sơ</li>
+          <li><span>03</span> Xếp lịch</li>
+        </ol>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="container">
+    <section class="hero" aria-labelledby="page-title">
+      <p class="eyebrow">Không gian ban điều hành <span aria-hidden="true">/</span> Bước 01</p>
+      <h1 id="page-title">Tạo chiến dịch<br class="hero-break"> tuyển thành viên</h1>
+      <p>Thiết lập thời gian nhận hồ sơ và mô tả các vị trí trước khi mở đơn cho sinh viên.</p>
+    </section>
+
+    <div class="workspace">
+      <form class="campaign-form" action="index.html#published" method="get">
+        <section class="panel" aria-labelledby="basics">
+          <div class="section-heading">
+            <span class="section-number" aria-hidden="true">01</span>
+            <div>
+              <h2 id="basics">Thông tin chiến dịch</h2>
+              <p>Các trường có dấu * là bắt buộc. Giờ hiển thị theo giờ Việt Nam (UTC+7).</p>
+            </div>
+          </div>
+          <div class="fields">
+            <div class="field">
+              <label for="campaign-name">Tên chiến dịch *</label>
+              <input id="campaign-name" type="text" value="Tuyển thành viên Ban Công nghệ và Phát triển sản phẩm 2026" required>
+            </div>
+            <div class="field">
+              <label for="host">Câu lạc bộ tổ chức *</label>
+              <input id="host" type="text" value="CLB Công nghệ HCMUS" required>
+            </div>
+            <div class="field wide">
+              <label for="description">Mô tả chiến dịch *</label>
+              <textarea id="description" rows="3" required>CLB Công nghệ HCMUS tìm thành viên mới cho các dự án web phục vụ sinh viên. Thành viên sẽ làm việc theo nhóm và tham gia các buổi hướng dẫn kỹ thuật hằng tuần.</textarea>
+            </div>
+            <div class="field">
+              <label for="opens">Ngày và giờ mở đơn *</label>
+              <input id="opens" type="datetime-local" value="2026-11-12T08:00" required>
+            </div>
+            <div class="field">
+              <label for="closes">Ngày và giờ đóng đơn *</label>
+              <input id="closes" type="datetime-local" value="2026-11-20T22:00" required>
+            </div>
+            <div class="field wide">
+              <label for="instructions">Hướng dẫn ứng tuyển *</label>
+              <textarea id="instructions" rows="3" required>Nộp CV dạng PDF tối đa 5 MB, viết tối đa 300 từ về lý do ứng tuyển và chọn khung giờ phỏng vấn bạn có thể tham gia.</textarea>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="positions">
+          <div class="section-heading">
+            <span class="section-number" aria-hidden="true">02</span>
+            <div>
+              <h2 id="positions">Ban và vị trí tuyển</h2>
+              <p>Ghi rõ công việc và tiêu chí để ứng viên chọn vị trí phù hợp.</p>
+            </div>
+          </div>
+          <fieldset>
+            <legend>Vị trí 01</legend>
+            <div class="fields position-fields">
+              <div class="field">
+                <label for="department">Tên ban *</label>
+                <input id="department" type="text" value="Ban Công nghệ" required>
+              </div>
+              <div class="field">
+                <label for="position">Tên vị trí *</label>
+                <input id="position" type="text" value="Phát triển giao diện web" required>
+              </div>
+              <div class="field">
+                <label for="quota">Chỉ tiêu *</label>
+                <input id="quota" type="number" min="1" step="1" value="6" required>
+              </div>
+              <div class="field wide">
+                <label for="duties">Mô tả công việc *</label>
+                <textarea id="duties" rows="2" required>Xây dựng các trang web của CLB và kiểm tra giao diện trên điện thoại.</textarea>
+              </div>
+              <div class="field wide">
+                <label for="requirements">Yêu cầu vị trí *</label>
+                <textarea id="requirements" rows="2" required>Biết HTML và CSS cơ bản, có thể tham gia một buổi họp nhóm mỗi tuần.</textarea>
+              </div>
+            </div>
+          </fieldset>
+        </section>
+
+        <section class="panel" aria-labelledby="interview-slots">
+          <div class="section-heading">
+            <span class="section-number" aria-hidden="true">03</span>
+            <div>
+              <h2 id="interview-slots">Khung giờ phỏng vấn</h2>
+              <p>Chọn một ngày sau khi đóng đơn. Ứng viên sẽ chọn các khung giờ mình có thể tham gia khi nộp hồ sơ.</p>
+            </div>
+          </div>
+          <div class="fields">
+            <div class="field wide">
+              <label for="interview-date">Ngày phỏng vấn *</label>
+              <input id="interview-date" type="date" value="2026-11-23" required>
+            </div>
+            <fieldset class="wide">
+              <legend>Khung giờ 01</legend>
+              <div class="fields">
+                <div class="field">
+                  <label for="slot-1-start">Giờ bắt đầu khung 01 *</label>
+                  <input id="slot-1-start" type="time" value="09:00" required>
+                </div>
+                <div class="field">
+                  <label for="slot-1-end">Giờ kết thúc khung 01 *</label>
+                  <input id="slot-1-end" type="time" value="09:20" required>
+                </div>
+              </div>
+            </fieldset>
+            <fieldset class="wide">
+              <legend>Khung giờ 02</legend>
+              <div class="fields">
+                <div class="field">
+                  <label for="slot-2-start">Giờ bắt đầu khung 02 *</label>
+                  <input id="slot-2-start" type="time" value="09:20" required>
+                </div>
+                <div class="field">
+                  <label for="slot-2-end">Giờ kết thúc khung 02 *</label>
+                  <input id="slot-2-end" type="time" value="09:40" required>
+                </div>
+              </div>
+            </fieldset>
+            <fieldset class="wide">
+              <legend>Khung giờ 03</legend>
+              <div class="fields">
+                <div class="field">
+                  <label for="slot-3-start">Giờ bắt đầu khung 03 *</label>
+                  <input id="slot-3-start" type="time" value="09:40" required>
+                </div>
+                <div class="field">
+                  <label for="slot-3-end">Giờ kết thúc khung 03 *</label>
+                  <input id="slot-3-end" type="time" value="10:00" required>
+                </div>
+              </div>
+            </fieldset>
+          </div>
+        </section>
+
+        <section class="panel form-end" aria-labelledby="campaign-actions">
+          <h2 id="campaign-actions">Hoàn tất thiết lập</h2>
+          <p>Các nút bên dưới minh họa thao tác trên nguyên mẫu.</p>
+          <div class="actions">
+            <button type="button" popovertarget="draft-note">Lưu bản nháp</button>
+            <button type="button" popovertarget="preview">Xem trước chiến dịch</button>
+            <button class="primary" type="submit">Xuất bản chiến dịch</button>
+          </div>
+          <p id="published" class="publish-note">Bạn đang xem trạng thái xuất bản minh họa. Mở Hồ sơ ứng tuyển để tiếp tục với dữ liệu mẫu.</p>
+        </section>
+      </form>
+
+      <aside class="sidebar" aria-labelledby="flow-title">
+        <section class="panel next-step">
+          <p class="eyebrow">Quy trình tuyển thành viên</p>
+          <h2 id="flow-title">Mốc chiến dịch mẫu</h2>
+          <dl class="timeline">
+            <div><dt>Mở đơn</dt><dd><time datetime="2026-11-12T08:00+07:00">08:00 · 12/11/2026</time></dd></div>
+            <div><dt>Đóng đơn</dt><dd><time datetime="2026-11-20T22:00+07:00">22:00 · 20/11/2026</time></dd></div>
+            <div><dt>Phỏng vấn</dt><dd><time datetime="2026-11-23">23/11/2026</time></dd></div>
+          </dl>
+          <p>Sau khi chiến dịch nhận hồ sơ, mở danh sách để duyệt từng hồ sơ.</p>
+          <a class="next-link" href="review.html">Hồ sơ ứng tuyển <span aria-hidden="true">→</span></a>
+        </section>
+      </aside>
+    </div>
+
+    <section class="panel popover" id="draft-note" popover aria-labelledby="draft-title">
+      <h2 id="draft-title">Lưu bản nháp</h2>
+      <p>Trong ClubFlow, bản nháp cho phép ban điều hành quay lại chỉnh sửa trước khi mở đơn. Nguyên mẫu chỉ minh họa thao tác này.</p>
+      <button type="button" popovertarget="draft-note" popovertargetaction="hide">Quay lại biểu mẫu</button>
+    </section>
+
+    <section class="panel popover" id="preview" popover aria-labelledby="preview-title">
+      <p class="eyebrow">Nội dung mẫu dành cho sinh viên</p>
+      <h2 id="preview-title">Tuyển thành viên Ban Công nghệ và Phát triển sản phẩm 2026</h2>
+      <p>CLB Công nghệ HCMUS tuyển 6 thành viên phát triển giao diện web. Nhận hồ sơ từ 08:00 ngày 12/11/2026 đến trước 22:00 ngày 20/11/2026 (giờ Việt Nam).</p>
+      <p>Chuẩn bị CV dạng PDF, phần trình bày lý do ứng tuyển và khung giờ bạn có thể tham gia phỏng vấn.</p>
+      <p>Khung giờ mẫu ngày 23/11/2026: 09:00–09:20, 09:20–09:40 hoặc 09:40–10:00.</p>
+      <button type="button" popovertarget="preview" popovertargetaction="hide">Đóng bản xem trước</button>
+    </section>
+  </main>
+
+  <footer class="container site-footer">ClubFlow <span aria-hidden="true">/</span> Tuyển thành viên</footer>
+</body>
+</html>
