@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Interview Scheduling · ClubFlow</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="container masthead">
+      <a class="wordmark" href="index.html"><span aria-hidden="true" class="brand-mark">C</span> ClubFlow</a>
+      <nav aria-label="Recruitment steps">
+        <ol class="steps">
+          <li><span>01</span> Create Campaign</li>
+          <li><span>02</span> Review Applications</li>
+          <li aria-current="step"><span>03</span> Schedule Interviews</li>
+        </ol>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="container">
+    <section class="hero" aria-labelledby="page-title">
+      <p class="eyebrow">Recruitment Team Workspace <span aria-hidden="true">/</span> Step 03</p>
+      <h1 id="page-title">Interview Scheduling</h1>
+      <p>Technology and Product Development Recruitment 2026 · HCMUS Technology Club.</p>
+    </section>
+
+    <div class="schedule-layout">
+      <div class="workspace">
+        <section class="panel" aria-labelledby="settings-title">
+          <div class="section-heading">
+            <span class="section-number" aria-hidden="true">01</span>
+            <div>
+              <h2 id="settings-title">Scheduling Settings</h2>
+              <p>Set the interview window in Vietnam time (UTC+7).</p>
+            </div>
+          </div>
+          <div class="fields">
+            <div class="field">
+              <label for="schedule-date">Interview date</label>
+              <input id="schedule-date" type="date" value="2026-11-23">
+            </div>
+            <div class="field">
+              <label for="schedule-duration">Duration per interview</label>
+              <select id="schedule-duration" class="schedule-select">
+                <option value="15">15 minutes</option>
+                <option value="20" selected>20 minutes</option>
+                <option value="30">30 minutes</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="schedule-start">Window starts</label>
+              <input id="schedule-start" type="time" value="09:00">
+            </div>
+            <div class="field">
+              <label for="schedule-end">Window ends</label>
+              <input id="schedule-end" type="time" value="10:00">
+            </div>
+          </div>
+          <div class="actions">
+            <button type="button" class="primary" popovertarget="generate-draft">Generate Draft Schedule</button>
+          </div>
+          <p class="schedule-prototype-note">The settings and assignment controls illustrate the workflow. The displayed draft uses a fixed sample.</p>
+        </section>
+
+        <aside class="panel next-step" aria-labelledby="campaign-status-title">
+          <p class="eyebrow">Campaign status</p>
+          <h2 id="campaign-status-title">Ready for Draft Scheduling</h2>
+          <dl class="timeline">
+            <div><dt>Applications closed</dt><dd><time datetime="2026-11-20T22:00+07:00">20 Nov 2026, 22:00</time></dd></div>
+            <div><dt>Interview date</dt><dd><time datetime="2026-11-23">23 Nov 2026</time></dd></div>
+          </dl>
+          <p>Three shortlisted applications can be scheduled. Application CF-102 is still pending review and is outside this draft.</p>
+          <a class="next-link" href="review.html">Back to Application Review</a>
+        </aside>
+      </div>
+
+      <section class="panel" id="draft" aria-labelledby="draft-title">
+        <div class="section-heading">
+          <span class="section-number" aria-hidden="true">02</span>
+          <div>
+            <h2 id="draft-title">Draft Timetable</h2>
+            <p>23 Nov 2026 · 09:00–10:00 · 20 minutes per interview</p>
+          </div>
+        </div>
+        <dl class="review-metrics schedule-counts">
+          <div><dt>Shortlisted</dt><dd>3</dd></div>
+          <div><dt>Proposed</dt><dd>0</dd></div>
+          <div><dt>Conflicts</dt><dd>2</dd></div>
+          <div><dt>Unassigned</dt><dd>1</dd></div>
+        </dl>
+        <div class="schedule-alert">
+          <p><strong>Applicant overlap.</strong> CF-101 and CF-104 belong to Nguyễn Hoàng Minh Anh and both occupy 09:00–09:20. Different rooms and interviewers do not resolve the applicant overlap.</p>
+        </div>
+        <ul class="schedule-list" aria-label="Draft interview assignments">
+          <li class="schedule-item" data-application="CF-101" data-status="Conflict">
+            <div class="schedule-item-heading">
+              <h3>Nguyễn Hoàng Minh Anh</h3>
+              <span class="review-status review-status--rejected">Conflict</span>
+            </div>
+            <p>CF-101 · Front-End Web Development</p>
+            <dl class="schedule-facts">
+              <div><dt>Time slot</dt><dd><time datetime="09:00">09:00</time>–<time datetime="09:20">09:20</time></dd></div>
+              <div><dt>Interviewer</dt><dd>Trần Quốc Huy</dd></div>
+              <div><dt>Room</dt><dd>Room A101</dd></div>
+            </dl>
+            <p><strong>Issue</strong> · Overlaps CF-104 for the same applicant.</p>
+            <button class="schedule-row-action" type="button" popovertarget="edit-cf-101" aria-label="Edit Assignment for CF-101">Edit Assignment</button>
+          </li>
+          <li class="schedule-item" data-application="CF-103" data-status="Unassigned">
+            <div class="schedule-item-heading">
+              <h3>Phạm Quốc Bảo</h3>
+              <span class="review-status">Unassigned</span>
+            </div>
+            <p>CF-103 · Front-End Web Development</p>
+            <dl class="schedule-facts">
+              <div><dt>Time slot</dt><dd>Not assigned</dd></div>
+              <div><dt>Interviewer</dt><dd>Not assigned</dd></div>
+              <div><dt>Room</dt><dd>Not assigned</dd></div>
+            </dl>
+            <p><strong>Issue</strong> · The applicant is available at 09:20, but no room is available for the full slot in this draft.</p>
+            <button class="schedule-row-action" type="button" popovertarget="edit-cf-103" aria-label="Assign Slot for CF-103">Assign Slot</button>
+          </li>
+          <li class="schedule-item" data-application="CF-104" data-status="Conflict">
+            <div class="schedule-item-heading">
+              <h3>Nguyễn Hoàng Minh Anh</h3>
+              <span class="review-status review-status--rejected">Conflict</span>
+            </div>
+            <p>CF-104 · Web Interface Testing</p>
+            <dl class="schedule-facts">
+              <div><dt>Time slot</dt><dd><time datetime="09:00">09:00</time>–<time datetime="09:20">09:20</time></dd></div>
+              <div><dt>Interviewer</dt><dd>Võ Thanh Mai</dd></div>
+              <div><dt>Room</dt><dd>Room A102</dd></div>
+            </dl>
+            <p><strong>Issue</strong> · Overlaps CF-101 for the same applicant.</p>
+            <button class="schedule-row-action" type="button" popovertarget="edit-cf-104" aria-label="Resolve Conflict for CF-104">Resolve Conflict</button>
+          </li>
+        </ul>
+        <div class="schedule-actions">
+          <button type="button" popovertarget="save-draft">Save Draft Changes</button>
+          <a class="next-link" href="data:text/csv;charset=utf-8,%EF%BB%BFApplication%20ID%2CApplicant%2CPosition%2CDate%2CStart%2CEnd%2CInterviewer%2CRoom%2CStatus%2CIssue%0D%0ACF-101%2CNguy%E1%BB%85n%20Ho%C3%A0ng%20Minh%20Anh%2CFront-End%20Web%20Development%2C2026-11-23%2C09%3A00%2C09%3A20%2CTr%E1%BA%A7n%20Qu%E1%BB%91c%20Huy%2CRoom%20A101%2CConflict%2COverlaps%20CF-104%20for%20the%20same%20applicant.%0D%0ACF-103%2CPh%E1%BA%A1m%20Qu%E1%BB%91c%20B%E1%BA%A3o%2CFront-End%20Web%20Development%2C2026-11-23%2C%2C%2C%2C%2CUnassigned%2C%22The%20applicant%20is%20available%20at%2009%3A20%2C%20but%20no%20room%20is%20available%20for%20the%20full%20slot%20in%20this%20draft.%22%0D%0ACF-104%2CNguy%E1%BB%85n%20Ho%C3%A0ng%20Minh%20Anh%2CWeb%20Interface%20Testing%2C2026-11-23%2C09%3A00%2C09%3A20%2CV%C3%B5%20Thanh%20Mai%2CRoom%20A102%2CConflict%2COverlaps%20CF-101%20for%20the%20same%20applicant.%0D%0A" download="clubflow-draft-timetable.csv">Export Draft CSV</a>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="confirmation-title">
+        <div class="section-heading">
+          <span class="section-number" aria-hidden="true">03</span>
+          <div>
+            <h2 id="confirmation-title">Confirm the Schedule</h2>
+            <p>Confirmation is blocked in the current draft.</p>
+          </div>
+        </div>
+        <ul class="schedule-checklist">
+          <li>Applications have closed.</li>
+          <li>Review CF-102 before confirming.</li>
+          <li>Resolve the two conflicting assignments and assign CF-103.</li>
+        </ul>
+        <button type="button" disabled>Confirm Current Draft</button>
+        <details class="schedule-example">
+          <summary>View a Resolved Schedule Example</summary>
+          <p>This separate example assumes CF-102 was reviewed and rejected, Room A102 became available for CF-103, and CF-104 moved to 09:40. All three shortlisted applications now have valid assignments.</p>
+        <ul class="schedule-list" aria-label="Resolved example interview assignments">
+          <li class="schedule-item" data-application="CF-101" data-status="Proposed">
+            <div class="schedule-item-heading">
+              <h3>Nguyễn Hoàng Minh Anh</h3>
+              <span class="review-status review-status--shortlisted">Proposed</span>
+            </div>
+            <p>CF-101 · Front-End Web Development</p>
+            <dl class="schedule-facts">
+              <div><dt>Time slot</dt><dd><time datetime="09:00">09:00</time>–<time datetime="09:20">09:20</time></dd></div>
+              <div><dt>Interviewer</dt><dd>Trần Quốc Huy</dd></div>
+              <div><dt>Room</dt><dd>Room A101</dd></div>
+            </dl>
+          </li>
+          <li class="schedule-item" data-application="CF-103" data-status="Proposed">
+            <div class="schedule-item-heading">
+              <h3>Phạm Quốc Bảo</h3>
+              <span class="review-status review-status--shortlisted">Proposed</span>
+            </div>
+            <p>CF-103 · Front-End Web Development</p>
+            <dl class="schedule-facts">
+              <div><dt>Time slot</dt><dd><time datetime="09:20">09:20</time>–<time datetime="09:40">09:40</time></dd></div>
+              <div><dt>Interviewer</dt><dd>Trần Quốc Huy</dd></div>
+              <div><dt>Room</dt><dd>Room A102</dd></div>
+            </dl>
+          </li>
+          <li class="schedule-item" data-application="CF-104" data-status="Proposed">
+            <div class="schedule-item-heading">
+              <h3>Nguyễn Hoàng Minh Anh</h3>
+              <span class="review-status review-status--shortlisted">Proposed</span>
+            </div>
+            <p>CF-104 · Web Interface Testing</p>
+            <dl class="schedule-facts">
+              <div><dt>Time slot</dt><dd><time datetime="09:40">09:40</time>–<time datetime="10:00">10:00</time></dd></div>
+              <div><dt>Interviewer</dt><dd>Võ Thanh Mai</dd></div>
+              <div><dt>Room</dt><dd>Room A102</dd></div>
+            </dl>
+          </li>
+        </ul>
+          <div class="schedule-actions">
+            <button class="primary" type="button" popovertarget="confirmed-example">Confirm Example Schedule</button>
+          </div>
+        </details>
+      </section>
+    </div>
+
+    <section class="panel popover" id="generate-draft" popover aria-labelledby="generate-title">
+      <h2 id="generate-title">Preview a Generated Draft</h2>
+      <p>In ClubFlow, generating a new draft replaces the existing draft after confirmation. This prototype opens the fixed sample timetable.</p>
+      <form action="schedule.html#draft" method="get">
+        <button class="primary" type="submit">View Sample Draft</button>
+      </form>
+      <button type="button" popovertarget="generate-draft" popovertargetaction="hide">Cancel</button>
+    </section>
+    <section class="panel popover" id="edit-cf-101" popover aria-labelledby="edit-cf-101-title">
+      <h2 id="edit-cf-101-title">Edit Assignment · CF-101</h2>
+      <p>This assignment can stay at 09:00 if CF-104 moves to a different slot. This example previews a possible change without saving it.</p>
+      <div class="field">
+        <label for="edit-cf-101-start">Start time</label>
+        <input id="edit-cf-101-start" type="time" value="09:00">
+      </div>
+      <div class="field">
+        <label for="edit-cf-101-interviewer">Interviewer</label>
+        <input id="edit-cf-101-interviewer" type="text" value="Trần Quốc Huy">
+      </div>
+      <div class="field">
+        <label for="edit-cf-101-room">Room</label>
+        <input id="edit-cf-101-room" type="text" value="Room A101">
+      </div>
+      <button type="button" popovertarget="edit-cf-101" popovertargetaction="hide">Back to Draft</button>
+    </section>
+    <section class="panel popover" id="edit-cf-103" popover aria-labelledby="edit-cf-103-title">
+      <h2 id="edit-cf-103-title">Assign Slot · CF-103</h2>
+      <p>Use this assignment once Room A102 becomes available. This example previews a possible change without saving it.</p>
+      <div class="field">
+        <label for="edit-cf-103-start">Start time</label>
+        <input id="edit-cf-103-start" type="time" value="09:20">
+      </div>
+      <div class="field">
+        <label for="edit-cf-103-interviewer">Interviewer</label>
+        <input id="edit-cf-103-interviewer" type="text" value="Trần Quốc Huy">
+      </div>
+      <div class="field">
+        <label for="edit-cf-103-room">Room</label>
+        <input id="edit-cf-103-room" type="text" value="Room A102">
+      </div>
+      <button type="button" popovertarget="edit-cf-103" popovertargetaction="hide">Back to Draft</button>
+    </section>
+    <section class="panel popover" id="edit-cf-104" popover aria-labelledby="edit-cf-104-title">
+      <h2 id="edit-cf-104-title">Resolve Conflict · CF-104</h2>
+      <p>Move this interview to 09:40 to avoid the overlap with CF-101. This example previews a possible change without saving it.</p>
+      <div class="field">
+        <label for="edit-cf-104-start">Start time</label>
+        <input id="edit-cf-104-start" type="time" value="09:40">
+      </div>
+      <div class="field">
+        <label for="edit-cf-104-interviewer">Interviewer</label>
+        <input id="edit-cf-104-interviewer" type="text" value="Võ Thanh Mai">
+      </div>
+      <div class="field">
+        <label for="edit-cf-104-room">Room</label>
+        <input id="edit-cf-104-room" type="text" value="Room A102">
+      </div>
+      <button type="button" popovertarget="edit-cf-104" popovertargetaction="hide">Back to Draft</button>
+    </section>
+    <section class="panel popover" id="save-draft" popover aria-labelledby="save-title">
+      <h2 id="save-title">Save Draft Changes</h2>
+      <p>Saving keeps the timetable in draft status. This prototype demonstrates the action without saving any edits.</p>
+      <button type="button" popovertarget="save-draft" popovertargetaction="hide">Back to Draft</button>
+    </section>
+
+    <section class="panel popover" id="confirmed-example" popover aria-labelledby="confirmed-title">
+      <h2 id="confirmed-title">Schedule Confirmed · Example</h2>
+      <p>In this example, all three interviews are confirmed for 23 Nov 2026. The timetable is read-only after confirmation.</p>
+      <dl class="timeline">
+        <div><dt>CF-101 · Room A101</dt><dd>09:00–09:20</dd></div>
+        <div><dt>CF-103 · Room A102</dt><dd>09:20–09:40</dd></div>
+        <div><dt>CF-104 · Room A102</dt><dd>09:40–10:00</dd></div>
+      </dl>
+      <button type="button" popovertarget="confirmed-example" popovertargetaction="hide">Close Example</button>
+    </section>
+  </main>
+
+  <footer class="container site-footer">ClubFlow <span aria-hidden="true">/</span> Recruitment</footer>
+</body>
+</html>
