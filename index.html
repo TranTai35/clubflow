@@ -29,7 +29,7 @@
     </section>
 
     <div class="workspace">
-      <form class="campaign-form" action="index.html#published" method="get">
+      <form class="campaign-form" action="review.html" method="get">
         <section class="panel" aria-labelledby="basics">
           <div class="section-heading">
             <span class="section-number" aria-hidden="true">01</span>
@@ -99,6 +99,31 @@
               </div>
             </div>
           </fieldset>
+          <fieldset>
+            <legend>Position 02</legend>
+            <div class="fields position-fields">
+              <div class="field">
+                <label for="department-02">Team name *</label>
+                <input id="department-02" type="text" value="Technology Team" required>
+              </div>
+              <div class="field">
+                <label for="position-02">Position title *</label>
+                <input id="position-02" type="text" value="Web Interface Testing" required>
+              </div>
+              <div class="field">
+                <label for="quota-02">Openings *</label>
+                <input id="quota-02" type="number" min="1" step="1" value="3" required>
+              </div>
+              <div class="field wide">
+                <label for="duties-02">Job description *</label>
+                <textarea id="duties-02" rows="2" required>Check recruitment forms and layouts on phones and desktops, then document any issues.</textarea>
+              </div>
+              <div class="field wide">
+                <label for="requirements-02">Position requirements *</label>
+                <textarea id="requirements-02" rows="2" required>Comfort testing websites in a browser and writing clear steps to reproduce issues.</textarea>
+              </div>
+            </div>
+          </fieldset>
         </section>
 
         <section class="panel" aria-labelledby="interview-slots">
@@ -158,13 +183,12 @@
 
         <section class="panel form-end" aria-labelledby="campaign-actions">
           <h2 id="campaign-actions">Finish Setup</h2>
-          <p>These actions demonstrate the prototype workflow.</p>
+          <p>Publish Campaign checks the required fields and opens the sample applications for this campaign.</p>
           <div class="actions">
             <button type="button" popovertarget="draft-note">Save Draft</button>
             <button type="button" popovertarget="preview">Preview Campaign</button>
             <button class="primary" type="submit">Publish Campaign</button>
           </div>
-          <p id="published" class="publish-note">This is the sample published state. Open Applications to continue with sample data.</p>
         </section>
       </form>
 
@@ -192,7 +216,7 @@
     <section class="panel popover" id="preview" popover aria-labelledby="preview-title">
       <p class="eyebrow">Sample Student View</p>
       <h2 id="preview-title">Technology and Product Development Recruitment 2026</h2>
-      <p>HCMUS Technology Club has six openings in Front-End Web Development. Applications open at 08:00 on 12 Nov 2026 and close at 22:00 on 20 Nov 2026, Vietnam time.</p>
+      <p>HCMUS Technology Club has six openings in Front-End Web Development and three in Web Interface Testing. Applications open at 08:00 on 12 Nov 2026 and close at 22:00 on 20 Nov 2026, Vietnam time.</p>
       <p>Prepare a PDF CV and a statement of purpose, and note which interview slots you can attend.</p>
       <p>Sample slots for 23 Nov 2026 are 09:00–09:20, 09:20–09:40, and 09:40–10:00.</p>
       <button type="button" popovertarget="preview" popovertargetaction="hide">Close Preview</button>
