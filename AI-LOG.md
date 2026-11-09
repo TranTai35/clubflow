@@ -147,3 +147,10 @@ This log records assistant requests, resulting changes, and the checks reported 
 - **Request** — Record the upgraded workflow commit and clarify whether the final three documentation files were included.
 - **Checks recorded** — The terminal output shows commit `f0ad3b8` on `feat/pa2-schedule`. The staging command selected the three pages, stylesheet, prototype guide, attachments, and screenshot folders. It did not list `AI-LOG.md`, `brief.md`, or `SELF_ASSESSMENT_REPORT.md`. The commit includes a replacement `checks/validator-schedule.png`. The terminal output does not show the validator result itself.
 - **Changed** — Cited `f0ad3b8` in the self-assessment and documented a separate commit for the three final documentation files.
+
+## 21. Audit the submission ZIP
+
+- **Tool** — ChatGPT.
+- **Request** — Check the completed submission ZIP after replacing the Schedule validator screenshot.
+- **Checks recorded** — Opened the supplied ZIP and verified its integrity, the `clubflow/` folder, Git history through documentation commit `509903d`, the three HTML pages, stylesheet, documentation, five local CV PDFs, nine full-page screenshots, and three validator screenshots. The relative links and in-page fragment targets resolve in the extracted files. All three validator captures visibly show zero errors and zero warnings.
+- **Changed** — Updated the self-assessment to reflect the confirmed Schedule result, retaining the total of 92/100. The supplied ZIP still contains the earlier wording and should be recreated after the updated documents are committed.

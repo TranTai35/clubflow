@@ -228,3 +228,12 @@ mà hình như chưa commit 3 file ailog, brief, selff report
 ```
 
 English translation — “It looks like I have not committed the three files AI log, brief, and self-assessment report.”
+
+## 21. Request a final submission ZIP audit
+
+```text
+đã sửa đungs `validator-schedule.png`   rồi,
+bạn kiểm tra lại file đúng chưa
+```
+
+English translation — “I fixed `validator-schedule.png`. Please check whether the submission file is correct.” The message included the final submission ZIP for inspection.
