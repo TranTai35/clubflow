@@ -2,6 +2,8 @@
 
 Dùng tài liệu này khi xây dựng `review.html` và `schedule.html`. Lấy `index.html` làm mẫu về nhận diện và cấu trúc chung, lấy `styles.css` làm nguồn cho màu, chữ, khoảng cách và component. Yêu cầu nghiệp vụ của từng màn nằm trong đặc tả ClubFlow và rubric PA#2.
 
+Viết nội dung hiển thị, nhãn biểu mẫu và nhãn trợ năng bằng tiếng Anh. Giữ nguyên dấu trong tên riêng tiếng Việt.
+
 ## 1. Nhận diện
 
 Giao diện dành cho ban tuyển dụng. Dùng nền kem, thẻ nền sáng viền mảnh, chữ xanh đậm và một điểm nhấn xanh ở thao tác chính. Tiêu đề lớn dùng Georgia, còn nội dung, nhãn, nút và bảng dùng font hệ thống.
@@ -28,12 +30,12 @@ Giao diện dành cho ban tuyển dụng. Dùng nền kem, thẻ nền sáng vi�
 | Khu vực | Class và quy tắc |
 |---|---|
 | Đầu trang | Dùng `.site-header` → `.container.masthead`, logo `.wordmark` và dấu chữ **C** với `.brand-mark`. Logo về `index.html`. |
-| Tiến trình | Dùng `.steps` theo thứ tự **01 Tạo chiến dịch**, **02 Duyệt hồ sơ**, **03 Xếp lịch**. Chỉ bước của trang hiện tại mang `aria-current="step"`. |
+| Tiến trình | Dùng `.steps` theo thứ tự **01 Create Campaign**, **02 Review Applications**, **03 Schedule Interviews**. Chỉ bước của trang hiện tại mang `aria-current="step"`. |
 | Nội dung chính | Dùng `<main id="main" class="container">` và liên kết bỏ qua đầu trang `.skip-link`. |
-| Mở đầu trang | Dùng `.hero` gồm dòng `.eyebrow`, một `h1` mô tả đúng màn hình và một câu mô tả ngắn. Ví dụ `Không gian ban điều hành / Bước 02`. |
+| Mở đầu trang | Dùng `.hero` gồm dòng `.eyebrow`, một `h1` mô tả đúng màn hình và một câu mô tả ngắn. Ví dụ `Recruitment Team Workspace / Step 02`. |
 | Khối nội dung | Dùng `.panel`. Với phần đánh số, dùng `.section-heading` và `.section-number` trước tiêu đề `h2`. |
 | Nút và liên kết | Dùng `.actions` cho nhóm nút, `.primary` cho hành động chính, `.next-link` cho liên kết sang màn khác. Dùng `button` cho thao tác và `a href` cho điều hướng. |
-| Chân trang | Dùng `.container.site-footer` với dòng **ClubFlow / Tuyển thành viên** như trang đầu. |
+| Chân trang | Dùng `.container.site-footer` với dòng **ClubFlow / Recruitment** như trang đầu. |
 
 Mỗi trang liên kết đến cùng tệp `styles.css`.
 
@@ -57,8 +59,8 @@ Giữ chiều rộng linh hoạt bằng grid hoặc flex, cho phép chữ và nh
 
 | Trang | Cách giữ cùng phong cách |
 |---|---|
-| `review.html` | Đánh dấu bước 02 và dùng tiêu đề **Duyệt hồ sơ**. Đặt thống kê, bộ lọc và danh sách vào các `.panel`. Nếu đặt chi tiết cạnh danh sách trên desktop, chuyển chi tiết xuống dưới ở màn hẹp để cả hai phần đọc được. Dùng nhãn chữ cho **Chờ duyệt**, **Qua vòng CV**, **Loại ở vòng CV**. Liên kết bước tiếp theo trỏ đến `schedule.html`. |
-| `schedule.html` | Đánh dấu bước 03 và dùng tiêu đề **Xếp lịch phỏng vấn**. Giữ cùng kiểu thẻ cho thiết lập lịch, bảng lịch và phần tóm tắt. Dùng nhãn chữ **Đề xuất**, **Chưa xếp**, **Xung đột** hoặc **Đã xác nhận**. Dùng cùng chiến dịch và ngày phỏng vấn mẫu **23/11/2026** từ `index.html`. |
+| `review.html` | Đánh dấu bước 02 và dùng tiêu đề **Application Review**. Đặt thống kê, bộ lọc và danh sách vào các `.panel`. Nếu đặt chi tiết cạnh danh sách trên desktop, chuyển chi tiết xuống dưới ở màn hẹp để cả hai phần đọc được. Dùng nhãn chữ cho **Pending Review**, **Shortlisted**, **Rejected**. Liên kết bước tiếp theo trỏ đến `schedule.html`. |
+| `schedule.html` | Đánh dấu bước 03 và dùng tiêu đề **Interview Scheduling**. Giữ cùng kiểu thẻ cho thiết lập lịch, bảng lịch và phần tóm tắt. Dùng nhãn chữ **Proposed**, **Unassigned**, **Conflict** hoặc **Confirmed**. Dùng cùng chiến dịch và ngày phỏng vấn mẫu **23/11/2026** từ `index.html`. |
 
 ## 5. Kiểm tra trước khi ghép trang
 
@@ -76,7 +78,7 @@ schedule.html] using static HTML and the shared styles.css. Match the
 existing header, step indicator, hero typography, panel treatment,
 spacing, and button hierarchy. Mark this screen as the current step.
 Reuse the existing classes and CSS variables, and add page-specific
-classes only where the screen needs them. Use realistic Vietnamese
+classes only where the screen needs them. Write all UI text in English. Use realistic
 sample content and relative navigation links. Use semantic HTML,
 visible form labels, text status labels, and visible keyboard focus.
 Check the page at 360, 768, and 1280 px with JavaScript disabled.

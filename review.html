@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Application Review · ClubFlow</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="container masthead">
+      <a class="wordmark" href="index.html"><span aria-hidden="true" class="brand-mark">C</span> ClubFlow</a>
+      <nav aria-label="Recruitment steps">
+        <ol class="steps">
+          <li><span>01</span> Create Campaign</li>
+          <li aria-current="step"><span>02</span> Review Applications</li>
+          <li><span>03</span> Schedule Interviews</li>
+        </ol>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="container">
+    <section class="hero" aria-labelledby="page-title">
+      <p class="eyebrow">Recruitment Team Workspace <span aria-hidden="true">/</span> Step 02</p>
+      <h1 id="page-title">Application Review</h1>
+      <p>Technology and Product Development Recruitment 2026 · HCMUS Technology Club.</p>
+    </section>
+
+    <section class="panel review-summary" aria-labelledby="review-summary-title">
+      <div class="section-heading">
+        <span class="section-number" aria-hidden="true">01</span>
+        <div>
+          <h2 id="review-summary-title">Application Overview</h2>
+          <p>Totals for the entire campaign. Applications close at <time datetime="2026-11-20T22:00+07:00">22:00 on 20 Nov 2026</time> (Vietnam time).</p>
+        </div>
+      </div>
+      <dl class="review-metrics">
+        <div><dt>Total applications</dt><dd>5</dd></div>
+        <div><dt>Unique applicants</dt><dd>4</dd></div>
+        <div><dt>Pending Review</dt><dd>1</dd></div>
+        <div><dt>Shortlisted</dt><dd>3</dd></div>
+        <div><dt>Rejected</dt><dd>1</dd></div>
+      </dl>
+    </section>
+
+    <div class="workspace review-workspace">
+      <section class="panel review-list" aria-labelledby="applications-title">
+        <div class="section-heading">
+          <span class="section-number" aria-hidden="true">02</span>
+          <div>
+            <h2 id="applications-title">Application List</h2>
+            <p>Each application is for one position. Submission times are in Vietnam time.</p>
+          </div>
+        </div>
+        <div class="fields">
+          <div class="field wide">
+            <label for="application-search">Search by applicant name or application ID</label>
+            <input id="application-search" type="search" placeholder="For example, CF-104" aria-describedby="search-note">
+            <p id="search-note">This search field is a mock-up. Use Ctrl+F to search the sample list.</p>
+          </div>
+          <div class="field">
+            <label for="position-filter">Position</label>
+            <select id="position-filter">
+              <option value="all">All positions</option>
+              <option value="frontend">Front-End Web Development</option>
+              <option value="qa">Web Interface Testing</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="status-filter">Screening status</label>
+            <select id="status-filter">
+              <option value="all">All statuses</option>
+              <option value="pending">Pending Review</option>
+              <option value="shortlisted">Shortlisted</option>
+              <option value="rejected">Rejected</option>
+            </select>
+          </div>
+        </div>
+
+        <ul class="review-entries" aria-label="Sample applications">
+            <li class="review-entry" data-position="frontend" data-status="shortlisted">
+              <div class="review-entry-top">
+                <h3>Nguyễn Hoàng Minh Anh</h3>
+                <span class="review-status review-status--shortlisted">Shortlisted</span>
+              </div>
+              <p>Front-End Web Development · CF-101</p>
+              <p>Submitted at <time datetime="2026-11-14T09:15+07:00">09:15 · 14 Nov 2026</time></p>
+              <a class="next-link review-open" href="#cf-101">View Application <span>CF-101</span></a>
+            </li>
+            <li class="review-entry" data-position="frontend" data-status="pending">
+              <div class="review-entry-top">
+                <h3>Trần Nguyễn Thảo Linh</h3>
+                <span class="review-status review-status--pending">Pending Review</span>
+              </div>
+              <p>Front-End Web Development · CF-102</p>
+              <p>Submitted at <time datetime="2026-11-15T11:40+07:00">11:40 · 15 Nov 2026</time></p>
+              <a class="next-link review-open" href="#cf-102">View Application <span>CF-102</span></a>
+            </li>
+            <li class="review-entry" data-position="frontend" data-status="shortlisted">
+              <div class="review-entry-top">
+                <h3>Phạm Quốc Bảo</h3>
+                <span class="review-status review-status--shortlisted">Shortlisted</span>
+              </div>
+              <p>Front-End Web Development · CF-103</p>
+              <p>Submitted at <time datetime="2026-11-16T13:25+07:00">13:25 · 16 Nov 2026</time></p>
+              <a class="next-link review-open" href="#cf-103">View Application <span>CF-103</span></a>
+            </li>
+            <li class="review-entry" data-position="qa" data-status="shortlisted">
+              <div class="review-entry-top">
+                <h3>Nguyễn Hoàng Minh Anh</h3>
+                <span class="review-status review-status--shortlisted">Shortlisted</span>
+              </div>
+              <p>Web Interface Testing · CF-104</p>
+              <p>Submitted at <time datetime="2026-11-17T16:05+07:00">16:05 · 17 Nov 2026</time></p>
+              <a class="next-link review-open" href="#cf-104">View Application <span>CF-104</span></a>
+            </li>
+            <li class="review-entry" data-position="qa" data-status="rejected">
+              <div class="review-entry-top">
+                <h3>Lê Bảo Ngọc</h3>
+                <span class="review-status review-status--rejected">Rejected</span>
+              </div>
+              <p>Web Interface Testing · CF-105</p>
+              <p>Submitted at <time datetime="2026-11-19T19:30+07:00">19:30 · 19 Nov 2026</time></p>
+              <a class="next-link review-open" href="#cf-105">View Application <span>CF-105</span></a>
+            </li>
+        </ul>
+        <p class="review-no-results">No sample applications match these filters.</p>
+      </section>
+
+      <section class="panel review-details" aria-labelledby="review-details-title">
+        <div class="section-heading">
+          <span class="section-number" aria-hidden="true">03</span>
+          <div>
+            <h2 id="review-details-title">Application Details</h2>
+            <p>Recruitment team only.</p>
+          </div>
+        </div>
+        <p class="review-empty">Select <strong>View Application</strong> in the list to read the CV, statement of purpose, and notes.</p>
+        <p class="review-decision-note" id="review-decision-note">This prototype demonstrates the review process. It does not save notes or decisions.</p>
+          <article class="review-detail" id="cf-101" tabindex="-1" aria-labelledby="cf-101-name">
+            <h3 id="cf-101-name">Nguyễn Hoàng Minh Anh</h3>
+            <p>CF-101 · Front-End Web Development</p>
+            <p><span class="review-status review-status--shortlisted">Shortlisted</span></p>
+            <dl class="review-meta">
+              <div><dt>Sample student ID</dt><dd>24127028</dd></div>
+              <div><dt>Submitted at</dt><dd><time datetime="2026-11-14T09:15+07:00">09:15 · 14 Nov 2026</time></dd></div>
+            </dl>
+            <details class="review-cv">
+              <summary>View Sample CV · CF-101</summary>
+              <p>Built a course information website with a team using HTML and CSS. Responsible for the mobile layout.</p>
+              <p>Sample CV preview shown as text.</p>
+            </details>
+            <section class="review-sop" aria-labelledby="cf-101-sop">
+              <h4 id="cf-101-sop">Statement of Purpose (SOP)</h4>
+              <p>I want to build interfaces that are easy for students to use and learn how to give feedback while working on a team.</p>
+            </section>
+            <div class="field">
+              <label for="cf-101-note">Internal Notes · CF-101</label>
+              <textarea id="cf-101-note" rows="3" aria-describedby="review-decision-note"></textarea>
+            </div>
+            <div class="actions">
+              <button class="primary" type="button" popovertarget="demo-shortlist" aria-describedby="review-decision-note">Shortlist</button>
+              <button type="button" popovertarget="demo-reject" aria-describedby="review-decision-note">Reject</button>
+            </div>
+            <a class="next-link review-return" href="#applications-title">Back to Application List</a>
+          </article>
+
+          <article class="review-detail" id="cf-102" tabindex="-1" aria-labelledby="cf-102-name">
+            <h3 id="cf-102-name">Trần Nguyễn Thảo Linh</h3>
+            <p>CF-102 · Front-End Web Development</p>
+            <p><span class="review-status review-status--pending">Pending Review</span></p>
+            <dl class="review-meta">
+              <div><dt>Sample student ID</dt><dd>24127039</dd></div>
+              <div><dt>Submitted at</dt><dd><time datetime="2026-11-15T11:40+07:00">11:40 · 15 Nov 2026</time></dd></div>
+            </dl>
+            <details class="review-cv">
+              <summary>View Sample CV · CF-102</summary>
+              <p>Designed an event registration form for a course assignment using HTML and CSS.</p>
+              <p>Sample CV preview shown as text.</p>
+            </details>
+            <section class="review-sop" aria-labelledby="cf-102-sop">
+              <h4 id="cf-102-sop">Statement of Purpose (SOP)</h4>
+              <p>I want to practice designing clear forms for new students.</p>
+            </section>
+            <div class="field">
+              <label for="cf-102-note">Internal Notes · CF-102</label>
+              <textarea id="cf-102-note" rows="3" aria-describedby="review-decision-note"></textarea>
+            </div>
+            <div class="actions">
+              <button class="primary" type="button" popovertarget="demo-shortlist" aria-describedby="review-decision-note">Shortlist</button>
+              <button type="button" popovertarget="demo-reject" aria-describedby="review-decision-note">Reject</button>
+            </div>
+            <a class="next-link review-return" href="#applications-title">Back to Application List</a>
+          </article>
+
+          <article class="review-detail" id="cf-103" tabindex="-1" aria-labelledby="cf-103-name">
+            <h3 id="cf-103-name">Phạm Quốc Bảo</h3>
+            <p>CF-103 · Front-End Web Development</p>
+            <p><span class="review-status review-status--shortlisted">Shortlisted</span></p>
+            <dl class="review-meta">
+              <div><dt>Sample student ID</dt><dd>24127067</dd></div>
+              <div><dt>Submitted at</dt><dd><time datetime="2026-11-16T13:25+07:00">13:25 · 16 Nov 2026</time></dd></div>
+            </dl>
+            <details class="review-cv">
+              <summary>View Sample CV · CF-103</summary>
+              <p>Built an event landing page and tested its layout at several screen sizes.</p>
+              <p>Sample CV preview shown as text.</p>
+            </details>
+            <section class="review-sop" aria-labelledby="cf-103-sop">
+              <h4 id="cf-103-sop">Statement of Purpose (SOP)</h4>
+              <p>I want to help build event information pages and improve how I work with a team.</p>
+            </section>
+            <div class="field">
+              <label for="cf-103-note">Internal Notes · CF-103</label>
+              <textarea id="cf-103-note" rows="3" aria-describedby="review-decision-note"></textarea>
+            </div>
+            <div class="actions">
+              <button class="primary" type="button" popovertarget="demo-shortlist" aria-describedby="review-decision-note">Shortlist</button>
+              <button type="button" popovertarget="demo-reject" aria-describedby="review-decision-note">Reject</button>
+            </div>
+            <a class="next-link review-return" href="#applications-title">Back to Application List</a>
+          </article>
+
+          <article class="review-detail" id="cf-104" tabindex="-1" aria-labelledby="cf-104-name">
+            <h3 id="cf-104-name">Nguyễn Hoàng Minh Anh</h3>
+            <p>CF-104 · Web Interface Testing</p>
+            <p><span class="review-status review-status--shortlisted">Shortlisted</span></p>
+            <dl class="review-meta">
+              <div><dt>Sample student ID</dt><dd>24127028</dd></div>
+              <div><dt>Submitted at</dt><dd><time datetime="2026-11-17T16:05+07:00">16:05 · 17 Nov 2026</time></dd></div>
+            </dl>
+            <details class="review-cv">
+              <summary>View Sample CV · CF-104</summary>
+              <p>Wrote a test checklist for a registration form and documented mobile layout issues.</p>
+              <p>Sample CV preview shown as text.</p>
+            </details>
+            <section class="review-sop" aria-labelledby="cf-104-sop">
+              <h4 id="cf-104-sop">Statement of Purpose (SOP)</h4>
+              <p>I want to learn how to write test cases and report issues clearly to developers.</p>
+            </section>
+            <div class="field">
+              <label for="cf-104-note">Internal Notes · CF-104</label>
+              <textarea id="cf-104-note" rows="3" aria-describedby="review-decision-note"></textarea>
+            </div>
+            <div class="actions">
+              <button class="primary" type="button" popovertarget="demo-shortlist" aria-describedby="review-decision-note">Shortlist</button>
+              <button type="button" popovertarget="demo-reject" aria-describedby="review-decision-note">Reject</button>
+            </div>
+            <a class="next-link review-return" href="#applications-title">Back to Application List</a>
+          </article>
+
+          <article class="review-detail" id="cf-105" tabindex="-1" aria-labelledby="cf-105-name">
+            <h3 id="cf-105-name">Lê Bảo Ngọc</h3>
+            <p>CF-105 · Web Interface Testing</p>
+            <p><span class="review-status review-status--rejected">Rejected</span></p>
+            <dl class="review-meta">
+              <div><dt>Sample student ID</dt><dd>24127086</dd></div>
+              <div><dt>Submitted at</dt><dd><time datetime="2026-11-19T19:30+07:00">19:30 · 19 Nov 2026</time></dd></div>
+            </dl>
+            <details class="review-cv">
+              <summary>View Sample CV · CF-105</summary>
+              <p>Helped test an activity registration prototype for a group assignment.</p>
+              <p>Sample CV preview shown as text.</p>
+            </details>
+            <section class="review-sop" aria-labelledby="cf-105-sop">
+              <h4 id="cf-105-sop">Statement of Purpose (SOP)</h4>
+              <p>I am interested in testing navigation and usability on phones.</p>
+            </section>
+            <div class="field">
+              <label for="cf-105-note">Internal Notes · CF-105</label>
+              <textarea id="cf-105-note" rows="3" aria-describedby="review-decision-note"></textarea>
+            </div>
+            <div class="actions">
+              <button class="primary" type="button" popovertarget="demo-shortlist" aria-describedby="review-decision-note">Shortlist</button>
+              <button type="button" popovertarget="demo-reject" aria-describedby="review-decision-note">Reject</button>
+            </div>
+            <a class="next-link review-return" href="#applications-title">Back to Application List</a>
+          </article>
+      </section>
+    </div>
+
+    <section class="panel next-step" aria-labelledby="review-next-title">
+      <p class="eyebrow">Step 03</p>
+      <h2 id="review-next-title">Move to Interview Scheduling</h2>
+      <p>Three shortlisted applications are ready for draft scheduling. Review the remaining pending application before confirming the schedule.</p>
+      <div class="review-navigation">
+        <a class="next-link" href="index.html">Back to Campaign Setup</a>
+        <a class="next-link primary" href="schedule.html">Continue to Interview Scheduling <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+
+    <section class="panel popover" id="demo-shortlist" popover aria-labelledby="demo-shortlist-title">
+      <h2 id="demo-shortlist-title">Shortlist Application</h2>
+      <p>In ClubFlow, shortlisting makes this application eligible for interview scheduling. The sample status remains unchanged.</p>
+      <button type="button" popovertarget="demo-shortlist" popovertargetaction="hide">Back to Application</button>
+    </section>
+
+    <section class="panel popover" id="demo-reject" popover aria-labelledby="demo-reject-title">
+      <h2 id="demo-reject-title">Reject Application</h2>
+      <p>In ClubFlow, rejecting this application removes it from interview scheduling. The sample status remains unchanged.</p>
+      <button type="button" popovertarget="demo-reject" popovertargetaction="hide">Back to Application</button>
+    </section>
+  </main>
+
+  <footer class="container site-footer">ClubFlow <span aria-hidden="true">/</span> Recruitment</footer>
+</body>
+</html>

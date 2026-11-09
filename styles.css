@@ -367,3 +367,171 @@ button:hover, .next-link:hover {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 0.65fr);
   }
 }
+
+
+/* Application Review */
+.review-summary, .review-workspace {
+  margin-bottom: var(--s4);
+}
+
+.review-metrics, .review-meta {
+  display: grid;
+  gap: var(--s2);
+}
+
+.review-metrics {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+}
+
+.review-metrics > div {
+  padding: var(--s3);
+  border-radius: var(--s2);
+  background: var(--tint);
+}
+
+.review-metrics dd {
+  font-size: 1.5rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+.review-list select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: var(--s2);
+  border: 1px solid var(--control-line);
+  border-radius: var(--s2);
+  color: var(--ink);
+  background: white;
+  font: inherit;
+}
+
+.review-list select:focus-visible,
+.review-cv summary:focus-visible,
+.review-detail:focus-visible {
+  outline: 3px solid #755019;
+  outline-offset: 2px;
+}
+
+.review-entries {
+  display: grid;
+  gap: var(--s3);
+  margin: var(--s4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.review-entry {
+  display: grid;
+  justify-items: start;
+  gap: var(--s2);
+  min-width: 0;
+  padding: var(--s3);
+  border: 1px solid var(--line);
+  border-radius: var(--s2);
+}
+
+.review-entry-top,
+.review-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s3);
+}
+
+.review-entry h3,
+.review-detail h3,
+.review-sop h4 {
+  margin: 0;
+}
+
+.review-entry h3,
+.review-detail h3 {
+  font-size: 1.125rem;
+  line-height: 1.3;
+}
+
+.review-status {
+  display: inline-block;
+  padding: var(--s1) var(--s2);
+  border-radius: var(--s2);
+  color: var(--ink);
+  background: var(--paper);
+  font-weight: 650;
+}
+
+.review-status--shortlisted {
+  color: var(--accent);
+  background: var(--tint);
+}
+
+.review-status--rejected {
+  color: #7b312b;
+  background: #f8e8e3;
+}
+
+.review-open span {
+  font-weight: 500;
+}
+
+.review-list:has(#position-filter option[value="frontend"]:checked) .review-entry:not([data-position="frontend"]),
+.review-list:has(#position-filter option[value="qa"]:checked) .review-entry:not([data-position="qa"]),
+.review-list:has(#status-filter option[value="pending"]:checked) .review-entry:not([data-status="pending"]),
+.review-list:has(#status-filter option[value="shortlisted"]:checked) .review-entry:not([data-status="shortlisted"]),
+.review-list:has(#status-filter option[value="rejected"]:checked) .review-entry:not([data-status="rejected"]),
+.review-detail:not(:target),
+.review-details:has(.review-detail:target) .review-empty,
+.review-no-results {
+  display: none;
+}
+
+/* These are the two empty combinations in the sample dataset. */
+.review-list:has(#position-filter option[value="frontend"]:checked):has(#status-filter option[value="rejected"]:checked) .review-no-results,
+.review-list:has(#position-filter option[value="qa"]:checked):has(#status-filter option[value="pending"]:checked) .review-no-results {
+  display: block;
+}
+
+.review-detail:target {
+  display: grid;
+  gap: var(--s3);
+  scroll-margin-top: var(--s4);
+}
+
+.review-decision-note {
+  margin-block: var(--s3);
+}
+
+.review-meta {
+  padding-block: var(--s3);
+  border-block: 1px solid var(--line);
+}
+
+.review-meta dt,
+.review-cv summary {
+  font-weight: 650;
+}
+
+.review-cv {
+  padding-inline: var(--s3);
+  border: 1px solid var(--line);
+  border-radius: var(--s2);
+}
+
+.review-cv summary {
+  min-height: 44px;
+  padding-block: var(--s3);
+  cursor: pointer;
+}
+
+.review-cv[open] {
+  padding-bottom: var(--s3);
+}
+
+.review-detail .actions {
+  margin-top: 0;
+}
+
+.review-return {
+  justify-self: start;
+}
