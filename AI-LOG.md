@@ -248,3 +248,11 @@ Trần Phước Tài ran the real Vite build on his machine (entry 8).
 - **Changed** — In this order, each its own commit: (1) `docs/api/` — every error `message`, the `details` messages, schedule `reason`s, notification messages and the sample texts in the examples are Vietnamese, with a dated line in the `## Changes` of every file; (2) `mock/data/` and `mock/server.mjs` — the same texts and the sample names (rooms, campaign, departments, positions Nội dung / Truyền thông / Tổ chức sự kiện, statements). Field names, `code` values, status values, paths and roles did not change, so no front-end file changed. `FRONTEND.md` and this report name the new sample values.
 - **Rejected or corrected** — After the first pass `contract-check` still answered 88/88 but printed value notes: `faculty` was "Báo chí và Truyền thông" in the example and "Journalism and Communication" in the answer, and the same for the statement. The assistant had translated the JSON values but not the values inside the `curl -F` upload examples, so those examples no longer told the truth. Fixed in the contract before committing; the next run had no value note except the CV's PDF body.
 - **Checks** — `node tools/contract-check.mjs` on a fresh mock: 88/88, no value notes; the C1–C11 walk; the text scan of every route found no English left on screen; `git diff --stat -- client` empty for these commits.
+
+### 11. Back to English (prompt 5)
+
+- **Tool** — Claude.
+- **Request** — Prompt 5 in `brief.md`: make the interface English again, for consistency with the documents. Recorded in `a7c10d3` before the change.
+- **Changed** — Prompts 3 and 4 undone with `git revert`, in the contract's order: `6b58585` reverts the contract's values (from `bf15e79`) and adds a dated line to the `## Changes` of every file in `docs/api/`; `c84ea11` reverts the mock (`fbdc845`); `1e3b311` reverts the screens (`80003cf`). `FRONTEND.md` and `SELF_ASSESSMENT_REPORT.md` are back to their English sample names. The history keeps both translations and both reverts.
+- **Rejected or corrected** — None.
+- **Checks** — `git diff c1f01bb HEAD -- client mock` is empty, so the source is exactly the one `client/dist/` was built from in entry 8 (no rebuild needed); `git diff c1f01bb HEAD -- docs/api` is only the nine new `## Changes` lines; `node tools/contract-check.mjs` on a fresh mock: 88/88.
