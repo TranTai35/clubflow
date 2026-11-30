@@ -224,3 +224,11 @@ Trần Phước Tài ran the real Vite build on his machine (entry 8).
 - **Changed** — `package-lock.json` committed. The assistant copied the installed `react-router`/`react-router-dom` 7.18.7 packages (plain JavaScript) into its sandbox, rebuilt with them and repeated every check; this found correction 6 of entry 5. After that fix Tài rebuilt `client/dist/` (entry 8).
 - **Rejected or corrected** — Correction 6 of entry 5.
 - **Checks** — With the real router: the C1–C11 walk, the route audit at 360/768/1280 px, the HTML checks, and the four mock modes (Retry reloads without a page reload; loading visible in `slow`; one request per thing loaded) all passed.
+
+### 8. Rebuild `client/dist/` after the fix
+
+- **Tool** — none: Trần Phước Tài ran `npm.cmd run build` after commit `dc58818` (Vite 6.4.6, `dist/assets/index-BND3CnPL.js`). Claude for the checks.
+- **Request** — Build the hand-in after the last source change.
+- **Changed** — `client/dist/` committed.
+- **Rejected or corrected** — None.
+- **Checks** — The assistant served this exact `dist/` with a static server that falls back to `index.html` and forwards `/api` to a fresh mock (what `vite preview` and the marking server do): the C1–C11 walk passed, every route at 360/768/1280 px had no sideways scroll and one `h1`, and `node tools/contract-check.mjs` answered 88/88.
