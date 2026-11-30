@@ -32,7 +32,7 @@ most one interview.
   Before the schedule is confirmed the list is empty.
 - **Errors:** `401`; `403` for an applicant.
 
-### Example — the Content interviewer's interviews
+### Example — the Nội dung (Content) interviewer's interviews
 
 ```http
 GET /api/interviews
@@ -43,7 +43,7 @@ Authorization: Bearer {{token:int-content}}
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"items": [{"applicationId": "A01", "applicant": {"id": "u-studenta", "name": "Student A"}, "position": {"id": "pos-content", "title": "Content"}, "date": "2026-12-09", "start": "09:00", "end": "09:20", "room": {"id": "room-a", "name": "Room A (Media Lab)"}, "interviewer": {"id": "u-int-content", "name": "Trần Minh Khoa"}, "assessment": null, "result": null}, {"applicationId": "A03", "applicant": {"id": "u-studentb", "name": "Lê Thu Hà"}, "position": {"id": "pos-content", "title": "Content"}, "date": "2026-12-09", "start": "09:20", "end": "09:40", "room": {"id": "room-a", "name": "Room A (Media Lab)"}, "interviewer": {"id": "u-int-content", "name": "Trần Minh Khoa"}, "assessment": null, "result": null}]}
+{"items": [{"applicationId": "A01", "applicant": {"id": "u-studenta", "name": "Student A"}, "position": {"id": "pos-content", "title": "Nội dung"}, "date": "2026-12-09", "start": "09:00", "end": "09:20", "room": {"id": "room-a", "name": "Phòng A (Phòng Media)"}, "interviewer": {"id": "u-int-content", "name": "Trần Minh Khoa"}, "assessment": null, "result": null}, {"applicationId": "A03", "applicant": {"id": "u-studentb", "name": "Lê Thu Hà"}, "position": {"id": "pos-content", "title": "Nội dung"}, "date": "2026-12-09", "start": "09:20", "end": "09:40", "room": {"id": "room-a", "name": "Phòng A (Phòng Media)"}, "interviewer": {"id": "u-int-content", "name": "Trần Minh Khoa"}, "assessment": null, "result": null}]}
 ```
 
 ### Example — an applicant may not list interviews
@@ -57,7 +57,7 @@ Authorization: Bearer {{token:studentA}}
 HTTP/1.1 403 Forbidden
 Content-Type: application/json
 
-{"error": {"code": "FORBIDDEN", "message": "Your role cannot do this.", "details": {}}}
+{"error": {"code": "FORBIDDEN", "message": "Vai trò của bạn không được làm việc này.", "details": {}}}
 ```
 
 ## GET /api/interviews/:applicationId
@@ -67,7 +67,7 @@ Content-Type: application/json
 - **Errors:** `401`; `403` (another interviewer's interview, or an applicant);
   `404` (no interview for this application).
 
-### Example — the Content interviewer opens A01
+### Example — the Nội dung (Content) interviewer opens A01
 
 ```http
 GET /api/interviews/A01
@@ -78,10 +78,10 @@ Authorization: Bearer {{token:int-content}}
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"interview": {"applicationId": "A01", "applicant": {"id": "u-studenta", "name": "Student A"}, "position": {"id": "pos-content", "title": "Content"}, "date": "2026-12-09", "start": "09:00", "end": "09:20", "room": {"id": "room-a", "name": "Room A (Media Lab)"}, "interviewer": {"id": "u-int-content", "name": "Trần Minh Khoa"}, "assessment": null, "result": null, "application": {"studentId": "24120001", "email": "studenta@clubflow.test", "phone": "0901000001", "faculty": "Information Technology", "statement": "…", "cv": {"fileName": "student-a-cv.pdf", "size": 182340}}}}
+{"interview": {"applicationId": "A01", "applicant": {"id": "u-studenta", "name": "Student A"}, "position": {"id": "pos-content", "title": "Nội dung"}, "date": "2026-12-09", "start": "09:00", "end": "09:20", "room": {"id": "room-a", "name": "Phòng A (Phòng Media)"}, "interviewer": {"id": "u-int-content", "name": "Trần Minh Khoa"}, "assessment": null, "result": null, "application": {"studentId": "24120001", "email": "studenta@clubflow.test", "phone": "0901000001", "faculty": "Công nghệ Thông tin", "statement": "…", "cv": {"fileName": "student-a-cv.pdf", "size": 182340}}}}
 ```
 
-### Example — the Communications interviewer cannot open A01
+### Example — the Truyền thông (Communications) interviewer cannot open A01
 
 ```http
 GET /api/interviews/A01
@@ -92,7 +92,7 @@ Authorization: Bearer {{token:int-comms}}
 HTTP/1.1 403 Forbidden
 Content-Type: application/json
 
-{"error": {"code": "FORBIDDEN", "message": "Your role cannot do this.", "details": {}}}
+{"error": {"code": "FORBIDDEN", "message": "Vai trò của bạn không được làm việc này.", "details": {}}}
 ```
 
 ### Example — no interview for this application
@@ -106,7 +106,7 @@ Authorization: Bearer {{token:exec}}
 HTTP/1.1 404 Not Found
 Content-Type: application/json
 
-{"error": {"code": "NOT_FOUND", "message": "There is no interview for A06.", "details": {}}}
+{"error": {"code": "NOT_FOUND", "message": "Không có buổi phỏng vấn nào cho A06.", "details": {}}}
 ```
 
 ### Example — the assigned interviewer downloads the CV (`GET /api/applications/:id/cv`)
@@ -132,7 +132,7 @@ Authorization: Bearer {{token:int-comms}}
 HTTP/1.1 403 Forbidden
 Content-Type: application/json
 
-{"error": {"code": "FORBIDDEN", "message": "Your role cannot do this.", "details": {}}}
+{"error": {"code": "FORBIDDEN", "message": "Vai trò của bạn không được làm việc này.", "details": {}}}
 ```
 
 ## POST /api/interviews/:applicationId/assessment
@@ -167,7 +167,7 @@ Content-Type: application/json
 HTTP/1.1 400 Bad Request
 Content-Type: application/json
 
-{"error": {"code": "VALIDATION_ERROR", "message": "Some fields need attention.", "details": {"score": "Give a score from 1 to 5.", "recommendation": "Choose pass or fail.", "comments": "Write your comments (at most 1000 characters)."}}}
+{"error": {"code": "VALIDATION_ERROR", "message": "Một số trường cần sửa.", "details": {"score": "Cho điểm từ 1 đến 5.", "recommendation": "Chọn Đạt hoặc Không đạt.", "comments": "Viết nhận xét (tối đa 1000 ký tự)."}}}
 ```
 
 ### Example — assess A01
@@ -177,14 +177,14 @@ POST /api/interviews/A01/assessment
 Authorization: Bearer {{token:int-content}}
 Content-Type: application/json
 
-{"score": 4, "recommendation": "pass", "comments": "Clear writing samples; answered the deadline questions well."}
+{"score": 4, "recommendation": "pass", "comments": "Bài viết mẫu rõ ràng; trả lời tốt các câu hỏi về deadline."}
 ```
 
 ```http
 HTTP/1.1 201 Created
 Content-Type: application/json
 
-{"assessment": {"applicationId": "A01", "interviewer": {"id": "u-int-content", "name": "Trần Minh Khoa"}, "score": 4, "recommendation": "pass", "comments": "Clear writing samples; answered the deadline questions well.", "submittedAt": "…"}}
+{"assessment": {"applicationId": "A01", "interviewer": {"id": "u-int-content", "name": "Trần Minh Khoa"}, "score": 4, "recommendation": "pass", "comments": "Bài viết mẫu rõ ràng; trả lời tốt các câu hỏi về deadline.", "submittedAt": "…"}}
 ```
 
 ### Example — a second assessment is refused
@@ -194,14 +194,14 @@ POST /api/interviews/A01/assessment
 Authorization: Bearer {{token:int-content}}
 Content-Type: application/json
 
-{"score": 5, "recommendation": "pass", "comments": "Second try."}
+{"score": 5, "recommendation": "pass", "comments": "Thử lần hai."}
 ```
 
 ```http
 HTTP/1.1 409 Conflict
 Content-Type: application/json
 
-{"error": {"code": "ALREADY_ASSESSED", "message": "A01 already has an assessment.", "details": {}}}
+{"error": {"code": "ALREADY_ASSESSED", "message": "A01 đã có bản đánh giá.", "details": {}}}
 ```
 
 ### Example — assess A02
@@ -211,14 +211,14 @@ POST /api/interviews/A02/assessment
 Authorization: Bearer {{token:int-comms}}
 Content-Type: application/json
 
-{"score": 2, "recommendation": "fail", "comments": "Little experience with posting calendars yet."}
+{"score": 2, "recommendation": "fail", "comments": "Chưa có nhiều kinh nghiệm theo lịch đăng bài."}
 ```
 
 ```http
 HTTP/1.1 201 Created
 Content-Type: application/json
 
-{"assessment": {"applicationId": "A02", "interviewer": {"id": "u-int-comms", "name": "Võ Thanh Tâm"}, "score": 2, "recommendation": "fail", "comments": "Little experience with posting calendars yet.", "submittedAt": "…"}}
+{"assessment": {"applicationId": "A02", "interviewer": {"id": "u-int-comms", "name": "Võ Thanh Tâm"}, "score": 2, "recommendation": "fail", "comments": "Chưa có nhiều kinh nghiệm theo lịch đăng bài.", "submittedAt": "…"}}
 ```
 
 ### Example — the Executive sees every interview
@@ -242,3 +242,4 @@ A04, A02: by start time, then by id.
 ## Changes
 
 - 2026-11-30 — first version, before any front-end code.
+- 2026-11-30 — the human-readable values are now Vietnamese: error `message`s and `details` messages, schedule `reason`s, notification `message`s, and the sample names and texts in the examples (rooms, campaign, departments, positions, statements). Why: prompt 4 in `brief.md`, the team wants the whole app in Vietnamese. Field names, `code` values, status values and paths did not change, so the front end needed no change.

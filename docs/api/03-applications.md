@@ -2,7 +2,7 @@
 
 Steps C5 (apply), C6 (my applications) and C7 (application review). One
 application is one student applying for one position: Student A applying for
-Content and for Communications makes two applications, A01 and A02, and a
+Nội dung (Content) and for Truyền thông (Communications) makes two applications, A01 and A02, and a
 decision on one never changes the other (brief, section 3.4).
 
 ## The application object
@@ -45,7 +45,7 @@ Authorization: Bearer {{token:exec}}
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"items": [{"id": "A01", "applicant": {"id": "u-studenta", "name": "Student A", "studentId": "24120001", "email": "studenta@clubflow.test"}, "position": {"id": "pos-content", "title": "Content", "department": "Media & Communications"}, "submittedAt": "2026-11-24T09:12:00+07:00", "status": "submitted", "interview": null, "result": null}, …]}
+{"items": [{"id": "A01", "applicant": {"id": "u-studenta", "name": "Student A", "studentId": "24120001", "email": "studenta@clubflow.test"}, "position": {"id": "pos-content", "title": "Nội dung", "department": "Ban Truyền thông"}, "submittedAt": "2026-11-24T09:12:00+07:00", "status": "submitted", "interview": null, "result": null}, …]}
 ```
 
 ### Example — Student A sees A01 and A02 only
@@ -59,7 +59,7 @@ Authorization: Bearer {{token:studentA}}
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"items": [{"id": "A01", "applicant": {"id": "u-studenta", "name": "Student A", "studentId": "24120001", "email": "studenta@clubflow.test"}, "position": {"id": "pos-content", "title": "Content", "department": "Media & Communications"}, "submittedAt": "2026-11-24T09:12:00+07:00", "status": "submitted", "interview": null, "result": null}, {"id": "A02", "applicant": {"id": "u-studenta", "name": "Student A", "studentId": "24120001", "email": "studenta@clubflow.test"}, "position": {"id": "pos-comms", "title": "Communications", "department": "Media & Communications"}, "submittedAt": "2026-11-24T09:20:00+07:00", "status": "submitted", "interview": null, "result": null}]}
+{"items": [{"id": "A01", "applicant": {"id": "u-studenta", "name": "Student A", "studentId": "24120001", "email": "studenta@clubflow.test"}, "position": {"id": "pos-content", "title": "Nội dung", "department": "Ban Truyền thông"}, "submittedAt": "2026-11-24T09:12:00+07:00", "status": "submitted", "interview": null, "result": null}, {"id": "A02", "applicant": {"id": "u-studenta", "name": "Student A", "studentId": "24120001", "email": "studenta@clubflow.test"}, "position": {"id": "pos-comms", "title": "Truyền thông", "department": "Ban Truyền thông"}, "submittedAt": "2026-11-24T09:20:00+07:00", "status": "submitted", "interview": null, "result": null}]}
 ```
 
 ## GET /api/applications/:id
@@ -81,7 +81,7 @@ Authorization: Bearer {{token:studentA}}
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"application": {"id": "A01", "applicant": {"id": "u-studenta", "name": "Student A", "studentId": "24120001", "email": "studenta@clubflow.test"}, "position": {"id": "pos-content", "title": "Content", "department": "Media & Communications"}, "submittedAt": "2026-11-24T09:12:00+07:00", "status": "submitted", "interview": null, "result": null, "phone": "0901000001", "faculty": "Information Technology", "statement": "…", "availability": [{"id": "slot-0900", "start": "09:00", "end": "10:00"}], "cv": {"fileName": "student-a-cv.pdf", "size": 182340}}}
+{"application": {"id": "A01", "applicant": {"id": "u-studenta", "name": "Student A", "studentId": "24120001", "email": "studenta@clubflow.test"}, "position": {"id": "pos-content", "title": "Nội dung", "department": "Ban Truyền thông"}, "submittedAt": "2026-11-24T09:12:00+07:00", "status": "submitted", "interview": null, "result": null, "phone": "0901000001", "faculty": "Công nghệ Thông tin", "statement": "…", "availability": [{"id": "slot-0900", "start": "09:00", "end": "10:00"}], "cv": {"fileName": "student-a-cv.pdf", "size": 182340}}}
 ```
 
 ### Example — the Executive opens A01 (with the internal note)
@@ -95,7 +95,7 @@ Authorization: Bearer {{token:exec}}
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"application": {"id": "A01", "applicant": {"id": "u-studenta", "name": "Student A", "studentId": "24120001", "email": "studenta@clubflow.test"}, "position": {"id": "pos-content", "title": "Content", "department": "Media & Communications"}, "submittedAt": "2026-11-24T09:12:00+07:00", "status": "submitted", "interview": null, "result": null, "phone": "0901000001", "faculty": "Information Technology", "statement": "…", "availability": [{"id": "slot-0900", "start": "09:00", "end": "10:00"}], "cv": {"fileName": "student-a-cv.pdf", "size": 182340}, "note": ""}}
+{"application": {"id": "A01", "applicant": {"id": "u-studenta", "name": "Student A", "studentId": "24120001", "email": "studenta@clubflow.test"}, "position": {"id": "pos-content", "title": "Nội dung", "department": "Ban Truyền thông"}, "submittedAt": "2026-11-24T09:12:00+07:00", "status": "submitted", "interview": null, "result": null, "phone": "0901000001", "faculty": "Công nghệ Thông tin", "statement": "…", "availability": [{"id": "slot-0900", "start": "09:00", "end": "10:00"}], "cv": {"fileName": "student-a-cv.pdf", "size": 182340}, "note": ""}}
 ```
 
 ### Example — Student A cannot open someone else's application
@@ -109,7 +109,7 @@ Authorization: Bearer {{token:studentA}}
 HTTP/1.1 403 Forbidden
 Content-Type: application/json
 
-{"error": {"code": "FORBIDDEN", "message": "Your role cannot do this.", "details": {}}}
+{"error": {"code": "FORBIDDEN", "message": "Vai trò của bạn không được làm việc này.", "details": {}}}
 ```
 
 ### Example — no such application
@@ -123,7 +123,7 @@ Authorization: Bearer {{token:exec}}
 HTTP/1.1 404 Not Found
 Content-Type: application/json
 
-{"error": {"code": "NOT_FOUND", "message": "There is no application A99.", "details": {}}}
+{"error": {"code": "NOT_FOUND", "message": "Không có hồ sơ A99.", "details": {}}}
 ```
 
 ## GET /api/applications/:id/cv
@@ -158,7 +158,7 @@ Authorization: Bearer {{token:int-content}}
 HTTP/1.1 403 Forbidden
 Content-Type: application/json
 
-{"error": {"code": "FORBIDDEN", "message": "Your role cannot do this.", "details": {}}}
+{"error": {"code": "FORBIDDEN", "message": "Vai trò của bạn không được làm việc này.", "details": {}}}
 ```
 
 ## POST /api/applications
@@ -191,7 +191,7 @@ Applies for one position with the fixed form (brief, scope 2).
     position; `details.applicationId` is the existing application, which the
     front end opens. Applying for another position is allowed.
 
-### Example — Vũ Mai Linh applies for Communications
+### Example — Vũ Mai Linh applies for Truyền thông (Communications)
 
 ```sh
 curl -i http://localhost:3001/api/applications \
@@ -201,8 +201,8 @@ curl -i http://localhost:3001/api/applications \
   -F studentId=24120005 \
   -F email=studente@clubflow.test \
   -F phone=0901000005 \
-  -F "faculty=Journalism and Communication" \
-  -F "statement=I ran the newsletter of my high school and want to keep writing for students." \
+  -F "faculty=Báo chí và Truyền thông" \
+  -F "statement=Mình từng phụ trách bản tin của trường cấp ba và muốn tiếp tục viết cho sinh viên." \
   -F availability=slot-0900 \
   -F availability=slot-1000 \
   -F "cv=@{{file:mai-linh-cv.pdf:120KB}};type=application/pdf"
@@ -212,7 +212,7 @@ curl -i http://localhost:3001/api/applications \
 HTTP/1.1 201 Created
 Content-Type: application/json
 
-{"application": {"id": "A09", "applicant": {"id": "u-studente", "name": "Vũ Mai Linh", "studentId": "24120005", "email": "studente@clubflow.test"}, "position": {"id": "pos-comms", "title": "Communications", "department": "Media & Communications"}, "submittedAt": "…", "status": "submitted", "interview": null, "result": null, "phone": "0901000005", "faculty": "Journalism and Communication", "statement": "I ran the newsletter of my high school and want to keep writing for students.", "availability": [{"id": "slot-0900", "start": "09:00", "end": "10:00"}, {"id": "slot-1000", "start": "10:00", "end": "11:00"}], "cv": {"fileName": "mai-linh-cv.pdf", "size": 122880}}}
+{"application": {"id": "A09", "applicant": {"id": "u-studente", "name": "Vũ Mai Linh", "studentId": "24120005", "email": "studente@clubflow.test"}, "position": {"id": "pos-comms", "title": "Truyền thông", "department": "Ban Truyền thông"}, "submittedAt": "…", "status": "submitted", "interview": null, "result": null, "phone": "0901000005", "faculty": "Báo chí và Truyền thông", "statement": "Mình từng phụ trách bản tin của trường cấp ba và muốn tiếp tục viết cho sinh viên.", "availability": [{"id": "slot-0900", "start": "09:00", "end": "10:00"}, {"id": "slot-1000", "start": "10:00", "end": "11:00"}], "cv": {"fileName": "mai-linh-cv.pdf", "size": 122880}}}
 ```
 
 ### Example — the same position again opens the existing application
@@ -225,8 +225,8 @@ curl -i http://localhost:3001/api/applications \
   -F studentId=24120005 \
   -F email=studente@clubflow.test \
   -F phone=0901000005 \
-  -F "faculty=Journalism and Communication" \
-  -F "statement=Applying again by mistake." \
+  -F "faculty=Báo chí và Truyền thông" \
+  -F "statement=Nộp lại do nhầm." \
   -F availability=slot-0900 \
   -F "cv=@{{file:mai-linh-cv.pdf:120KB}};type=application/pdf"
 ```
@@ -235,7 +235,7 @@ curl -i http://localhost:3001/api/applications \
 HTTP/1.1 409 Conflict
 Content-Type: application/json
 
-{"error": {"code": "DUPLICATE_APPLICATION", "message": "You already applied for this position.", "details": {"applicationId": "A09"}}}
+{"error": {"code": "DUPLICATE_APPLICATION", "message": "Bạn đã ứng tuyển vị trí này rồi.", "details": {"applicationId": "A09"}}}
 ```
 
 ### Example — fields missing and a CV that is too large
@@ -248,8 +248,8 @@ curl -i http://localhost:3001/api/applications \
   -F studentId=2412 \
   -F email=studentd@clubflow.test \
   -F phone=0901000004 \
-  -F "faculty=Business Administration" \
-  -F "statement=I organise events for my faculty." \
+  -F "faculty=Quản trị Kinh doanh" \
+  -F "statement=Mình hay tổ chức sự kiện cho khoa." \
   -F "cv=@{{file:big-cv.pdf:6MB}};type=application/pdf"
 ```
 
@@ -257,7 +257,7 @@ curl -i http://localhost:3001/api/applications \
 HTTP/1.1 400 Bad Request
 Content-Type: application/json
 
-{"error": {"code": "VALIDATION_ERROR", "message": "Some fields need attention.", "details": {"fullName": "Enter your full name.", "studentId": "Enter your 8-digit student ID.", "availability": "Choose at least one time you are available.", "cv": "The CV must be at most 5 MB."}}}
+{"error": {"code": "VALIDATION_ERROR", "message": "Một số trường cần sửa.", "details": {"fullName": "Nhập họ và tên.", "studentId": "Nhập MSSV gồm 8 chữ số.", "availability": "Chọn ít nhất một khung giờ bạn có thể tham gia.", "cv": "CV tối đa 5 MB."}}}
 ```
 
 ### Example — a CV that is not a PDF and a statement over 300 words
@@ -270,7 +270,7 @@ curl -i http://localhost:3001/api/applications \
   -F studentId=24120004 \
   -F email=studentd@clubflow.test \
   -F phone=0901000004 \
-  -F "faculty=Business Administration" \
+  -F "faculty=Quản trị Kinh doanh" \
   -F "statement=word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word \
 word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word \
 word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word \
@@ -286,7 +286,7 @@ word word word word word word word word word word word word word word word word 
 HTTP/1.1 400 Bad Request
 Content-Type: application/json
 
-{"error": {"code": "VALIDATION_ERROR", "message": "Some fields need attention.", "details": {"statement": "Keep the statement to 300 words or fewer (it has 301).", "cv": "The CV must be a PDF file."}}}
+{"error": {"code": "VALIDATION_ERROR", "message": "Một số trường cần sửa.", "details": {"statement": "Thư động lực tối đa 300 từ (hiện có 301 từ).", "cv": "CV phải là tệp PDF."}}}
 ```
 
 ## PATCH /api/applications/:id/status
@@ -318,7 +318,7 @@ Content-Type: application/json
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"application": {"id": "A01", "applicant": {…}, "position": {…}, "submittedAt": "2026-11-24T09:12:00+07:00", "status": "shortlisted", "interview": null, "result": null, "phone": "0901000001", "faculty": "Information Technology", "statement": "…", "availability": […], "cv": {…}, "note": ""}}
+{"application": {"id": "A01", "applicant": {…}, "position": {…}, "submittedAt": "2026-11-24T09:12:00+07:00", "status": "shortlisted", "interview": null, "result": null, "phone": "0901000001", "faculty": "Công nghệ Thông tin", "statement": "…", "availability": […], "cv": {…}, "note": ""}}
 ```
 
 ### Example — shortlist A02 (A01 is not touched)
@@ -335,7 +335,7 @@ Content-Type: application/json
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"application": {"id": "A02", "applicant": {…}, "position": {…}, "submittedAt": "2026-11-24T09:20:00+07:00", "status": "shortlisted", "interview": null, "result": null, "phone": "0901000001", "faculty": "Information Technology", "statement": "…", "availability": […], "cv": {…}, "note": ""}}
+{"application": {"id": "A02", "applicant": {…}, "position": {…}, "submittedAt": "2026-11-24T09:20:00+07:00", "status": "shortlisted", "interview": null, "result": null, "phone": "0901000001", "faculty": "Công nghệ Thông tin", "statement": "…", "availability": […], "cv": {…}, "note": ""}}
 ```
 
 ### Example — reject A09
@@ -352,7 +352,7 @@ Content-Type: application/json
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"application": {"id": "A09", "applicant": {…}, "position": {…}, "submittedAt": "…", "status": "rejected", "interview": null, "result": null, "phone": "0901000005", "faculty": "Journalism and Communication", "statement": "…", "availability": […], "cv": {…}, "note": ""}}
+{"application": {"id": "A09", "applicant": {…}, "position": {…}, "submittedAt": "…", "status": "rejected", "interview": null, "result": null, "phone": "0901000005", "faculty": "Báo chí và Truyền thông", "statement": "…", "availability": […], "cv": {…}, "note": ""}}
 ```
 
 ### Example — a status that does not exist
@@ -369,7 +369,7 @@ Content-Type: application/json
 HTTP/1.1 400 Bad Request
 Content-Type: application/json
 
-{"error": {"code": "VALIDATION_ERROR", "message": "Some fields need attention.", "details": {"status": "Choose shortlisted or rejected."}}}
+{"error": {"code": "VALIDATION_ERROR", "message": "Một số trường cần sửa.", "details": {"status": "Chọn shortlisted hoặc rejected."}}}
 ```
 
 ### Example — an applicant cannot screen
@@ -386,7 +386,7 @@ Content-Type: application/json
 HTTP/1.1 403 Forbidden
 Content-Type: application/json
 
-{"error": {"code": "FORBIDDEN", "message": "Your role cannot do this.", "details": {}}}
+{"error": {"code": "FORBIDDEN", "message": "Vai trò của bạn không được làm việc này.", "details": {}}}
 ```
 
 ## PUT /api/applications/:id/note
@@ -411,14 +411,14 @@ PUT /api/applications/A01/note
 Authorization: Bearer {{token:exec}}
 Content-Type: application/json
 
-{"note": "Strong writing sample. Ask about deadlines in the interview."}
+{"note": "Bài viết mẫu tốt. Hỏi thêm về deadline khi phỏng vấn."}
 ```
 
 ```http
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"application": {"id": "A01", "applicant": {…}, "position": {…}, "submittedAt": "2026-11-24T09:12:00+07:00", "status": "shortlisted", "interview": null, "result": null, "phone": "0901000001", "faculty": "Information Technology", "statement": "…", "availability": […], "cv": {…}, "note": "Strong writing sample. Ask about deadlines in the interview."}}
+{"application": {"id": "A01", "applicant": {…}, "position": {…}, "submittedAt": "2026-11-24T09:12:00+07:00", "status": "shortlisted", "interview": null, "result": null, "phone": "0901000001", "faculty": "Công nghệ Thông tin", "statement": "…", "availability": […], "cv": {…}, "note": "Bài viết mẫu tốt. Hỏi thêm về deadline khi phỏng vấn."}}
 ```
 
 ### Example — a note that is not text
@@ -435,9 +435,10 @@ Content-Type: application/json
 HTTP/1.1 400 Bad Request
 Content-Type: application/json
 
-{"error": {"code": "VALIDATION_ERROR", "message": "Some fields need attention.", "details": {"note": "The note must be text of at most 1000 characters."}}}
+{"error": {"code": "VALIDATION_ERROR", "message": "Một số trường cần sửa.", "details": {"note": "Ghi chú tối đa 1000 ký tự."}}}
 ```
 
 ## Changes
 
 - 2026-11-30 — first version, before any front-end code.
+- 2026-11-30 — the human-readable values are now Vietnamese: error `message`s and `details` messages, schedule `reason`s, notification `message`s, and the sample names and texts in the examples (rooms, campaign, departments, positions, statements). Why: prompt 4 in `brief.md`, the team wants the whole app in Vietnamese. Field names, `code` values, status values and paths did not change, so the front end needed no change.

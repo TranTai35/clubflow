@@ -37,7 +37,7 @@ Authorization: Bearer {{token:studentA}}
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"items": [{"id": "n-7", "applicationId": "A02", "kind": "result", "message": "The result of your application for Communications (A02) is published: not selected.", "createdAt": "…", "read": false}, {"id": "n-6", "applicationId": "A01", "kind": "result", "message": "The result of your application for Content (A01) is published: passed.", "createdAt": "…", "read": false}, …]}
+{"items": [{"id": "n-7", "applicationId": "A02", "kind": "result", "message": "Kết quả hồ sơ Truyền thông (A02) đã được công bố: chưa được chọn.", "createdAt": "…", "read": false}, {"id": "n-6", "applicationId": "A01", "kind": "result", "message": "Kết quả hồ sơ Nội dung (A01) đã được công bố: đạt.", "createdAt": "…", "read": false}, …]}
 ```
 
 ### Example — the Executive has no notifications endpoint
@@ -51,7 +51,7 @@ Authorization: Bearer {{token:exec}}
 HTTP/1.1 403 Forbidden
 Content-Type: application/json
 
-{"error": {"code": "FORBIDDEN", "message": "Your role cannot do this.", "details": {}}}
+{"error": {"code": "FORBIDDEN", "message": "Vai trò của bạn không được làm việc này.", "details": {}}}
 ```
 
 ## POST /api/notifications/:id/read
@@ -74,7 +74,7 @@ Authorization: Bearer {{token:studentA}}
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"notification": {"id": "n-6", "applicationId": "A01", "kind": "result", "message": "The result of your application for Content (A01) is published: passed.", "createdAt": "…", "read": true}}
+{"notification": {"id": "n-6", "applicationId": "A01", "kind": "result", "message": "Kết quả hồ sơ Nội dung (A01) đã được công bố: đạt.", "createdAt": "…", "read": true}}
 ```
 
 ### Example — another applicant's notification
@@ -88,7 +88,7 @@ Authorization: Bearer {{token:studentB}}
 HTTP/1.1 403 Forbidden
 Content-Type: application/json
 
-{"error": {"code": "FORBIDDEN", "message": "Your role cannot do this.", "details": {}}}
+{"error": {"code": "FORBIDDEN", "message": "Vai trò của bạn không được làm việc này.", "details": {}}}
 ```
 
 ### Example — no such notification
@@ -102,9 +102,10 @@ Authorization: Bearer {{token:studentA}}
 HTTP/1.1 404 Not Found
 Content-Type: application/json
 
-{"error": {"code": "NOT_FOUND", "message": "There is no notification n-99.", "details": {}}}
+{"error": {"code": "NOT_FOUND", "message": "Không có thông báo n-99.", "details": {}}}
 ```
 
 ## Changes
 
 - 2026-11-30 — first version, before any front-end code.
+- 2026-11-30 — the human-readable values are now Vietnamese: error `message`s and `details` messages, schedule `reason`s, notification `message`s, and the sample names and texts in the examples (rooms, campaign, departments, positions, statements). Why: prompt 4 in `brief.md`, the team wants the whole app in Vietnamese. Field names, `code` values, status values and paths did not change, so the front end needed no change.
