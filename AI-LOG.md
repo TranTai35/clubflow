@@ -256,3 +256,40 @@ Trần Phước Tài ran the real Vite build on his machine (entry 8).
 - **Changed** — Prompts 3 and 4 undone with `git revert`, in the contract's order: `6b58585` reverts the contract's values (from `bf15e79`) and adds a dated line to the `## Changes` of every file in `docs/api/`; `c84ea11` reverts the mock (`fbdc845`); `1e3b311` reverts the screens (`80003cf`). `FRONTEND.md` and `SELF_ASSESSMENT_REPORT.md` are back to their English sample names. The history keeps both translations and both reverts.
 - **Rejected or corrected** — None.
 - **Checks** — `git diff c1f01bb HEAD -- client mock` is empty, so the source is exactly the one `client/dist/` was built from in entry 8 (no rebuild needed); `git diff c1f01bb HEAD -- docs/api` is only the nine new `## Changes` lines; `node tools/contract-check.mjs` on a fresh mock: 88/88.
+
+### 12. Walk the main flow by hand, role by role
+
+- **Tool** — Claude, for the instructions and for the checks it ran in Chrome. The walk itself was done by Trần Phước Tài in his own browser, signed in as each role in turn, with the mock running on his machine.
+- **Request** — "What do I test with?", then step by step: sign-in and protected routes (A1), Executive (A2), Applicant (A3), Interviewer (A4), results (A5). Nothing was changed in the repository by this entry.
+- **Changed** — Nothing. Everything Tài reported below was checked against the code and the contract before deciding whether it was a defect.
+- **Rejected or corrected** — Five things looked wrong and were not defects, so nothing was changed:
+  1. *Campaign form saved with an empty name.* Tài pressed **Publish Campaign** first (refused, field errors shown), then **Save as Draft**, which saved, and the overview showed "Untitled campaign". The contract says a draft is only checked for length (`validateCampaignDraft`), and only Publish needs the name. The Publish check, not the draft, is the one that must refuse.
+  2. *Only 2 of 5 applications scheduled.* With the window 09:00–09:40 and 30-minute slots, each interviewer has room for one slot and there are two rooms. Every Unassigned row gave its reason. With 20 minutes and 09:00–12:00, three were placed; A07 and A08 stay unassigned because their free times do not overlap the Event Operations interviewer's.
+  3. *No notification after applying.* The contract (`08-notifications.md`) creates one only when the schedule is confirmed and when a result is published; after confirming, the Applicant had them.
+  4. *The CV looked like a download link only.* The frame and the download both worked on Tài's browser when he looked again; the downloaded file is the mock's one sample PDF for every CV.
+  5. *The interface looked Vietnamese after signing in as an Applicant.* The built files contain no Vietnamese text. Chrome's page translation had translated the screen (machine wording such as "Được chọn vào danh sách rút gọn" for *Shortlisted*, and menu items it skipped stayed English). Translation was turned off; no code change.
+- **Checks** — The whole flow ran to the end: Executive review, schedule confirmed with a refusal first (`Applications are still open`, `A02: Not reviewed yet`) that went away once applications were closed and every application reviewed; Applicant saw the interview time and the two notifications, then the published results; Interviewer saw only the two interviews of his position, was refused an empty assessment (three field errors), and could not change a submitted one. The refusal message cleared after the cause was fixed.
+
+### 13. Interview setup: the 5-minute mark
+
+- **Tool** — Claude. Commit before the request: `ffe3cbe` (clean working tree).
+- **Request** — Tài sent a screenshot of the Interview setup form (From 04:01 PM, To 04:04 PM, both showing *Enter a time between 07:00 and 20:00*) and asked why adding a time range gave an error.
+- **Changed** — `client/src/pages/executive/InterviewSetup.jsx` (commit `1474d80`): the time check now also requires a multiple of 5 minutes, and the message says so (*Enter a time between 07:00 and 20:00, on a 5-minute mark (for example 16:05).*). No file in `docs/api/` or `mock/` changed.
+- **Rejected or corrected** — The assistant's first answer was wrong. It typed 04:01 PM and 04:04 PM in Chrome, saw no error and said the message was a transient value while typing (Chrome's time field is AM until PM is chosen). Tài answered that the error only appeared when he pressed **Save setup**. The assistant then read the mock (`toMin(t) % 5 === 0`, line 549 of `mock/server.mjs`) and the contract (`02-setup.md`, "07:00–20:00, on a 5-minute mark"): the API refused 16:01 with a 400, the screen showed the API's message, and that message is true of 16:01, so it misled. The screen did not check what the contract requires before sending.
+- **Checks** — Tài rebuilt and retried: 04:01 PM shows the new message next to the field before anything is sent; 04:05 PM and 04:10 PM save (*Interview setup saved.*) and are still there after F5.
+
+### 14. W3C check and the favicon
+
+- **Tool** — Claude (Chrome for the checks). Tài ran the Nu Html Checker first with HTML he copied from the dev server.
+- **Request** — "I checked and got this" (three messages with screenshots), then "can you do it for me".
+- **Changed** — `client/index.html` (commit `3cc2874`): the spaces in the `data:` URL of the icon link are `%20` now; the icon is the same. `client/dist/` rebuilt by Tài and committed twice (`5be247c` for entry 13, `784bb97` for the favicon).
+- **Rejected or corrected** — Of the three messages in Tài's screenshots, two were not defects: *Start tag seen without seeing a doctype first* (copying `outerHTML` leaves out `<!doctype html>`; the file has it) and *The type attribute for the style element is not needed* (the `<style data-vite-dev-id=…>` that Vite's dev server injects; the build links a CSS file). The third was real: *Bad value for attribute href on element link … Space is not allowed*.
+- **Checks** — On the built app at port 4173, signed in as the right role, after the data was on screen, with the doctype added and the browser extension's elements (`g0-…`) removed from the copy: Nu Html Checker (vnu 26.11.28) reports no errors or warnings for the Campaign page, Application review (Executive, 5 rows) and My applications (Applicant, 2 cards).
+
+### 15. The four mock modes and the widths, run in Chrome
+
+- **Tool** — Claude in Chrome, while Tài restarted the mock in each mode and watched the screen.
+- **Request** — "You test it, I will watch and say if something looks odd."
+- **Changed** — Nothing.
+- **Rejected or corrected** — None needed. Two readings that could be mistaken for defects: after Tài restarted the mock to change mode the data was back to the seed (no confirmed schedule, so Results and My interviews were empty); and typing in the Application review search sends no request because the screen loads the list once and filters it in the page, so the mock log shows one `GET /api/applications` when the screen opens and nothing while typing.
+- **Checks** — `empty`: every list screen of the three roles says what is missing and every count is 0 (Application review, Scheduling, Results, My applications, Notifications, My interviews). `slow`: each screen shows *Loading …* and then its data. `error`: each screen shows *Could not load … (MOCK_MODE=error)* with **Retry** (nine screens and the public campaign); sign-in still works in that mode; with the mock back to normal, **Retry** on the campaign loaded it without a page reload. Widths: every route of the three roles loaded in a frame of 360, 768 and 1280 px had `scrollWidth` equal to `clientWidth`, one `h1`, no input without a label and no duplicate id (the interview detail only in its "no interview yet" state, because the schedule was no longer confirmed). Tab moved through every button and field in order, as Tài confirmed.
