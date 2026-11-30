@@ -154,3 +154,73 @@ This log records assistant requests, resulting changes, and the checks reported 
 - **Request** — Check the completed submission ZIP after replacing the Schedule validator screenshot.
 - **Checks recorded** — Opened the supplied ZIP and verified its integrity, the `clubflow/` folder, Git history through documentation commit `509903d`, the three HTML pages, stylesheet, documentation, five local CV PDFs, nine full-page screenshots, and three validator screenshots. The relative links and in-page fragment targets resolve in the extracted files. All three validator captures visibly show zero errors and zero warnings.
 - **Changed** — Updated the self-assessment to reflect the confirmed Schedule result, retaining the total of 92/100. The supplied ZIP still contains the earlier wording and should be recreated after the updated documents are committed.
+
+## PA#3
+
+All PA#3 entries use the same tool: **Claude (claude.ai session with the course project attached; model Claude
+Opus 5.5)**, which worked in its own sandbox and wrote into the repository through the desktop app. Commits are
+under Trần Phước Tài's git identity, as he asked. The assistant could not `npm install` in its sandbox, so it
+checked the screens with a test-only stand-in for `react-router-dom` bundled by esbuild (never committed), then
+Trần Phước Tài ran the real Vite build on his machine (entry 8).
+
+### 1. Explain the PA#3 rubric
+
+- **Tool** — Claude.
+- **Request** — "Read the requirements and explain them back to me; start only when I say so" (prompt 1 in `brief.md`), then questions on who must commit and on commit names.
+- **Changed** — Nothing in the repository. The assistant summarised the rubric (steps C1–C11, contract → mock → screens order, hand-in files, scoring, honesty adjustment).
+- **Rejected or corrected** — None. Tài asked that commits carry his own git name, not the assistant's; the assistant used the repository's configured identity (`Tran Phuoc Tai`) and added no assistant attribution to the messages.
+- **Checks** — Compared the summary with `PA3-rubric-react-front-end.pdf` and the ClubFlow brief.
+
+### 2. Write the API contract (`docs/api/`, commit `168d8d2`)
+
+- **Tool** — Claude.
+- **Request** — "Do the assignment" (prompt 2). The assistant started with the contract, before any front-end code.
+- **Changed** — `docs/api/README.md` (base path, bearer token, one error shape `{error: {code, message, details}}`, status codes, the table of 29 endpoints with roles) and eight numbered files whose 88 examples follow the brief's story when sent in order to a fresh mock. `FRONTEND.md` started with the team and the Demo accounts table that `contract-check` signs in with.
+- **Rejected or corrected** — Two answer examples would have failed `contract-check` although the mock was right: in `06-interviews.md` the Executive's interview list showed `assessment` as an object, and in `05-schedule.md` the *resolve A02* answer listed two rows and then `…`. The tool compares every later list item with the last item shown, so the unassessed interviews (`assessment: null`) and the unassigned A05 row (`interviewer: null`) would have been reported as a shape error. Caught by reading the `compare()` function of `contract-check.mjs` before the first run; the examples were rewritten (`"assessment": …`, all five rows shown) before the commit.
+- **Checks** — `node tools/contract-check.mjs` against the mock (entry 3): 88/88, every endpoint of the table has an example, and every value note is only the PDF body of the CV download.
+
+### 3. Build the mock (`mock/`, commits `f2bd4d5`, `1c9e546`)
+
+- **Tool** — Claude.
+- **Request** — Same session: a mock that answers exactly as the contract, with Node built-ins only.
+- **Changed** — `mock/server.mjs` (routing, bearer `token-<user id>` that survives restarts, multipart parsing for the CV, the four `MOCK_MODE`s, one log line per request) and `mock/data/` (users, rooms, campaign, setup, eight applications and a sample PDF). `tools/contract-check.mjs` copied from the assignment.
+- **Rejected or corrected** — When the assistant copied the mock into the repository, its file transfer reused an earlier archive name and delivered the old archive (the contract) instead; `git add mock` then failed with *pathspec 'mock' did not match any files*. Caught by git; the assistant sent the files under a new archive name and committed them. No file in `docs/api/` changed (`git diff -- docs/api` was empty).
+- **Checks** — `contract-check` 88/88 in the assistant's sandbox and again in the repository on Tài's machine, through the desktop app's shell (`node mock/server.mjs` + `node tools/contract-check.mjs`). `MOCK_MODE=error` → `500` with the error shape except sign-in; `empty` → `{"items": []}` but `GET /api/applications/A01` still answers; `slow` → about 2 s per answer.
+
+### 4. Rules file and brief (commit `4f8641a`)
+
+- **Tool** — Claude.
+- **Request** — Same session, before the screens.
+- **Changed** — `AGENTS.md` rewritten for React, the contract and the never list; `brief.md` replaced with the PA#3 prompts and the working brief the front-end work followed (the PA#2 brief stays in the history).
+- **Rejected or corrected** — None; written from the rubric's criterion 7 list.
+- **Checks** — Every constraint of criterion 7 appears in `brief.md` (contract only, stop when missing, no edits to `docs/api/` or `mock/`, relative `/api`, no data in components, three data states, router/form/CSS choices, no new dependency, semantic/responsive rules, how done is checked).
+
+### 5. Front end C1–C11 (commits `0ddb1b7` … `ca168e1`)
+
+- **Tool** — Claude.
+- **Request** — Build C1–C11 following `brief.md` and `docs/api/`.
+- **Changed** — `client/`: Vite + React Router app, `auth.jsx` (one context, `useAuth()`, `RequireRole`, sign-out on `401`), `lib/api.js` (relative paths, the error shape), `useResource` (loading/error+Retry/empty, one request per thing), form fields with tied errors, and the screens of the three roles. The assistant wrote all screens in one sandbox session; when copying them into the repository it committed them in step groups (C1–C2, C5–C6, C3–C4, C7, C8–C9, C10–C11) with an `App.jsx` that only routes the screens of that group, so each commit builds on its own. That split was made at copy time, not while the screens were written.
+- **Rejected or corrected** —
+  1. *Review screen scrolled sideways at 360 px.* The width audit (`scrollWidth − clientWidth` per route) measured 270 px on `/executive/applications` and `?open=A01`. Nothing outside the table wrapper was wider than the viewport; the cause was the visually hidden `Review A01` texts inside the table, which are absolutely positioned and escaped the scroll wrapper, plus grid columns that grew to the table's width. Fixed with `.table-wrap { position: relative }` and `minmax(0, 1fr)` columns on `.page`, `.panel`, `.form` and the review layout (`client/src/styles.css`). The audit then showed 0 at 360, 768 and 1280 px on every route.
+  2. *A refused confirmation stayed on screen after it was fixed.* In the walk, after **Resolve A02** and **+ Assign Slot** for A05 the box *Confirmation refused … A01, A02, A05* was still shown under a draft with 0 conflicts. Fixed: any new schedule answer from the API clears the old refusal (`Scheduling.jsx`, `setSchedule`).
+  3. *Applicant text contradicted the interview.* After C9, My applications said *Your interview time appears here once the schedule is confirmed* next to the confirmed time. Caught in the walk's output for C11; `screeningText()` now takes the interview (`statusText.js`).
+  4. *An interview route opened before C9 showed an error.* The route audit on a fresh mock listed `/interviewer/interviews/A01` as *Could not load … There is no interview for A01* with a Retry button. A `404` there means "not yet", so the screen now says *There is no interview for A01 yet* (`InterviewDetail.jsx`).
+  5. *Campaign form in `empty` mode.* With `MOCK_MODE=empty` the departments section was a blank area; it now says *No departments yet*.
+  6. *Signing in as another role landed on the previous user's page.* Found only with the real React Router (entry 7): the walk signed out of `/applications/A09` as `studentE`, signed in as `exec`, and landed on `/applications/A09` — *Not available for your role*. With the real router the page being left still rendered its sign-in redirect, remembering `/applications/A09` as the page to come back to. The assistant's stand-in router had hidden this. Fixed in a separate commit: after sign-in the app returns to the remembered page only if it belongs to the signed-in role (`roleOfPath` in `auth.jsx`, `SignIn.jsx`).
+- **Checks** — A Playwright walk of C1–C11 through the app's own links and buttons (button names from the brief: Publish Campaign, Shortlist Candidate, Resolve, + Assign Slot, Save Changes, Approve & Confirm Schedule); every route opened directly at 360/768/1280 px (one `h1`, no skipped heading level, landmarks, labels, tap targets ≥ 44 px, no sideways scroll); the four mock modes (empty lists and zero counts, error + Retry, then Retry with the mock back in `normal` loads without a page reload, loading visible in `slow`); the mock log in `slow` mode shows one request per thing a screen loads; the rendered pages have no duplicate ids, no broken ARIA references and no nested interactive elements; the source calls only the 29 endpoints of the contract and no absolute URL; `git diff -- docs/api mock` empty after the front-end work.
+
+### 6. Documentation (`FRONTEND.md`, `AI-LOG.md`, `SELF_ASSESSMENT_REPORT.md`)
+
+- **Tool** — Claude.
+- **Request** — Same session.
+- **Changed** — `FRONTEND.md` sections 1–7 (routes with their endpoints, a walk of C1–C11, the team's decisions where the brief leaves room, libraries, what is not done), this log, and the PA#3 self-assessment.
+- **Rejected or corrected** — The product-owner section has no links: no post was found that answers these points, so the decisions are listed as the team's own instead of citing posts.
+- **Checks** — Every route in the Routes table was opened by the audit above; the Demo accounts table is the one `contract-check` signs in with.
+
+### 7. Real build and checks against it
+
+- **Tool** — none for the build: Trần Phước Tài ran `npm.cmd install` and `npm.cmd run build` in `client/` on his Windows machine (Vite 6.4.6, 68 modules, `dist/assets/index-DkOJEtr9.js`, no error; `package-lock.json` created). Claude for the checks.
+- **Request** — Check the real build, not only the assistant's test build.
+- **Changed** — `package-lock.json` committed. The assistant copied the installed `react-router`/`react-router-dom` 7.18.7 packages (plain JavaScript) into its sandbox, rebuilt with them and repeated every check; this found correction 6 of entry 5. After that fix Tài rebuilt `client/dist/` (entry 8).
+- **Rejected or corrected** — Correction 6 of entry 5.
+- **Checks** — With the real router: the C1–C11 walk, the route audit at 360/768/1280 px, the HTML checks, and the four mock modes (Retry reloads without a page reload; loading visible in `slow`; one request per thing loaded) all passed.
