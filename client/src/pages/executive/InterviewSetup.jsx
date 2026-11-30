@@ -34,7 +34,9 @@ const toForm = (s) => ({
   interviewers: s.interviewers.map((i) => ({ ...i, availability: i.availability.map((a) => ({ ...a })) })),
 });
 
-const okTime = (t) => TIME.test(t) && toMin(t) >= 7 * 60 && toMin(t) <= 20 * 60;
+// docs/api/02-setup.md: 07:00–20:00, on a 5-minute mark.
+const okTime = (t) => TIME.test(t) && toMin(t) >= 7 * 60 && toMin(t) <= 20 * 60 && toMin(t) % 5 === 0;
+const TIME_MESSAGE = 'Enter a time between 07:00 and 20:00, on a 5-minute mark (for example 16:05).';
 
 /** The interviewers sent to the API (the ones given a position or a time) and their index in the form. */
 function included(v) {
@@ -51,8 +53,8 @@ function validate(v) {
     if (iv.positionIds.length === 0) e[`${at}.positionIds`] = 'Choose at least one position.';
     iv.availability.forEach((r, j) => {
       const rat = `${at}.availability[${j}]`;
-      if (!okTime(r.start)) e[`${rat}.start`] = 'Enter a time between 07:00 and 20:00.';
-      if (!okTime(r.end)) e[`${rat}.end`] = 'Enter a time between 07:00 and 20:00.';
+      if (!okTime(r.start)) e[`${rat}.start`] = TIME_MESSAGE;
+      if (!okTime(r.end)) e[`${rat}.end`] = TIME_MESSAGE;
       else if (okTime(r.start) && toMin(r.end) <= toMin(r.start)) e[`${rat}.end`] = 'The end must be later than the start.';
     });
   });
