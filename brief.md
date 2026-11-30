@@ -36,6 +36,15 @@ the screens to be Vietnamese; the documents stay in English. The constraints of 
 apply: no edits to `docs/api/` or `mock/`, the same endpoints, the checks at three widths and in the four mock
 modes.
 
+## Prompt 5 — 30 Nov 2026, 10:03 (Trần Phước Tài)
+
+> tui nghĩ nên chỉnh thành giao diện tiếng anh cho đồng nhất
+
+*(English: "I think the interface should be English, for consistency.")* The team decided to go back to English
+everywhere — the screens and the API's texts — so that the app matches the documents, which the rubric requires in
+English. Prompts 3 and 4 are undone with `git revert` (the history keeps both changes); the contract gets a line in
+each `## Changes` for the second change of its texts.
+
 ## Prompt 4 — 30 Nov 2026, 09:55 (Trần Phước Tài)
 
 The assistant reported that the text coming from the API (campaign content, room names, schedule reasons,
