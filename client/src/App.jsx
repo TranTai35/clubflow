@@ -7,6 +7,9 @@ import NotFound from './pages/NotFound.jsx';
 import ApplyForm from './pages/applicant/ApplyForm.jsx';
 import MyApplications from './pages/applicant/MyApplications.jsx';
 import ApplicationDetail from './pages/applicant/ApplicationDetail.jsx';
+import ExecHome from './pages/executive/ExecHome.jsx';
+import CampaignEditor from './pages/executive/CampaignEditor.jsx';
+import InterviewSetup from './pages/executive/InterviewSetup.jsx';
 
 export default function App() {
   return (
@@ -25,6 +28,9 @@ export default function App() {
 
         {/* C3, C4, C7, C8, C9, C11 — executive */}
         <Route element={<RequireRole role="executive" />}>
+          <Route path="/executive" element={<ExecHome />} />
+          <Route path="/executive/campaign" element={<CampaignEditor />} />
+          <Route path="/executive/setup" element={<InterviewSetup />} />
         </Route>
 
         {/* C10 — interviewer */}
