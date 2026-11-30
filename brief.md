@@ -25,6 +25,17 @@ on this Windows machine has to be called as `npm.cmd`.
 working brief below from the rubric. That brief is the instruction the front-end work follows; it
 was committed with the rules file before the first line of front-end code.
 
+## Prompt 3 — 30 Nov 2026, 09:46 (Trần Phước Tài)
+
+> trước khi làm từng bước để điểm tốt hơn thì tui nghĩ tui cần chỉnh ngôn ngữ trong web thành tiếng việt,bạn
+> đổi thành tiếng việt dùm tui, rồi tui sẽ làm nâng điểm lại sau
+
+*(English: "Before working step by step on a better score, I think the web app's language should be Vietnamese.
+Please change it to Vietnamese; I will do the score improvements afterwards.")* The rubric allows the text on
+the screens to be Vietnamese; the documents stay in English. The constraints of the working brief above still
+apply: no edits to `docs/api/` or `mock/`, the same endpoints, the checks at three widths and in the four mock
+modes.
+
 ## Working brief for the front end
 
 ### Goal
