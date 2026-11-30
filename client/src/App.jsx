@@ -1,0 +1,32 @@
+import { Route, Routes } from 'react-router-dom';
+import { RequireRole } from './auth.jsx';
+import Layout from './components/Layout.jsx';
+import PublicCampaign from './pages/PublicCampaign.jsx';
+import SignIn from './pages/SignIn.jsx';
+import NotFound from './pages/NotFound.jsx';
+
+export default function App() {
+  return (
+    <Routes>
+      <Route element={<Layout />}>
+        {/* C1, C2 — public */}
+        <Route path="/" element={<PublicCampaign />} />
+        <Route path="/signin" element={<SignIn />} />
+
+        {/* C5, C6, C11 — applicant */}
+        <Route element={<RequireRole role="applicant" />}>
+        </Route>
+
+        {/* C3, C4, C7, C8, C9, C11 — executive */}
+        <Route element={<RequireRole role="executive" />}>
+        </Route>
+
+        {/* C10 — interviewer */}
+        <Route element={<RequireRole role="interviewer" />}>
+        </Route>
+
+        <Route path="*" element={<NotFound />} />
+      </Route>
+    </Routes>
+  );
+}
