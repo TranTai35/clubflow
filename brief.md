@@ -36,6 +36,19 @@ the screens to be Vietnamese; the documents stay in English. The constraints of 
 apply: no edits to `docs/api/` or `mock/`, the same endpoints, the checks at three widths and in the four mock
 modes.
 
+## Prompt 4 — 30 Nov 2026, 09:55 (Trần Phước Tài)
+
+The assistant reported that the text coming from the API (campaign content, room names, schedule reasons,
+notification and error messages) was still English, and that changing it is a contract change: (a) keep it, or
+(b) translate it. The answer:
+
+> dịch luôn
+
+*(English: "Translate it too.")* The team asked for this change to `docs/api/` and `mock/`, so it is done in the
+contract's order: the contract first, with a line in each file's `## Changes`, then the mock, then
+`contract-check` again. Field names, error codes and status values do not change; only the human-readable texts
+and the sample names do.
+
 ## Working brief for the front end
 
 ### Goal
