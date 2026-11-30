@@ -11,6 +11,7 @@ import ExecHome from './pages/executive/ExecHome.jsx';
 import CampaignEditor from './pages/executive/CampaignEditor.jsx';
 import InterviewSetup from './pages/executive/InterviewSetup.jsx';
 import ApplicationReview from './pages/executive/ApplicationReview.jsx';
+import Scheduling from './pages/executive/Scheduling.jsx';
 
 export default function App() {
   return (
@@ -33,6 +34,7 @@ export default function App() {
           <Route path="/executive/campaign" element={<CampaignEditor />} />
           <Route path="/executive/setup" element={<InterviewSetup />} />
           <Route path="/executive/applications" element={<ApplicationReview />} />
+          <Route path="/executive/schedule" element={<Scheduling />} />
         </Route>
 
         {/* C10 — interviewer */}
