@@ -5,60 +5,60 @@ import { Loadable } from '../../components/State.jsx';
 
 // The Executive's home: where the campaign stands, and the steps in order.
 export default function ExecHome() {
-  useTitle('Tổng quan tuyển thành viên');
+  useTitle('Recruitment overview');
   const res = useResource('/api/campaign/draft');
 
   return (
     <div className="page">
       <header className="page-head">
-        <p className="eyebrow">Ban điều hành</p>
-        <h1>Tổng quan tuyển thành viên</h1>
-        <p className="lead">Chạy chiến dịch theo từng bước: công bố chiến dịch, chuẩn bị phỏng vấn, duyệt hồ sơ, chốt lịch, công bố kết quả.</p>
+        <p className="eyebrow">Executive</p>
+        <h1>Recruitment overview</h1>
+        <p className="lead">Run the campaign step by step: publish it, prepare interviews, screen applications, confirm the schedule, publish results.</p>
       </header>
-      <Loadable res={res} what="chiến dịch">
+      <Loadable res={res} what="the campaign">
         {({ campaign: c }) => (
           <section className="panel" aria-labelledby="overview-campaign">
-            <h2 id="overview-campaign">{c.name || 'Chiến dịch chưa đặt tên'}</h2>
+            <h2 id="overview-campaign">{c.name || 'Untitled campaign'}</h2>
             <p className={`phase phase-${c.phase}`}>{PHASE_LABEL[c.phase]}</p>
             <dl className="facts">
               <div>
-                <dt>Mở nhận hồ sơ</dt>
+                <dt>Applications open</dt>
                 <dd>{formatDate(c.opensOn)}</dd>
               </div>
               <div>
-                <dt>Hạn nộp hồ sơ</dt>
+                <dt>Applications close</dt>
                 <dd>{formatDate(c.closesOn)}</dd>
               </div>
               <div>
-                <dt>Ngày phỏng vấn</dt>
+                <dt>Interview day</dt>
                 <dd>{formatDate(c.interviewDate)}</dd>
               </div>
               <div>
-                <dt>Công bố gần nhất</dt>
+                <dt>Last published</dt>
                 <dd>{formatMoment(c.publishedAt)}</dd>
               </div>
             </dl>
-            {c.hasUnpublishedChanges ? <p className="notice">Bản nháp có thay đổi chưa được công bố.</p> : null}
+            {c.hasUnpublishedChanges ? <p className="notice">The draft has changes that are not published yet.</p> : null}
           </section>
         )}
       </Loadable>
       <section className="panel" aria-labelledby="steps-title">
-        <h2 id="steps-title">Các bước</h2>
+        <h2 id="steps-title">Steps</h2>
         <ol className="step-links">
           <li>
-            <Link to="/executive/campaign">Thiết lập chiến dịch</Link> — thông tin, ngày, ban và vị trí; lưu nháp, xem trước, công bố; đóng nhận hồ sơ.
+            <Link to="/executive/campaign">Campaign setup</Link> — details, dates, departments and positions; save, preview, publish; close applications.
           </li>
           <li>
-            <Link to="/executive/setup">Thiết lập phỏng vấn</Link> — người phỏng vấn và vị trí phụ trách, giờ rảnh, phòng, thời lượng mỗi buổi.
+            <Link to="/executive/setup">Interview setup</Link> — interviewers and their positions, available times, rooms, slot duration.
           </li>
           <li>
-            <Link to="/executive/applications">Duyệt hồ sơ</Link> — xem CV, cho đạt hoặc loại, ghi chú nội bộ.
+            <Link to="/executive/applications">Application review</Link> — screen CVs, shortlist or reject, internal notes.
           </li>
           <li>
-            <Link to="/executive/schedule">Xếp lịch phỏng vấn</Link> — tạo, điều chỉnh và chốt lịch.
+            <Link to="/executive/schedule">Interview scheduling</Link> — generate, adjust and confirm the schedule.
           </li>
           <li>
-            <Link to="/executive/results">Kết quả phỏng vấn</Link> — ghi nhận và công bố Đạt hoặc Không đạt.
+            <Link to="/executive/results">Interview results</Link> — record and publish Pass or Fail.
           </li>
         </ol>
       </section>

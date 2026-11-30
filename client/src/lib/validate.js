@@ -14,29 +14,29 @@ const blank = (v) => typeof v !== 'string' || !v.trim();
 /** docs/api/01-auth.md */
 export function validateSignIn(v) {
   const e = {};
-  if (!EMAIL.test(v.email.trim())) e.email = 'Nhập địa chỉ e-mail.';
-  if (!v.password) e.password = 'Nhập mật khẩu.';
+  if (!EMAIL.test(v.email.trim())) e.email = 'Enter an e-mail address.';
+  if (!v.password) e.password = 'Enter your password.';
   return e;
 }
 
 /** docs/api/03-applications.md — POST /api/applications */
 export function validateApplication(v) {
   const e = {};
-  if (!v.positionId) e.positionId = 'Chọn một vị trí của chiến dịch này.';
+  if (!v.positionId) e.positionId = 'Choose a position of this campaign.';
   const name = v.fullName.trim();
-  if (name.length < 2 || name.length > 100) e.fullName = 'Nhập họ và tên.';
-  if (!/^\d{8}$/.test(v.studentId.trim())) e.studentId = 'Nhập MSSV gồm 8 chữ số.';
+  if (name.length < 2 || name.length > 100) e.fullName = 'Enter your full name.';
+  if (!/^\d{8}$/.test(v.studentId.trim())) e.studentId = 'Enter your 8-digit student ID.';
   if (!EMAIL.test(v.email.trim())) e.email = 'Enter an e-mail address.';
-  if (!/^0\d{9}$/.test(v.phone.trim())) e.phone = 'Nhập số điện thoại 10 chữ số, bắt đầu bằng 0.';
+  if (!/^0\d{9}$/.test(v.phone.trim())) e.phone = 'Enter a 10-digit phone number starting with 0.';
   const fac = v.faculty.trim();
-  if (fac.length < 2 || fac.length > 100) e.faculty = 'Nhập khoa hoặc ngành học.';
+  if (fac.length < 2 || fac.length > 100) e.faculty = 'Enter your faculty or major.';
   const n = countWords(v.statement);
-  if (n === 0) e.statement = 'Hãy viết thư động lực.';
-  else if (n > 300) e.statement = `Thư động lực tối đa 300 từ (hiện có ${n} từ).`;
-  if (v.availability.length === 0) e.availability = 'Chọn ít nhất một khung giờ bạn có thể tham gia.';
-  if (!v.cv) e.cv = 'Đính kèm CV dạng PDF.';
-  else if (!(v.cv.type === 'application/pdf' || /\.pdf$/i.test(v.cv.name))) e.cv = 'CV phải là tệp PDF.';
-  else if (v.cv.size > MAX_CV_BYTES) e.cv = 'CV tối đa 5 MB.';
+  if (n === 0) e.statement = 'Write your motivation statement.';
+  else if (n > 300) e.statement = `Keep the statement to 300 words or fewer (it has ${n}).`;
+  if (v.availability.length === 0) e.availability = 'Choose at least one time you are available.';
+  if (!v.cv) e.cv = 'Attach your CV as a PDF.';
+  else if (!(v.cv.type === 'application/pdf' || /\.pdf$/i.test(v.cv.name))) e.cv = 'The CV must be a PDF file.';
+  else if (v.cv.size > MAX_CV_BYTES) e.cv = 'The CV must be at most 5 MB.';
   return e;
 }
 
@@ -52,15 +52,15 @@ export function quotaValue(raw) {
 /** docs/api/04-campaign.md — the limits checked on Save as Draft. */
 export function validateCampaignDraft(v) {
   const e = {};
-  for (const [k, max] of Object.entries(TEXT_LIMITS)) if (v[k].length > max) e[k] = `Tối đa ${max} ký tự.`;
+  for (const [k, max] of Object.entries(TEXT_LIMITS)) if (v[k].length > max) e[k] = `At most ${max} characters.`;
   v.departments.forEach((d, i) => {
-    if (d.name.length > 80) e[`departments[${i}].name`] = 'Tối đa 80 ký tự.';
+    if (d.name.length > 80) e[`departments[${i}].name`] = 'At most 80 characters.';
     d.positions.forEach((p, j) => {
       const at = `departments[${i}].positions[${j}]`;
-      if (p.title.length > 80) e[`${at}.title`] = 'Tối đa 80 ký tự.';
-      if (Number.isNaN(quotaValue(p.quota))) e[`${at}.quota`] = 'Nhập chỉ tiêu từ 1 đến 50.';
-      if (p.description.length > 1000) e[`${at}.description`] = 'Tối đa 1000 ký tự.';
-      if (p.requirements.length > 1000) e[`${at}.requirements`] = 'Tối đa 1000 ký tự.';
+      if (p.title.length > 80) e[`${at}.title`] = 'At most 80 characters.';
+      if (Number.isNaN(quotaValue(p.quota))) e[`${at}.quota`] = 'Enter a quota from 1 to 50.';
+      if (p.description.length > 1000) e[`${at}.description`] = 'At most 1000 characters.';
+      if (p.requirements.length > 1000) e[`${at}.requirements`] = 'At most 1000 characters.';
     });
   });
   return e;
@@ -70,28 +70,28 @@ export function validateCampaignDraft(v) {
 export function validateCampaignPublish(v) {
   const e = validateCampaignDraft(v);
   const need = {
-    name: 'Nhập tên chiến dịch.',
-    hostClub: 'Nhập câu lạc bộ tổ chức.',
-    description: 'Nhập mô tả.',
-    opensOn: 'Nhập ngày mở nhận hồ sơ.',
-    closesOn: 'Nhập hạn nộp hồ sơ.',
-    interviewDate: 'Nhập ngày phỏng vấn.',
-    instructions: 'Nhập hướng dẫn ứng tuyển.',
+    name: 'Enter the campaign name.',
+    hostClub: 'Enter the host club.',
+    description: 'Enter a description.',
+    opensOn: 'Enter the opening date.',
+    closesOn: 'Enter the closing date.',
+    interviewDate: 'Enter the interview date.',
+    instructions: 'Enter the application instructions.',
   };
   for (const [k, msg] of Object.entries(need)) if (!e[k] && blank(v[k])) e[k] = msg;
-  if (!e.opensOn && !e.closesOn && v.closesOn <= v.opensOn) e.closesOn = 'Hạn nộp phải sau ngày mở nhận hồ sơ.';
-  if (!e.closesOn && !e.interviewDate && v.interviewDate <= v.closesOn) e.interviewDate = 'Ngày phỏng vấn phải sau hạn nộp hồ sơ.';
-  if (v.departments.length === 0) e.departments = 'Thêm ít nhất một ban.';
+  if (!e.opensOn && !e.closesOn && v.closesOn <= v.opensOn) e.closesOn = 'The closing date must be after the opening date.';
+  if (!e.closesOn && !e.interviewDate && v.interviewDate <= v.closesOn) e.interviewDate = 'The interview date must be after the closing date.';
+  if (v.departments.length === 0) e.departments = 'Add at least one department.';
   v.departments.forEach((d, i) => {
     const at = `departments[${i}]`;
-    if (!e[`${at}.name`] && blank(d.name)) e[`${at}.name`] = 'Nhập tên ban.';
-    if (d.positions.length === 0) e[`${at}.positions`] = 'Thêm ít nhất một vị trí.';
+    if (!e[`${at}.name`] && blank(d.name)) e[`${at}.name`] = 'Enter the department name.';
+    if (d.positions.length === 0) e[`${at}.positions`] = 'Add at least one position.';
     d.positions.forEach((p, j) => {
       const pat = `${at}.positions[${j}]`;
-      if (!e[`${pat}.title`] && blank(p.title)) e[`${pat}.title`] = 'Nhập tên vị trí.';
-      if (!e[`${pat}.quota`] && quotaValue(p.quota) === null) e[`${pat}.quota`] = 'Nhập chỉ tiêu từ 1 đến 50.';
-      if (!e[`${pat}.description`] && blank(p.description)) e[`${pat}.description`] = 'Nhập mô tả vị trí.';
-      if (!e[`${pat}.requirements`] && blank(p.requirements)) e[`${pat}.requirements`] = 'Nhập yêu cầu.';
+      if (!e[`${pat}.title`] && blank(p.title)) e[`${pat}.title`] = 'Enter the position title.';
+      if (!e[`${pat}.quota`] && quotaValue(p.quota) === null) e[`${pat}.quota`] = 'Enter a quota from 1 to 50.';
+      if (!e[`${pat}.description`] && blank(p.description)) e[`${pat}.description`] = 'Enter the position description.';
+      if (!e[`${pat}.requirements`] && blank(p.requirements)) e[`${pat}.requirements`] = 'Enter the requirements.';
     });
   });
   return e;

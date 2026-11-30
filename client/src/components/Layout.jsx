@@ -4,21 +4,21 @@ import { homeFor, ROLE_LABEL, useAuth } from '../auth.jsx';
 import { useResource } from '../lib/hooks.js';
 
 const NAV = {
-  visitor: [{ to: '/', label: 'Chiến dịch', end: true }],
+  visitor: [{ to: '/', label: 'Campaign', end: true }],
   applicant: [
-    { to: '/', label: 'Chiến dịch', end: true },
-    { to: '/my-applications', label: 'Hồ sơ của tôi' },
-    { to: '/notifications', label: 'Thông báo', badge: true },
+    { to: '/', label: 'Campaign', end: true },
+    { to: '/my-applications', label: 'My applications' },
+    { to: '/notifications', label: 'Notifications', badge: true },
   ],
   executive: [
-    { to: '/executive', label: 'Tổng quan', end: true },
-    { to: '/executive/campaign', label: 'Chiến dịch' },
-    { to: '/executive/setup', label: 'Thiết lập phỏng vấn' },
-    { to: '/executive/applications', label: 'Duyệt hồ sơ' },
-    { to: '/executive/schedule', label: 'Lịch phỏng vấn' },
-    { to: '/executive/results', label: 'Kết quả' },
+    { to: '/executive', label: 'Overview', end: true },
+    { to: '/executive/campaign', label: 'Campaign' },
+    { to: '/executive/setup', label: 'Interview setup' },
+    { to: '/executive/applications', label: 'Applications' },
+    { to: '/executive/schedule', label: 'Schedule' },
+    { to: '/executive/results', label: 'Results' },
   ],
-  interviewer: [{ to: '/interviewer', label: 'Buổi phỏng vấn của tôi' }],
+  interviewer: [{ to: '/interviewer', label: 'My interviews' }],
 };
 
 export const NOTIFICATIONS_CHANGED = 'clubflow:notifications-changed';
@@ -37,7 +37,7 @@ function UnreadBadge() {
   return (
     <span className="count">
       {n}
-      <span className="visually-hidden"> chưa đọc</span>
+      <span className="visually-hidden"> unread</span>
     </span>
   );
 }
@@ -55,7 +55,7 @@ export default function Layout() {
   return (
     <>
       <a className="skip-link" href="#main">
-        Bỏ qua, đến nội dung chính
+        Skip to main content
       </a>
       <header className="site-header">
         <div className="container masthead">
@@ -65,7 +65,7 @@ export default function Layout() {
             </span>
             ClubFlow
           </Link>
-          <nav aria-label="Menu chính">
+          <nav aria-label="Main">
             <ul className="nav-list">
               {links.map((l) => (
                 <li key={l.to}>
@@ -85,12 +85,12 @@ export default function Layout() {
                   <span className="role"> · {ROLE_LABEL[user.role]}</span>
                 </p>
                 <button type="button" className="secondary" onClick={onSignOut}>
-                  Đăng xuất
+                  Sign out
                 </button>
               </>
             ) : (
               <Link className="button-link secondary" to="/signin">
-                Đăng nhập
+                Sign in
               </Link>
             )}
           </div>

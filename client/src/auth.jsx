@@ -57,7 +57,7 @@ export function useAuth() {
   return ctx;
 }
 
-export const ROLE_LABEL = { executive: 'Ban điều hành', applicant: 'Ứng viên', interviewer: 'Người phỏng vấn' };
+export const ROLE_LABEL = { executive: 'Executive', applicant: 'Applicant', interviewer: 'Interviewer' };
 
 export function homeFor(role) {
   if (role === 'executive') return '/executive';
@@ -113,15 +113,15 @@ export function RequireRole({ role }) {
 }
 
 function WrongRole({ needed, user }) {
-  useTitle('Không dành cho vai trò của bạn');
+  useTitle('Not available for your role');
   return (
     <section className="page narrow">
-      <h1>Không dành cho vai trò của bạn</h1>
+      <h1>Not available for your role</h1>
       <p className="lead">
-        Trang này dành cho {ROLE_LABEL[needed]}. Bạn đang đăng nhập với tài khoản {user.name} ({ROLE_LABEL[user.role]}).
+        This page is for the {ROLE_LABEL[needed]}. You are signed in as {user.name} ({ROLE_LABEL[user.role]}).
       </p>
       <p>
-        <Link className="button-link" to={homeFor(user.role)}>Về trang chính của bạn</Link>
+        <Link className="button-link" to={homeFor(user.role)}>Go to your home page</Link>
       </p>
     </section>
   );

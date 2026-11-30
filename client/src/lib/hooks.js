@@ -9,7 +9,7 @@ export function useTitle(title) {
 
 /**
  * Loads one thing from the API: { status: 'loading' | 'ready' | 'error', data, error, reload, setData }.
- * One request per path; reload() asks again without reloading the page (the «Thử lại» button);
+ * One request per path; reload() asks again without reloading the page (the Retry button);
  * setData() puts the API's answer to an action on the screen.
  */
 export function useResource(path) {

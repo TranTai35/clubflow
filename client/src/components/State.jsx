@@ -4,7 +4,7 @@ export function Loading({ what }) {
   return (
     <p className="state state-loading" role="status">
       <span className="spinner" aria-hidden="true" />
-      Đang tải {what}…
+      Loading {what}…
     </p>
   );
 }
@@ -13,10 +13,10 @@ export function ErrorBox({ what, error, onRetry }) {
   return (
     <div className="state state-error" role="alert">
       <p>
-        <strong>Không tải được {what}.</strong> {error?.message}
+        <strong>Could not load {what}.</strong> {error?.message}
       </p>
       <button type="button" onClick={onRetry}>
-        Thử lại
+        Retry
       </button>
     </div>
   );

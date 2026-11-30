@@ -15,23 +15,23 @@ import CvViewer from '../../components/CvViewer.jsx';
 
 const PAGE_SIZE = 5;
 const SORTS = {
-  newest: { label: 'Mới nhất trước', fn: (a, b) => b.submittedAt.localeCompare(a.submittedAt) },
-  oldest: { label: 'Cũ nhất trước', fn: (a, b) => a.submittedAt.localeCompare(b.submittedAt) },
-  name: { label: 'Tên ứng viên (A–Z)', fn: (a, b) => a.applicant.name.localeCompare(b.applicant.name, 'vi') || a.id.localeCompare(b.id) },
-  id: { label: 'Mã hồ sơ', fn: (a, b) => a.id.localeCompare(b.id) },
+  newest: { label: 'Newest first', fn: (a, b) => b.submittedAt.localeCompare(a.submittedAt) },
+  oldest: { label: 'Oldest first', fn: (a, b) => a.submittedAt.localeCompare(b.submittedAt) },
+  name: { label: 'Applicant name (A–Z)', fn: (a, b) => a.applicant.name.localeCompare(b.applicant.name, 'vi') || a.id.localeCompare(b.id) },
+  id: { label: 'Application ID', fn: (a, b) => a.id.localeCompare(b.id) },
 };
 
 export default function ApplicationReview() {
-  useTitle('Duyệt hồ sơ');
+  useTitle('Application review');
   const list = useResource('/api/applications');
   return (
     <div className="page">
       <header className="page-head">
-        <p className="eyebrow">Ban điều hành · Bước 3</p>
-        <h1>Duyệt hồ sơ</h1>
-        <p className="lead">Duyệt từng hồ sơ riêng. Sinh viên ứng tuyển hai vị trí sẽ có hai hồ sơ; quyết định cho hồ sơ này không ảnh hưởng hồ sơ kia.</p>
+        <p className="eyebrow">Executive · Step 3</p>
+        <h1>Application review</h1>
+        <p className="lead">Screen each application on its own. A student who applied for two positions has two applications; a decision on one does not change the other.</p>
       </header>
-      <Loadable res={list} what="danh sách hồ sơ">
+      <Loadable res={list} what="the applications">
         {({ items }) => <Review items={items} setItems={(fn) => list.setData((d) => ({ ...d, items: fn(d.items) }))} />}
       </Loadable>
     </div>
@@ -105,82 +105,82 @@ function Review({ items, setItems }) {
 
   const exportCsv = () => {
     const csv = toCsv(filtered, [
-      { label: 'Mã hồ sơ', value: (a) => a.id },
-      { label: 'Ứng viên', value: (a) => a.applicant.name },
-      { label: 'MSSV', value: (a) => a.applicant.studentId },
+      { label: 'Application', value: (a) => a.id },
+      { label: 'Applicant', value: (a) => a.applicant.name },
+      { label: 'Student ID', value: (a) => a.applicant.studentId },
       { label: 'E-mail', value: (a) => a.applicant.email },
-      { label: 'Vị trí', value: (a) => a.position.title },
-      { label: 'Ban', value: (a) => a.position.department },
-      { label: 'Ngày nộp', value: (a) => a.submittedAt },
-      { label: 'Trạng thái', value: (a) => STATUS_LABEL[a.status] },
+      { label: 'Position', value: (a) => a.position.title },
+      { label: 'Department', value: (a) => a.position.department },
+      { label: 'Submitted', value: (a) => a.submittedAt },
+      { label: 'Status', value: (a) => STATUS_LABEL[a.status] },
     ]);
-    downloadText('clubflow-ho-so.csv', csv);
+    downloadText('clubflow-applications.csv', csv);
   };
 
   return (
     <div className={`review-layout ${open ? 'has-drawer' : ''}`}>
       <div className="review-main">
         <section className="panel" aria-labelledby="stats-title">
-          <h2 id="stats-title">Thống kê</h2>
+          <h2 id="stats-title">Statistics</h2>
           <ul className="stats">
-            <li><span className="stat-value">{stats.total}</span> hồ sơ</li>
-            <li><span className="stat-value">{stats.applicants}</span> ứng viên</li>
-            <li><span className="stat-value">{stats.submitted}</span> chờ duyệt</li>
-            <li><span className="stat-value">{stats.shortlisted}</span> đạt vòng hồ sơ</li>
-            <li><span className="stat-value">{stats.rejected}</span> không đạt</li>
+            <li><span className="stat-value">{stats.total}</span> {stats.total === 1 ? 'application' : 'applications'}</li>
+            <li><span className="stat-value">{stats.applicants}</span> {stats.applicants === 1 ? 'applicant' : 'applicants'}</li>
+            <li><span className="stat-value">{stats.submitted}</span> waiting for review</li>
+            <li><span className="stat-value">{stats.shortlisted}</span> shortlisted</li>
+            <li><span className="stat-value">{stats.rejected}</span> rejected</li>
           </ul>
         </section>
 
         <section className="panel" aria-labelledby="list-title">
-          <h2 id="list-title">Danh sách hồ sơ</h2>
+          <h2 id="list-title">Applications</h2>
           <form className="filters" role="search" onSubmit={(e) => e.preventDefault()}>
-            <Field id="f-search" label="Tìm kiếm" type="search" placeholder="Tên, MSSV, e-mail hoặc A01" value={search} onChange={(e) => setSearch(e.target.value)} />
-            <Field id="f-position" label="Vị trí" as="select" value={position} onChange={(e) => setParam('position', e.target.value)}>
-              <option value="">Tất cả vị trí</option>
+            <Field id="f-search" label="Search" type="search" placeholder="Name, student ID, e-mail or A01" value={search} onChange={(e) => setSearch(e.target.value)} />
+            <Field id="f-position" label="Position" as="select" value={position} onChange={(e) => setParam('position', e.target.value)}>
+              <option value="">All positions</option>
               {positions.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
             </Field>
-            <Field id="f-status" label="Trạng thái" as="select" value={status} onChange={(e) => setParam('status', e.target.value)}>
-              <option value="">Tất cả trạng thái</option>
-              <option value="submitted">Chờ duyệt</option>
-              <option value="shortlisted">Đạt vòng hồ sơ</option>
-              <option value="rejected">Không đạt</option>
+            <Field id="f-status" label="Status" as="select" value={status} onChange={(e) => setParam('status', e.target.value)}>
+              <option value="">All statuses</option>
+              <option value="submitted">Submitted</option>
+              <option value="shortlisted">Shortlisted</option>
+              <option value="rejected">Rejected</option>
             </Field>
-            <Field id="f-sort" label="Sắp xếp" as="select" value={sort} onChange={(e) => setParam('sort', e.target.value === 'newest' ? '' : e.target.value)}>
+            <Field id="f-sort" label="Sort" as="select" value={sort} onChange={(e) => setParam('sort', e.target.value === 'newest' ? '' : e.target.value)}>
               {Object.entries(SORTS).map(([k, s]) => <option key={k} value={k}>{s.label}</option>)}
             </Field>
           </form>
 
           <div className="toolbar">
             <p aria-live="polite">
-              {filtered.length === 0 ? 'Không có hồ sơ nào để hiển thị.' : `Đang hiện ${(page - 1) * PAGE_SIZE + 1}–${(page - 1) * PAGE_SIZE + shown.length} trên ${filtered.length}`}
-              {filtered.length !== items.length ? ` (lọc từ ${items.length})` : ''}
+              {filtered.length === 0 ? 'No application to show.' : `Showing ${(page - 1) * PAGE_SIZE + 1}–${(page - 1) * PAGE_SIZE + shown.length} of ${filtered.length}`}
+              {filtered.length !== items.length ? ` (filtered from ${items.length})` : ''}
             </p>
             <button type="button" onClick={exportCsv} disabled={filtered.length === 0}>
-              Xuất CSV
+              Export CSV
             </button>
           </div>
 
           {items.length === 0 ? (
             <Empty>
-              <p>Chưa có hồ sơ nào. Hồ sơ sẽ hiện ở đây khi sinh viên ứng tuyển.</p>
+              <p>No applications yet. They appear here once students apply.</p>
             </Empty>
           ) : filtered.length === 0 ? (
             <Empty>
-              <p>Không có hồ sơ nào khớp bộ lọc.</p>
-              <p><Link to="?">Xoá bộ lọc</Link></p>
+              <p>No application matches these filters.</p>
+              <p><Link to="?">Clear the filters</Link></p>
             </Empty>
           ) : (
             <div className="table-wrap" role="region" aria-labelledby="list-title" tabIndex={0}>
               <table>
-                <caption className="visually-hidden">Danh sách hồ sơ, trang {page} / {pages}</caption>
+                <caption className="visually-hidden">Applications, page {page} of {pages}</caption>
                 <thead>
                   <tr>
-                    <th scope="col">Mã hồ sơ</th>
-                    <th scope="col">Ứng viên</th>
-                    <th scope="col">Vị trí</th>
-                    <th scope="col">Ngày nộp</th>
-                    <th scope="col">Trạng thái</th>
-                    <th scope="col"><span className="visually-hidden">Thao tác</span></th>
+                    <th scope="col">Application</th>
+                    <th scope="col">Applicant</th>
+                    <th scope="col">Position</th>
+                    <th scope="col">Submitted</th>
+                    <th scope="col">Status</th>
+                    <th scope="col"><span className="visually-hidden">Action</span></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -196,7 +196,7 @@ function Review({ items, setItems }) {
                       <td><Badge status={a.status}>{STATUS_LABEL[a.status]}</Badge></td>
                       <td>
                         <Link className="button-link small" to={linkWith({ open: a.id })} aria-current={a.id === open ? 'true' : undefined}>
-                          Xem<span className="visually-hidden"> hồ sơ {a.id}</span>
+                          Review<span className="visually-hidden"> {a.id}</span>
                         </Link>
                       </td>
                     </tr>
@@ -207,22 +207,22 @@ function Review({ items, setItems }) {
           )}
 
           {pages > 1 ? (
-            <nav className="pagination" aria-label="Trang danh sách hồ sơ">
-              {page > 1 ? <Link className="button-link secondary" to={linkWith({ page: page - 1 })}>Trang trước</Link> : null}
-              <p>Trang {page} / {pages}</p>
-              {page < pages ? <Link className="button-link secondary" to={linkWith({ page: page + 1 })}>Trang sau</Link> : null}
+            <nav className="pagination" aria-label="Pages of applications">
+              {page > 1 ? <Link className="button-link secondary" to={linkWith({ page: page - 1 })}>Previous page</Link> : null}
+              <p>Page {page} of {pages}</p>
+              {page < pages ? <Link className="button-link secondary" to={linkWith({ page: page + 1 })}>Next page</Link> : null}
             </nav>
           ) : null}
         </section>
 
         <section className="panel" aria-labelledby="next-title">
-          <h2 id="next-title">Bước tiếp theo</h2>
+          <h2 id="next-title">Next step</h2>
           {stats.shortlisted > 0 ? (
             <p>
-              <Link className="button-link" to="/executive/schedule">Tiếp tục xếp lịch phỏng vấn</Link>
+              <Link className="button-link" to="/executive/schedule">Continue to Interview Scheduling</Link>
             </p>
           ) : (
-            <p>Cho ít nhất một hồ sơ đạt vòng hồ sơ để tiếp tục xếp lịch phỏng vấn.</p>
+            <p>Shortlist at least one application to continue to interview scheduling.</p>
           )}
         </section>
       </div>
@@ -251,13 +251,13 @@ function Drawer({ id, closeTo, locked, onChanged }) {
     <section className="panel drawer" aria-labelledby="drawer-title">
       <div className="drawer-head">
         <h2 id="drawer-title" ref={heading} tabIndex={-1}>
-          Hồ sơ {id}
+          Application {id}
         </h2>
         <Link className="button-link secondary" to={closeTo}>
-          Đóng<span className="visually-hidden"> hồ sơ {id}</span>
+          Close<span className="visually-hidden"> application {id}</span>
         </Link>
       </div>
-      <Loadable res={res} what={`hồ sơ ${id}`}>
+      <Loadable res={res} what={`application ${id}`}>
         {({ application }) => (
           <DrawerBody
             app={application}
@@ -288,7 +288,7 @@ function DrawerBody({ app, locked, onSaved }) {
       try {
         const { application } = await request(`/api/applications/${app.id}/status`, { method: 'PATCH', body: { status } });
         onSaved(application);
-        setMessage({ kind: 'success', text: `${application.id} chuyển sang «${STATUS_LABEL[application.status]}». Các hồ sơ khác không thay đổi.` });
+        setMessage({ kind: 'success', text: `${application.id} is now ${STATUS_LABEL[application.status].toLowerCase()}. Other applications did not change.` });
       } catch (e) {
         setMessage({ kind: 'error', text: e.message });
       }
@@ -300,7 +300,7 @@ function DrawerBody({ app, locked, onSaved }) {
     if (noteAction.busy) return;
     setMessage(null);
     if (note.length > 1000) {
-      setNoteError('Ghi chú tối đa 1000 ký tự.');
+      setNoteError('The note must be text of at most 1000 characters.');
       return;
     }
     setNoteError('');
@@ -309,7 +309,7 @@ function DrawerBody({ app, locked, onSaved }) {
         const { application } = await request(`/api/applications/${app.id}/note`, { method: 'PUT', body: { note } });
         onSaved(application);
         setNote(application.note);
-        setMessage({ kind: 'success', text: 'Đã lưu ghi chú nội bộ.' });
+        setMessage({ kind: 'success', text: 'Internal note saved.' });
       } catch (ex) {
         if (ex.status === 400) setNoteError(ex.details.note || ex.message);
         else setMessage({ kind: 'error', text: ex.message });
@@ -323,22 +323,22 @@ function DrawerBody({ app, locked, onSaved }) {
         <Badge status={app.status}>{STATUS_LABEL[app.status]}</Badge> {app.position.title} · {app.position.department}
       </p>
       <dl className="facts compact">
-        <div><dt>Ứng viên</dt><dd>{app.applicant.name}</dd></div>
-        <div><dt>MSSV</dt><dd>{app.applicant.studentId}</dd></div>
+        <div><dt>Applicant</dt><dd>{app.applicant.name}</dd></div>
+        <div><dt>Student ID</dt><dd>{app.applicant.studentId}</dd></div>
         <div><dt>E-mail</dt><dd>{app.applicant.email}</dd></div>
-        <div><dt>Số điện thoại</dt><dd>{app.phone}</dd></div>
-        <div><dt>Khoa</dt><dd>{app.faculty}</dd></div>
-        <div><dt>Ngày nộp</dt><dd>{formatMoment(app.submittedAt)}</dd></div>
+        <div><dt>Phone</dt><dd>{app.phone}</dd></div>
+        <div><dt>Faculty</dt><dd>{app.faculty}</dd></div>
+        <div><dt>Submitted</dt><dd>{formatMoment(app.submittedAt)}</dd></div>
         <div>
-          <dt>Có thể phỏng vấn</dt>
-          <dd>{app.availability.length ? app.availability.map((s) => `${s.start}–${s.end}`).join(', ') : 'Chưa chọn khung giờ.'}</dd>
+          <dt>Available</dt>
+          <dd>{app.availability.length ? app.availability.map((s) => `${s.start}–${s.end}`).join(', ') : 'No slot chosen.'}</dd>
         </div>
         {app.interview ? (
-          <div><dt>Phỏng vấn</dt><dd>{formatDate(app.interview.date)}, {app.interview.start}–{app.interview.end}, {app.interview.room}</dd></div>
+          <div><dt>Interview</dt><dd>{formatDate(app.interview.date)}, {app.interview.start}–{app.interview.end}, {app.interview.room}</dd></div>
         ) : null}
       </dl>
 
-      <h3>Thư động lực</h3>
+      <h3>Motivation statement</h3>
       <p className="statement">{app.statement}</p>
 
       <h3>CV</h3>
@@ -347,12 +347,12 @@ function DrawerBody({ app, locked, onSaved }) {
       <FormMessage kind={message?.kind}>{message?.text}</FormMessage>
 
       <form className="form" onSubmit={saveNote} noValidate>
-        <h3>Ghi chú nội bộ</h3>
+        <h3>Internal note</h3>
         <Field
           id="note"
           name="note"
-          label="Ghi chú cho ban tuyển dụng (ứng viên và người phỏng vấn không bao giờ thấy)"
-          hint={`${note.length} / 1000 ký tự`}
+          label="Note for the recruitment team (applicants and interviewers never see it)"
+          hint={`${note.length} / 1000 characters`}
           as="textarea"
           rows={3}
           value={note}
@@ -362,23 +362,23 @@ function DrawerBody({ app, locked, onSaved }) {
         />
         <div className="actions">
           <button type="submit" disabled={locked || noteAction.busy}>
-            {noteAction.busy ? 'Đang lưu…' : 'Lưu ghi chú'}
+            {noteAction.busy ? 'Saving…' : 'Save note'}
           </button>
         </div>
       </form>
 
-      <h3>Quyết định vòng hồ sơ</h3>
-      {locked ? <p className="notice">Lịch phỏng vấn đã chốt: không thể đổi quyết định vòng hồ sơ.</p> : null}
+      <h3>CV screening decision</h3>
+      {locked ? <p className="notice">The interview schedule is confirmed: screening decisions are read-only.</p> : null}
       <div className="actions">
         <button type="button" className="primary" onClick={() => decide('shortlisted')} disabled={locked || decision.busy || app.status === 'shortlisted'}>
-          Cho đạt vòng hồ sơ
+          Shortlist Candidate
         </button>
         <button type="button" className="danger" onClick={() => decide('rejected')} disabled={locked || decision.busy || app.status === 'rejected'}>
-          Loại hồ sơ
+          Reject
         </button>
       </div>
       {!locked && app.status !== 'submitted' ? (
-        <p className="muted">Bạn có thể đổi quyết định cho đến khi lịch được chốt.</p>
+        <p className="muted">You can change the decision until the schedule is confirmed.</p>
       ) : null}
     </div>
   );

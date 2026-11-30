@@ -9,7 +9,7 @@ import { resultText, screeningText } from './statusText.js';
 // C5 (after submitting, or the existing application), C6, C11 — one application of the applicant.
 export default function ApplicationDetail() {
   const { id } = useParams();
-  useTitle(`Hồ sơ ${id}`);
+  useTitle(`Application ${id}`);
   const { state } = useLocation();
   const res = useResource(`/api/applications/${encodeURIComponent(id)}`);
 
@@ -17,17 +17,17 @@ export default function ApplicationDetail() {
     <div className="page">
       <header className="page-head">
         <p className="eyebrow">
-          <Link to="/my-applications">Hồ sơ của tôi</Link>
+          <Link to="/my-applications">My applications</Link>
         </p>
-        <h1>Hồ sơ {id}</h1>
+        <h1>Application {id}</h1>
       </header>
       {state?.notice === 'submitted' ? (
-        <FormMessage kind="success">Đã nộp hồ sơ. Bạn có thể theo dõi ở đây và trong mục Hồ sơ của tôi.</FormMessage>
+        <FormMessage kind="success">Your application was submitted. You can follow it here and on My applications.</FormMessage>
       ) : null}
       {state?.notice === 'duplicate' ? (
-        <FormMessage kind="info">Bạn đã ứng tuyển vị trí này rồi nên không có hồ sơ mới nào được gửi. Đây là hồ sơ hiện có của bạn.</FormMessage>
+        <FormMessage kind="info">You already applied for this position, so nothing new was sent. This is your existing application.</FormMessage>
       ) : null}
-      <Loadable res={res} what={`hồ sơ ${id}`}>
+      <Loadable res={res} what={`application ${id}`}>
         {({ application: a }) => (
           <div className="detail-grid">
             <section className="panel" aria-labelledby="progress-title">
@@ -36,37 +36,37 @@ export default function ApplicationDetail() {
               </h2>
               <ol className="progress">
                 <li className="done">
-                  <strong>Đã nộp</strong> {formatMoment(a.submittedAt)}
+                  <strong>Submitted</strong> {formatMoment(a.submittedAt)}
                 </li>
                 <li className={a.status === 'submitted' ? 'current' : 'done'}>
-                  <strong>Duyệt hồ sơ</strong> <Badge status={a.status}>{STATUS_LABEL[a.status]}</Badge>
+                  <strong>CV screening</strong> <Badge status={a.status}>{STATUS_LABEL[a.status]}</Badge>
                   <span className="block">{screeningText(a.status, a.interview)}</span>
                 </li>
                 {a.status !== 'rejected' ? (
                   <li className={a.interview ? 'done' : 'todo'}>
-                    <strong>Phỏng vấn</strong>{' '}
+                    <strong>Interview</strong>{' '}
                     {a.interview
                       ? `${formatDate(a.interview.date)}, ${a.interview.start}–${a.interview.end}, ${a.interview.room}`
-                      : 'Chưa có lịch.'}
+                      : 'Not confirmed yet.'}
                   </li>
                 ) : null}
                 {a.status !== 'rejected' ? (
                   <li className={a.result ? 'done' : 'todo'}>
-                    <strong>Kết quả</strong> {a.result ? resultText(a.result) : 'Chưa công bố.'}
+                    <strong>Result</strong> {a.result ? resultText(a.result) : 'Not published yet.'}
                   </li>
                 ) : null}
               </ol>
             </section>
 
             <section className="panel" aria-labelledby="details-title">
-              <h2 id="details-title">Thông tin bạn đã gửi</h2>
+              <h2 id="details-title">What you sent</h2>
               <dl className="facts compact">
                 <div>
-                  <dt>Họ và tên</dt>
+                  <dt>Full name</dt>
                   <dd>{a.applicant.name}</dd>
                 </div>
                 <div>
-                  <dt>MSSV</dt>
+                  <dt>Student ID</dt>
                   <dd>{a.applicant.studentId}</dd>
                 </div>
                 <div>
@@ -74,19 +74,19 @@ export default function ApplicationDetail() {
                   <dd>{a.applicant.email}</dd>
                 </div>
                 <div>
-                  <dt>Số điện thoại</dt>
+                  <dt>Phone</dt>
                   <dd>{a.phone}</dd>
                 </div>
                 <div>
-                  <dt>Khoa</dt>
+                  <dt>Faculty</dt>
                   <dd>{a.faculty}</dd>
                 </div>
                 <div>
-                  <dt>Có thể phỏng vấn</dt>
-                  <dd>{a.availability.length ? a.availability.map((s) => `${s.start}–${s.end}`).join(', ') : 'Chưa chọn khung giờ.'}</dd>
+                  <dt>Available</dt>
+                  <dd>{a.availability.length ? a.availability.map((s) => `${s.start}–${s.end}`).join(', ') : 'No slot chosen.'}</dd>
                 </div>
               </dl>
-              <h3>Thư động lực</h3>
+              <h3>Motivation statement</h3>
               <p className="statement">{a.statement}</p>
               <h3>CV</h3>
               <CvViewer applicationId={a.id} fileName={a.cv.fileName} embed={false} />

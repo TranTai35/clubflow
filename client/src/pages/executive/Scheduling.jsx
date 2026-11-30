@@ -11,7 +11,7 @@ import { Badge, Empty, Loadable } from '../../components/State.jsx';
 // C8 — generate and adjust the draft; C9 — approve and confirm it
 // (docs/api/05-schedule.md). Every count is computed from the rows the API returns.
 export default function Scheduling() {
-  useTitle('Xếp lịch phỏng vấn');
+  useTitle('Interview scheduling');
   const schedule = useResource('/api/schedule');
   const setup = useResource('/api/interview-setup');
   const rooms = useResource('/api/rooms');
@@ -19,11 +19,11 @@ export default function Scheduling() {
   return (
     <div className="page">
       <header className="page-head">
-        <p className="eyebrow">Ban điều hành · Bước 4</p>
-        <h1>Xếp lịch phỏng vấn</h1>
-        <p className="lead">Chỉ hồ sơ đạt vòng hồ sơ mới được xếp lịch. Tạo lịch nháp, xử lý mọi dòng «Chưa xếp» và «Xung đột», lưu lại, rồi duyệt và chốt.</p>
+        <p className="eyebrow">Executive · Step 4</p>
+        <h1>Interview scheduling</h1>
+        <p className="lead">Only shortlisted applications are scheduled. Generate a draft, fix every Unassigned and Conflict row, save, then approve and confirm.</p>
       </header>
-      <Loadable res={[schedule, setup, rooms, campaign]} what="lịch phỏng vấn">
+      <Loadable res={[schedule, setup, rooms, campaign]} what="the interview schedule">
         {(s, st, r, c) => (
           <Board
             schedule={s.schedule}
@@ -50,12 +50,12 @@ function defaultWindow(setup) {
 
 function validateParams(v) {
   const e = {};
-  if (!v.date) e.date = 'Chọn ngày phỏng vấn.';
-  if (!TIME.test(v.windowStart)) e.windowStart = 'Nhập giờ trong khoảng 07:00–20:00.';
-  if (!TIME.test(v.windowEnd)) e.windowEnd = 'Nhập giờ trong khoảng 07:00–20:00.';
-  else if (!e.windowStart && toMin(v.windowEnd) <= toMin(v.windowStart)) e.windowEnd = 'Giờ kết thúc phải sau giờ bắt đầu.';
-  else if (!e.windowStart && toMin(v.windowEnd) - toMin(v.windowStart) < Number(v.duration)) e.windowEnd = 'Khung giờ phải dài ít nhất bằng một buổi phỏng vấn.';
-  if (!['15', '20', '30'].includes(v.duration)) e.duration = 'Chọn 15, 20 hoặc 30 phút.';
+  if (!v.date) e.date = 'Choose the interview date.';
+  if (!TIME.test(v.windowStart)) e.windowStart = 'Enter a time between 07:00 and 20:00.';
+  if (!TIME.test(v.windowEnd)) e.windowEnd = 'Enter a time between 07:00 and 20:00.';
+  else if (!e.windowStart && toMin(v.windowEnd) <= toMin(v.windowStart)) e.windowEnd = 'The end must be later than the start.';
+  else if (!e.windowStart && toMin(v.windowEnd) - toMin(v.windowStart) < Number(v.duration)) e.windowEnd = 'The window must be at least one interview long.';
+  if (!['15', '20', '30'].includes(v.duration)) e.duration = 'Choose 15, 20 or 30 minutes.';
   return e;
 }
 
@@ -128,7 +128,7 @@ function Board({ schedule, setSchedule: storeSchedule, setup, rooms, campaign, s
         const data = await request('/api/schedule/generate', { method: 'POST', body: { ...params, duration: Number(params.duration) } });
         setSchedule(data.schedule);
         const r = data.schedule.rows;
-        setMessage({ kind: 'success', text: `Đã tạo lịch nháp: ${plural(r.length, 'hồ sơ')} — ${r.filter((x) => x.status === 'proposed').length} đề xuất, ${r.filter((x) => x.status === 'unassigned').length} chưa xếp, ${r.filter((x) => x.status === 'conflict').length} xung đột.` });
+        setMessage({ kind: 'success', text: `Draft generated: ${plural(r.length, 'row')} — ${r.filter((x) => x.status === 'proposed').length} proposed, ${r.filter((x) => x.status === 'unassigned').length} unassigned, ${r.filter((x) => x.status === 'conflict').length} in conflict.` });
       } catch (ex) {
         if (ex.status === 400) {
           setParamErrors(ex.details);
@@ -141,14 +141,14 @@ function Board({ schedule, setSchedule: storeSchedule, setup, rooms, campaign, s
 
   const resolve = (id) => call(() => request(`/api/schedule/rows/${id}/resolve`, { method: 'POST' }), (d) => {
     const row = d.schedule.rows.find((x) => x.applicationId === id);
-    return `Đã chuyển ${id} sang ${row.start}–${row.end}, người phỏng vấn ${row.interviewer?.name}, ${row.room?.name}.`;
+    return `${id} moved to ${row.start}–${row.end} with ${row.interviewer?.name} in ${row.room?.name}.`;
   });
-  const save = () => call(() => request('/api/schedule/save', { method: 'POST' }), (d) => `Đã lưu lịch nháp lúc ${formatMoment(d.schedule.savedAt)}.`);
+  const save = () => call(() => request('/api/schedule/save', { method: 'POST' }), (d) => `Draft saved ${formatMoment(d.schedule.savedAt)}.`);
   const closeApplications = () => call(async () => {
     const { campaign: c } = await request('/api/campaign/close', { method: 'POST' });
     setPhase(c.phase);
     return null;
-  }, 'Đã đóng nhận hồ sơ.');
+  }, 'Applications are closed.');
 
   const confirm = async () => {
     if (action.busy) return;
@@ -160,7 +160,7 @@ function Board({ schedule, setSchedule: storeSchedule, setup, rooms, campaign, s
         setSchedule(data.schedule);
         setPhase('confirmed');
         setEditing(null);
-        setMessage({ kind: 'success', text: 'Đã chốt lịch. Ứng viên và người phỏng vấn giờ đã thấy lịch của mình.' });
+        setMessage({ kind: 'success', text: 'The schedule is confirmed. Applicants and interviewers can now see their interviews.' });
       } catch (e) {
         if (e.code === 'SCHEDULE_NOT_READY') setBlockers(e.details);
         setMessage({ kind: 'error', text: e.message });
@@ -170,18 +170,18 @@ function Board({ schedule, setSchedule: storeSchedule, setup, rooms, campaign, s
 
   const exportCsv = () => {
     const csv = toCsv(rows, [
-      { label: 'Mã hồ sơ', value: (r) => r.applicationId },
-      { label: 'Ứng viên', value: (r) => r.applicant.name },
-      { label: 'Vị trí', value: (r) => r.position.title },
-      { label: 'Ngày', value: () => schedule.parameters?.date },
-      { label: 'Bắt đầu', value: (r) => r.start },
-      { label: 'Kết thúc', value: (r) => r.end },
-      { label: 'Người phỏng vấn', value: (r) => r.interviewer?.name },
-      { label: 'Phòng', value: (r) => r.room?.name },
-      { label: 'Trạng thái', value: (r) => STATUS_LABEL[r.status] },
-      { label: 'Lý do', value: (r) => r.reason },
+      { label: 'Application', value: (r) => r.applicationId },
+      { label: 'Applicant', value: (r) => r.applicant.name },
+      { label: 'Position', value: (r) => r.position.title },
+      { label: 'Date', value: () => schedule.parameters?.date },
+      { label: 'Start', value: (r) => r.start },
+      { label: 'End', value: (r) => r.end },
+      { label: 'Interviewer', value: (r) => r.interviewer?.name },
+      { label: 'Room', value: (r) => r.room?.name },
+      { label: 'Status', value: (r) => STATUS_LABEL[r.status] },
+      { label: 'Reason', value: (r) => r.reason },
     ]);
-    downloadText(`clubflow-lich-phong-van-${schedule.status}.csv`, csv);
+    downloadText(`clubflow-schedule-${schedule.status}.csv`, csv);
   };
 
   const startEdit = (id) => {
@@ -193,66 +193,66 @@ function Board({ schedule, setSchedule: storeSchedule, setup, rooms, campaign, s
     <>
       <section className="panel status-bar" aria-labelledby="sched-status">
         <h2 id="sched-status">
-          Trạng thái lịch: <Badge status={schedule.status}>{STATUS_LABEL[schedule.status]}</Badge>
+          Schedule status: <Badge status={schedule.status}>{STATUS_LABEL[schedule.status]}</Badge>
         </h2>
         <p>
-          Chiến dịch: {campaign.name} · <span className={`phase phase-${campaign.phase}`}>{PHASE_LABEL[campaign.phase]}</span> · ngày phỏng vấn{' '}
+          Campaign: {campaign.name} · <span className={`phase phase-${campaign.phase}`}>{PHASE_LABEL[campaign.phase]}</span> · interview day{' '}
           {formatDate(campaign.interviewDate)}.
         </p>
         {confirmed ? (
           <p className="notice">
-            Đã chốt lúc {formatMoment(schedule.confirmedAt)}. Chiến dịch, hồ sơ và lịch này chỉ còn xem được: không thể sửa hay tạo lại lịch.
+            Confirmed {formatMoment(schedule.confirmedAt)}. The campaign, the applications and this schedule are read-only: editing and regeneration are disabled.
           </p>
         ) : schedule.status === 'draft' ? (
-          <p>{schedule.hasUnsavedChanges ? 'Lịch nháp có thay đổi chưa lưu.' : `Đã lưu lịch nháp lúc ${formatMoment(schedule.savedAt)}.`}</p>
+          <p>{schedule.hasUnsavedChanges ? 'The draft has unsaved changes.' : `Draft saved ${formatMoment(schedule.savedAt)}.`}</p>
         ) : null}
       </section>
 
       <FormMessage kind={message?.kind}>{message?.text}</FormMessage>
 
       <section className="panel" aria-labelledby="params-title">
-        <h2 id="params-title">Tạo lịch nháp</h2>
+        <h2 id="params-title">Generate a draft</h2>
         <form className="form" onSubmit={generate} noValidate>
           <fieldset className="plain" disabled={confirmed}>
-            <legend className="visually-hidden">Thông số xếp lịch</legend>
+            <legend className="visually-hidden">Scheduling parameters</legend>
             <div className="fields four">
-              <Field id="p-date" name="date" label="Ngày phỏng vấn" type="date" value={params.date} onChange={changeParam('date')} error={paramErrors.date} />
-              <Field id="p-start" name="windowStart" label="Từ giờ" type="time" step="300" value={params.windowStart} onChange={changeParam('windowStart')} error={paramErrors.windowStart} />
-              <Field id="p-end" name="windowEnd" label="Đến giờ" type="time" step="300" value={params.windowEnd} onChange={changeParam('windowEnd')} error={paramErrors.windowEnd} />
-              <Field id="p-duration" name="duration" label="Thời lượng mỗi buổi" as="select" value={params.duration} onChange={changeParam('duration')} error={paramErrors.duration}>
-                <option value="">Chọn</option>
-                <option value="15">15 phút</option>
-                <option value="20">20 phút</option>
-                <option value="30">30 phút</option>
+              <Field id="p-date" name="date" label="Interview date" type="date" value={params.date} onChange={changeParam('date')} error={paramErrors.date} />
+              <Field id="p-start" name="windowStart" label="Window from" type="time" step="300" value={params.windowStart} onChange={changeParam('windowStart')} error={paramErrors.windowStart} />
+              <Field id="p-end" name="windowEnd" label="Window to" type="time" step="300" value={params.windowEnd} onChange={changeParam('windowEnd')} error={paramErrors.windowEnd} />
+              <Field id="p-duration" name="duration" label="Interview duration" as="select" value={params.duration} onChange={changeParam('duration')} error={paramErrors.duration}>
+                <option value="">Choose</option>
+                <option value="15">15 minutes</option>
+                <option value="20">20 minutes</option>
+                <option value="30">30 minutes</option>
               </Field>
             </div>
             <div className="actions">
               <button type="submit" className="primary" disabled={confirmed || action.busy}>
-                {schedule.status === 'none' ? 'Tạo lịch nháp' : 'Tạo lại lịch nháp'}
+                {schedule.status === 'none' ? 'Generate draft' : 'Regenerate draft'}
               </button>
             </div>
-            {schedule.status === 'draft' ? <p className="muted">Tạo lại sẽ thay thế lịch nháp hiện tại, kể cả các chỉnh sửa tay.</p> : null}
+            {schedule.status === 'draft' ? <p className="muted">Generating again replaces the current draft, including manual changes.</p> : null}
           </fieldset>
         </form>
       </section>
 
       {schedule.status === 'none' ? (
         <Empty>
-          <p>Chưa có lịch nháp. Chọn ngày, khung giờ và thời lượng, rồi tạo lịch nháp.</p>
+          <p>No draft yet. Choose the date, the time window and the duration, then generate a draft.</p>
         </Empty>
       ) : (
         <section className="panel" aria-labelledby="draft-title">
-          <h2 id="draft-title">{confirmed ? 'Lịch đã chốt' : 'Lịch nháp'}</h2>
-          <ul className="stats" aria-label="Số dòng theo trạng thái">
-            <li><span className="stat-value">{counts.total}</span> hồ sơ</li>
-            <li><span className="stat-value">{counts.proposed}</span> đề xuất</li>
-            <li><span className="stat-value">{counts.unassigned}</span> chưa xếp</li>
-            <li><span className="stat-value">{counts.conflict}</span> xung đột</li>
+          <h2 id="draft-title">{confirmed ? 'Confirmed schedule' : 'Draft schedule'}</h2>
+          <ul className="stats" aria-label="Rows by status">
+            <li><span className="stat-value">{counts.total}</span> {counts.total === 1 ? 'application' : 'applications'}</li>
+            <li><span className="stat-value">{counts.proposed}</span> proposed</li>
+            <li><span className="stat-value">{counts.unassigned}</span> unassigned</li>
+            <li><span className="stat-value">{counts.conflict}</span> in conflict</li>
           </ul>
 
           {counts.conflict > 0 ? (
             <div className="notice warning">
-              <h3>Xung đột lịch</h3>
+              <h3>Scheduling conflicts</h3>
               <ul>
                 {rows.filter((r) => r.status === 'conflict').map((r) => (
                   <li key={r.applicationId}><strong>{r.applicationId}</strong>: {r.reason}</li>
@@ -280,20 +280,20 @@ function Board({ schedule, setSchedule: storeSchedule, setup, rooms, campaign, s
 
           {rows.length === 0 ? (
             <Empty>
-              <p>Lịch nháp chưa có dòng nào: chưa có hồ sơ nào đạt vòng hồ sơ.</p>
+              <p>The draft has no rows: no application is shortlisted.</p>
             </Empty>
           ) : (
             <div className="table-wrap" role="region" aria-labelledby="draft-title" tabIndex={0}>
               <table>
                 <thead>
                   <tr>
-                    <th scope="col">Hồ sơ</th>
-                    <th scope="col">Vị trí</th>
-                    <th scope="col">Giờ</th>
-                    <th scope="col">Người phỏng vấn</th>
-                    <th scope="col">Phòng</th>
-                    <th scope="col">Trạng thái</th>
-                    <th scope="col"><span className="visually-hidden">Thao tác</span></th>
+                    <th scope="col">Application</th>
+                    <th scope="col">Position</th>
+                    <th scope="col">Time</th>
+                    <th scope="col">Interviewer</th>
+                    <th scope="col">Room</th>
+                    <th scope="col">Status</th>
+                    <th scope="col"><span className="visually-hidden">Actions</span></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -314,17 +314,17 @@ function Board({ schedule, setSchedule: storeSchedule, setup, rooms, campaign, s
                       <td className="row-actions">
                         {confirmed ? null : r.status === 'unassigned' ? (
                           <button type="button" className="small" onClick={() => startEdit(r.applicationId)} disabled={action.busy}>
-                            + Xếp lịch<span className="visually-hidden"> cho {r.applicationId}</span>
+                            + Assign Slot<span className="visually-hidden"> for {r.applicationId}</span>
                           </button>
                         ) : (
                           <>
                             {r.status === 'conflict' ? (
                               <button type="button" className="small warning" onClick={() => resolve(r.applicationId)} disabled={action.busy}>
-                                Giải quyết<span className="visually-hidden"> {r.applicationId}</span>
+                                Resolve<span className="visually-hidden"> {r.applicationId}</span>
                               </button>
                             ) : null}
                             <button type="button" className="small" onClick={() => startEdit(r.applicationId)} disabled={action.busy}>
-                              Sửa<span className="visually-hidden"> {r.applicationId}</span>
+                              Edit<span className="visually-hidden"> {r.applicationId}</span>
                             </button>
                           </>
                         )}
@@ -339,11 +339,11 @@ function Board({ schedule, setSchedule: storeSchedule, setup, rooms, campaign, s
           <div className="actions">
             {!confirmed ? (
               <button type="button" onClick={save} disabled={action.busy}>
-                Lưu thay đổi
+                Save Changes
               </button>
             ) : null}
             <button type="button" onClick={exportCsv} disabled={rows.length === 0}>
-              Xuất bảng lịch
+              Export Timetable
             </button>
           </div>
         </section>
@@ -351,34 +351,34 @@ function Board({ schedule, setSchedule: storeSchedule, setup, rooms, campaign, s
 
       {schedule.status === 'draft' ? (
         <section className="panel" aria-labelledby="confirm-title">
-          <h2 id="confirm-title">Duyệt và chốt lịch</h2>
-          <p>Khi chốt, chiến dịch, hồ sơ và lịch sẽ chỉ còn xem được, và mỗi ứng viên, người phỏng vấn sẽ thấy lịch của mình.</p>
+          <h2 id="confirm-title">Approve and confirm</h2>
+          <p>Confirming makes the campaign, the applications and the schedule read-only, and shows each applicant and interviewer their interviews.</p>
           <ul className="checklist">
             <li className={campaign.phase === 'open' ? 'todo' : 'done'}>
-              Đã đóng nhận hồ sơ: {campaign.phase === 'open' ? 'chưa — vẫn đang nhận hồ sơ.' : 'rồi.'}
+              Applications closed: {campaign.phase === 'open' ? 'no — applications are still open.' : 'yes.'}
               {campaign.phase === 'open' ? (
                 <button type="button" className="small" onClick={closeApplications} disabled={action.busy}>
-                  Đóng nhận hồ sơ
+                  Close applications
                 </button>
               ) : null}
             </li>
-            <li className={counts.unassigned ? 'todo' : 'done'}>Hồ sơ chưa xếp: {counts.unassigned}.</li>
-            <li className={counts.conflict ? 'todo' : 'done'}>Hồ sơ bị xung đột: {counts.conflict}.</li>
-            <li className="done">Buổi phỏng vấn đề xuất: {counts.proposed} / {counts.total}.</li>
+            <li className={counts.unassigned ? 'todo' : 'done'}>Unassigned applications: {counts.unassigned}.</li>
+            <li className={counts.conflict ? 'todo' : 'done'}>Applications in conflict: {counts.conflict}.</li>
+            <li className="done">Proposed interviews: {counts.proposed} of {counts.total}.</li>
           </ul>
           {blockers ? (
             <div className="form-message error" role="alert">
-              <p><strong>Không thể chốt lịch.</strong> Cần xử lý trước:</p>
+              <p><strong>Confirmation refused.</strong> Fix these first:</p>
               <ul>
                 {Object.entries(blockers).map(([k, v]) => (
-                  <li key={k}><strong>{k === 'campaign' ? 'Chiến dịch' : k}</strong>: {v}</li>
+                  <li key={k}><strong>{k === 'campaign' ? 'Campaign' : k}</strong>: {v}</li>
                 ))}
               </ul>
             </div>
           ) : null}
           <div className="actions">
             <button type="button" className="primary" onClick={confirm} disabled={action.busy}>
-              Duyệt &amp; chốt lịch
+              Approve &amp; Confirm Schedule
             </button>
           </div>
         </section>
@@ -386,7 +386,7 @@ function Board({ schedule, setSchedule: storeSchedule, setup, rooms, campaign, s
 
       {confirmed ? (
         <p>
-          <Link className="button-link" to="/executive/results">Đến trang kết quả phỏng vấn</Link>
+          <Link className="button-link" to="/executive/results">Go to interview results</Link>
         </p>
       ) : null}
     </>
@@ -413,9 +413,9 @@ function RowEditor({ row, schedule, setup, rooms, onDone, onCancel, headingRef }
   const [formError, setFormError] = useState('');
   const check = (v) => {
     const e = {};
-    if (!v.start) e.start = 'Chọn giờ bắt đầu.';
-    if (!v.interviewerId) e.interviewerId = 'Chọn người phỏng vấn.';
-    if (!v.roomId) e.roomId = 'Chọn phòng.';
+    if (!v.start) e.start = 'Choose a start time.';
+    if (!v.interviewerId) e.interviewerId = 'Choose an interviewer.';
+    if (!v.roomId) e.roomId = 'Choose a room.';
     return e;
   };
   const change = (k) => (e) => {
@@ -440,8 +440,8 @@ function RowEditor({ row, schedule, setup, rooms, onDone, onCancel, headingRef }
         const { schedule: next } = await request(`/api/schedule/rows/${row.applicationId}`, { method: 'PUT', body: values });
         const r = next.rows.find((x) => x.applicationId === row.applicationId);
         onDone(next, r.status === 'conflict'
-          ? `Đã lưu ${row.applicationId}, nhưng đang xung đột: ${r.reason}`
-          : `${row.applicationId} giờ là ${r.start}–${r.end}, người phỏng vấn ${r.interviewer?.name}, ${r.room?.name}.`);
+          ? `${row.applicationId} saved, but it is in conflict: ${r.reason}`
+          : `${row.applicationId} is now ${r.start}–${r.end} with ${r.interviewer?.name} in ${r.room?.name}.`);
       } catch (ex) {
         if (ex.status === 400) {
           setErrors(ex.details);
@@ -455,35 +455,35 @@ function RowEditor({ row, schedule, setup, rooms, onDone, onCancel, headingRef }
   return (
     <form className="row-editor" onSubmit={onSubmit} noValidate aria-labelledby="edit-title">
       <h3 id="edit-title" ref={headingRef} tabIndex={-1}>
-        {row.status === 'unassigned' ? 'Xếp lịch cho' : 'Sửa'} {row.applicationId} · {row.applicant.name} · {row.position.title}
+        {row.status === 'unassigned' ? 'Assign a slot to' : 'Edit'} {row.applicationId} · {row.applicant.name} · {row.position.title}
       </h3>
-      {row.reason ? <p className="muted">Hiện tại: {row.reason}</p> : null}
+      {row.reason ? <p className="muted">Now: {row.reason}</p> : null}
       <FormMessage>{formError}</FormMessage>
       <div className="fields three">
-        <Field id="e-start" name="start" label={`Giờ bắt đầu (${p.duration} phút)`} as="select" value={values.start} onChange={change('start')} error={errors.start}>
-          <option value="">Chọn giờ</option>
+        <Field id="e-start" name="start" label={`Start (${p.duration} minutes)`} as="select" value={values.start} onChange={change('start')} error={errors.start}>
+          <option value="">Choose a time</option>
           {times.map((t) => <option key={t} value={t}>{t}–{toTime(toMin(t) + p.duration)}</option>)}
         </Field>
-        <Field id="e-interviewer" name="interviewerId" label="Người phỏng vấn" as="select" value={values.interviewerId} onChange={change('interviewerId')} error={errors.interviewerId}>
-          <option value="">Chọn người phỏng vấn</option>
+        <Field id="e-interviewer" name="interviewerId" label="Interviewer" as="select" value={values.interviewerId} onChange={change('interviewerId')} error={errors.interviewerId}>
+          <option value="">Choose an interviewer</option>
           {qualified.map((i) => (
             <option key={i.id} value={i.id}>
-              {i.name} ({i.availability.map((a) => `${a.start}–${a.end}`).join(', ') || 'chưa có giờ rảnh'})
+              {i.name} ({i.availability.map((a) => `${a.start}–${a.end}`).join(', ') || 'no time set'})
             </option>
           ))}
         </Field>
-        <Field id="e-room" name="roomId" label="Phòng" as="select" value={values.roomId} onChange={change('roomId')} error={errors.roomId}>
-          <option value="">Chọn phòng</option>
+        <Field id="e-room" name="roomId" label="Room" as="select" value={values.roomId} onChange={change('roomId')} error={errors.roomId}>
+          <option value="">Choose a room</option>
           {campaignRooms.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
         </Field>
       </div>
-      {qualified.length === 0 ? <p className="notice">Chưa có người phỏng vấn nào phụ trách {row.position.title}. Hãy thêm trong Thiết lập phỏng vấn.</p> : null}
+      {qualified.length === 0 ? <p className="notice">No interviewer is assigned to {row.position.title}. Add one in Interview setup.</p> : null}
       <div className="actions">
         <button type="submit" className="primary" disabled={busy}>
-          {busy ? 'Đang kiểm tra…' : 'Lưu lịch'}
+          {busy ? 'Checking…' : 'Save slot'}
         </button>
         <button type="button" onClick={onCancel}>
-          Huỷ
+          Cancel
         </button>
       </div>
     </form>

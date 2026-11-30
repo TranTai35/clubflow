@@ -7,7 +7,7 @@ import { Field, FormMessage } from '../components/Field.jsx';
 
 // C2 — sign in with a demo account; back to the page that asked for it.
 export default function SignIn() {
-  useTitle('Đăng nhập');
+  useTitle('Sign in');
   const { user, signIn } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
@@ -57,13 +57,13 @@ export default function SignIn() {
   if (user && !busy) {
     return (
       <section className="page narrow">
-        <h1>Đăng nhập</h1>
+        <h1>Sign in</h1>
         <p className="lead">
-          Bạn đang đăng nhập với tài khoản {user.name} ({ROLE_LABEL[user.role]}).
+          You are signed in as {user.name} ({ROLE_LABEL[user.role]}).
         </p>
         <p>
           <Link className="button-link" to={homeFor(user.role)}>
-            Về trang chính của bạn
+            Go to your home page
           </Link>
         </p>
       </section>
@@ -72,13 +72,13 @@ export default function SignIn() {
 
   return (
     <section className="page narrow">
-      <h1>Đăng nhập</h1>
-      <p className="lead">Tài khoản do câu lạc bộ tạo sẵn. Dùng e-mail và mật khẩu bạn đã được cấp.</p>
+      <h1>Sign in</h1>
+      <p className="lead">Accounts are created by the club in advance. Use the e-mail and password you were given.</p>
       {location.state?.expired ? (
-        <FormMessage kind="info">Phiên đăng nhập đã hết. Hãy đăng nhập lại để tiếp tục.</FormMessage>
+        <FormMessage kind="info">Your session ended. Sign in again to continue.</FormMessage>
       ) : null}
       {from && !location.state?.expired ? (
-        <FormMessage kind="info">Đăng nhập để tiếp tục đến trang bạn vừa mở.</FormMessage>
+        <FormMessage kind="info">Sign in to continue to the page you opened.</FormMessage>
       ) : null}
       <form className="panel form" onSubmit={onSubmit} noValidate>
         <FormMessage>{formError}</FormMessage>
@@ -95,7 +95,7 @@ export default function SignIn() {
         <Field
           id="signin-password"
           name="password"
-          label="Mật khẩu"
+          label="Password"
           type="password"
           autoComplete="current-password"
           value={values.password}
@@ -104,7 +104,7 @@ export default function SignIn() {
         />
         <div className="actions">
           <button type="submit" className="primary" disabled={busy}>
-            {busy ? 'Đang đăng nhập…' : 'Đăng nhập'}
+            {busy ? 'Signing in…' : 'Sign in'}
           </button>
         </div>
       </form>

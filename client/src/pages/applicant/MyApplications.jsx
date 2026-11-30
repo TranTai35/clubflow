@@ -6,33 +6,33 @@ import { resultText, screeningText } from './statusText.js';
 
 // C6 — one row per application of the signed-in applicant, from GET /api/applications.
 export default function MyApplications() {
-  useTitle('Hồ sơ của tôi');
+  useTitle('My applications');
   const res = useResource('/api/applications');
 
   return (
     <div className="page">
       <header className="page-head">
-        <p className="eyebrow">Ứng viên</p>
-        <h1>Hồ sơ của tôi</h1>
-        <p className="lead">Mỗi hồ sơ dành cho một vị trí và đi qua các bước riêng: duyệt hồ sơ, phỏng vấn, kết quả.</p>
+        <p className="eyebrow">Applicant</p>
+        <h1>My applications</h1>
+        <p className="lead">Each application is for one position and moves on its own: screening, interview, result.</p>
         <p>
           <Link className="button-link secondary" to="/">
-            Ứng tuyển vị trí khác
+            Apply for another position
           </Link>
         </p>
       </header>
-      <Loadable res={res} what="hồ sơ của bạn">
+      <Loadable res={res} what="your applications">
         {({ items }) =>
           items.length === 0 ? (
             <Empty>
-              <p>Bạn chưa ứng tuyển vị trí nào.</p>
+              <p>You have not applied for any position yet.</p>
               <p>
-                <Link to="/">Xem chiến dịch và các vị trí</Link>
+                <Link to="/">See the campaign and its positions</Link>
               </p>
             </Empty>
           ) : (
             <section aria-labelledby="apps-title">
-              <h2 id="apps-title">{plural(items.length, 'hồ sơ')}</h2>
+              <h2 id="apps-title">{plural(items.length, 'application')}</h2>
               <ul className="card-list">
                 {items.map((a) => (
                   <li key={a.id} className="panel app-card">
@@ -41,37 +41,37 @@ export default function MyApplications() {
                     </h3>
                     <dl className="facts compact">
                       <div>
-                        <dt>Ban</dt>
+                        <dt>Department</dt>
                         <dd>{a.position.department}</dd>
                       </div>
                       <div>
-                        <dt>Ngày nộp</dt>
+                        <dt>Submitted</dt>
                         <dd>{formatMoment(a.submittedAt)}</dd>
                       </div>
                       <div>
-                        <dt>Duyệt hồ sơ</dt>
+                        <dt>CV screening</dt>
                         <dd>
                           <Badge status={a.status}>{STATUS_LABEL[a.status]}</Badge> {screeningText(a.status, a.interview)}
                         </dd>
                       </div>
                       <div>
-                        <dt>Phỏng vấn</dt>
+                        <dt>Interview</dt>
                         <dd>
                           {a.interview
                             ? `${formatDate(a.interview.date)}, ${a.interview.start}–${a.interview.end}, ${a.interview.room}`
                             : a.status === 'shortlisted'
-                              ? 'Chưa có lịch.'
-                              : 'Không có phỏng vấn.'}
+                              ? 'Not confirmed yet.'
+                              : 'No interview.'}
                         </dd>
                       </div>
                       <div>
-                        <dt>Kết quả</dt>
-                        <dd>{a.result ? <strong>{resultText(a.result)}</strong> : 'Chưa công bố.'}</dd>
+                        <dt>Result</dt>
+                        <dd>{a.result ? <strong>{resultText(a.result)}</strong> : 'Not published yet.'}</dd>
                       </div>
                     </dl>
                     <p>
                       <Link className="button-link secondary" to={`/applications/${a.id}`}>
-                        Xem hồ sơ {a.id}
+                        Open application {a.id}
                       </Link>
                     </p>
                   </li>

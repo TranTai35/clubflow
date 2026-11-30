@@ -17,62 +17,62 @@ export default function CampaignView({ campaign, level = 2, showApply = false })
   return (
     <div className="campaign-view">
       <section className="panel" aria-labelledby="campaign-name">
-        <p className="eyebrow">{campaign.hostClub || 'Chưa có câu lạc bộ tổ chức'}</p>
+        <p className="eyebrow">{campaign.hostClub || 'Host club not set'}</p>
         <H level={level} id="campaign-name" className="campaign-title">
-          {campaign.name || 'Chiến dịch chưa đặt tên'}
+          {campaign.name || 'Untitled campaign'}
         </H>
         {campaign.phase ? <p className={`phase phase-${campaign.phase}`}>{PHASE_LABEL[campaign.phase]}</p> : null}
-        <p className="description">{campaign.description || 'Chưa có mô tả.'}</p>
+        <p className="description">{campaign.description || 'No description yet.'}</p>
         <dl className="facts">
           <div>
-            <dt>Mở nhận hồ sơ</dt>
+            <dt>Applications open</dt>
             <dd>{formatDate(campaign.opensOn)}</dd>
           </div>
           <div>
-            <dt>Hạn nộp hồ sơ</dt>
+            <dt>Applications close</dt>
             <dd>{formatDate(campaign.closesOn)}</dd>
           </div>
           <div>
-            <dt>Ngày phỏng vấn</dt>
+            <dt>Interview day</dt>
             <dd>{formatDate(campaign.interviewDate)}</dd>
           </div>
           <div>
-            <dt>Số vị trí tuyển</dt>
-            <dd>{plural(positionCount, 'vị trí')}</dd>
+            <dt>Open positions</dt>
+            <dd>{plural(positionCount, 'position')}</dd>
           </div>
         </dl>
-        <H level={level + 1}>Cách ứng tuyển</H>
-        <p className="instructions">{campaign.instructions || 'Chưa có hướng dẫn.'}</p>
+        <H level={level + 1}>How to apply</H>
+        <p className="instructions">{campaign.instructions || 'No instructions yet.'}</p>
       </section>
 
       <section className="panel" aria-labelledby="positions-title">
         <H level={level} id="positions-title">
-          Các ban và vị trí
+          Departments and positions
         </H>
         {departments.length === 0 ? (
-          <p className="state state-empty">Chiến dịch chưa có ban hoặc vị trí nào.</p>
+          <p className="state state-empty">This campaign has no departments or positions yet.</p>
         ) : (
           departments.map((d, i) => (
             <div className="department" key={d.id || `dep-${i}`}>
-              <H level={level + 1}>{d.name || `Ban ${i + 1}`}</H>
+              <H level={level + 1}>{d.name || `Department ${i + 1}`}</H>
               {(d.positions || []).length === 0 ? (
-                <p className="state state-empty">Ban này chưa có vị trí nào.</p>
+                <p className="state state-empty">No positions in this department.</p>
               ) : (
                 <ul className="position-list">
                   {d.positions.map((p, j) => (
                     <li className="position-card" key={p.id || `pos-${i}-${j}`}>
-                      <H level={level + 2}>{p.title || `Vị trí ${j + 1}`}</H>
+                      <H level={level + 2}>{p.title || `Position ${j + 1}`}</H>
                       <p className="quota">
-                        Chỉ tiêu: {p.quota ? plural(Number(p.quota), 'thành viên') : 'chưa đặt'}
+                        Quota: {p.quota ? plural(Number(p.quota), 'member') : 'not set'}
                       </p>
                       <p>{p.description || 'No description yet.'}</p>
                       <p>
-                        <strong>Yêu cầu:</strong> {p.requirements || 'chưa đặt'}
+                        <strong>Requirements:</strong> {p.requirements || 'not set'}
                       </p>
                       {showApply && p.id ? (
                         <p>
                           <Link className="button-link" to={`/apply/${encodeURIComponent(p.id)}`}>
-                            Ứng tuyển {p.title}
+                            Apply for {p.title}
                           </Link>
                         </p>
                       ) : null}

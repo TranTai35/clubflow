@@ -29,14 +29,14 @@ export default function CvViewer({ applicationId, fileName, embed = true }) {
     };
   }, [applicationId, attempt, request]);
 
-  if (state.status === 'loading') return <Loading what="CV" />;
-  if (state.status === 'error') return <ErrorBox what="CV" error={state.error} onRetry={() => setAttempt((n) => n + 1)} />;
+  if (state.status === 'loading') return <Loading what="the CV" />;
+  if (state.status === 'error') return <ErrorBox what="the CV" error={state.error} onRetry={() => setAttempt((n) => n + 1)} />;
   return (
     <div className="cv">
-      {embed ? <iframe className="cv-frame" src={state.url} title={`CV của hồ sơ ${applicationId}`} /> : null}
+      {embed ? <iframe className="cv-frame" src={state.url} title={`CV of application ${applicationId}`} /> : null}
       <p>
         <a className="button-link secondary" href={state.url} download={fileName || `${applicationId}-cv.pdf`}>
-          Tải CV ({fileName})
+          Download CV ({fileName})
         </a>
       </p>
     </div>

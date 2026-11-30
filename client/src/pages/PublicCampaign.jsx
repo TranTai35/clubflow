@@ -6,7 +6,7 @@ import CampaignView from '../components/CampaignView.jsx';
 
 // C1 — the published campaign, for visitors and applicants.
 export default function PublicCampaign() {
-  useTitle('Chiến dịch tuyển thành viên');
+  useTitle('Recruitment campaign');
   const { user } = useAuth();
   const res = useResource('/api/campaign');
   const canApply = !user || user.role === 'applicant';
@@ -14,30 +14,30 @@ export default function PublicCampaign() {
   return (
     <div className="page">
       <header className="page-head">
-        <p className="eyebrow">Tuyển thành viên</p>
-        <h1>Chiến dịch tuyển thành viên</h1>
+        <p className="eyebrow">Recruitment</p>
+        <h1>Recruitment campaign</h1>
         <p className="lead">
           {canApply
-            ? 'Đọc thông tin chiến dịch và các vị trí, rồi ứng tuyển một hoặc nhiều vị trí.'
-            : 'Đây là chiến dịch như sinh viên nhìn thấy.'}
+            ? 'Read about the campaign and its positions, then apply for one or more of them.'
+            : 'This is the campaign as students see it.'}
         </p>
         {!user ? (
-          <p className="note">Bạn có thể xem chiến dịch mà không cần tài khoản. Để ứng tuyển, bạn cần đăng nhập.</p>
+          <p className="note">You can read the campaign without an account. Applying asks you to sign in.</p>
         ) : null}
         {user && !canApply ? (
           <p>
             <Link className="button-link secondary" to={homeFor(user.role)}>
-              Về trang chính của bạn
+              Back to your home page
             </Link>
           </p>
         ) : null}
       </header>
-      <Loadable res={res} what="chiến dịch">
+      <Loadable res={res} what="the campaign">
         {({ campaign }) => (
           <>
             {campaign.phase !== 'open' && canApply ? (
               <p className="notice" role="status">
-                Chiến dịch đã đóng nhận hồ sơ. Hồ sơ mới sẽ bị từ chối.
+                Applications for this campaign are closed. A new application will be refused.
               </p>
             ) : null}
             <CampaignView campaign={campaign} level={2} showApply={canApply} />
