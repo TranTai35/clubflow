@@ -4,6 +4,9 @@ import Layout from './components/Layout.jsx';
 import PublicCampaign from './pages/PublicCampaign.jsx';
 import SignIn from './pages/SignIn.jsx';
 import NotFound from './pages/NotFound.jsx';
+import ApplyForm from './pages/applicant/ApplyForm.jsx';
+import MyApplications from './pages/applicant/MyApplications.jsx';
+import ApplicationDetail from './pages/applicant/ApplicationDetail.jsx';
 
 export default function App() {
   return (
@@ -15,6 +18,9 @@ export default function App() {
 
         {/* C5, C6, C11 — applicant */}
         <Route element={<RequireRole role="applicant" />}>
+          <Route path="/apply/:positionId" element={<ApplyForm />} />
+          <Route path="/my-applications" element={<MyApplications />} />
+          <Route path="/applications/:id" element={<ApplicationDetail />} />
         </Route>
 
         {/* C3, C4, C7, C8, C9, C11 — executive */}
