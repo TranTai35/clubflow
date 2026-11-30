@@ -1,239 +1,112 @@
-# ClubFlow PA#2 Assistant Brief
-
-These are the prompts sent for the prototype, in order. Vietnamese prompts are quoted as sent, with English translations underneath for reference.
-
-## 1. Create Recruitment Campaign
-
-```text
-Read AGENTS.md, the ClubFlow project brief, and the PA#2 rubric.
-Build only the Create Recruitment Campaign screen in index.html, with
-shared styles in styles.css. Use static HTML and plain CSS. Do not
-add dependencies or JavaScript.
-
-Use realistic Vietnamese sample content. Show campaign name, host club,
-description, opening and closing dates, and application instructions.
-Include a department and position section with quota, job description,
-and requirements. Show Save as Draft, Preview Campaign, and Publish
-Campaign. Include an Applications link to review.html. That page will
-be built separately, so do not create it in this task.
-
-Use mobile-first CSS and a shared spacing scale of 4, 8, 12, 16, 24,
-and 32 px. Avoid fixed widths that cause overflow. Use semantic
-landmarks, one h1, visible labels for inputs, buttons for actions,
-and relative links for navigation. Use body text of at least 16 px
-and standalone controls at least 44 px tall on mobile.
-
-Check that the layout works at 360, 768, and 1280 px with JavaScript
-disabled. Tell me what you actually verified and what I still need
-to check in the W3C validator and the browser Accessibility pane.
-```
-
-The message also supplied the text of the project rules under `agent.md`. The repository's rules file is `AGENTS.md`.
-
-## 2. Align campaign fields with the business specification
-
-```text
-đây là đặc tả của clubflow
-```
-
-English translation — “Here is the ClubFlow specification.” The message attached the business specification. The preceding comparison identified missing opening and closing times and a missing interview-slot section. The next request was:
-
-```text
-tạo lại 2 mục đó đi
-```
-
-English translation — “Update those two items.”
-
-## 3. Document the shared visual style
-
-```text
-với cái web index này, thì bạn có thể tạo ra 1 file kiểu yêu cầu những gì mà phong cách giao diện này làm, để khi tui tạo trang khác thì cùng phong cách giao diện với file index vừa rtạo
-```
-
-English translation — “Can you make a file that describes the visual requirements of this index page so the other pages can use the same style?”
-
-## 4. Application Review
-
-```text
-Read AGENTS.md, DESIGN_GUIDE.md, index.html, styles.css, the ClubFlow
-business specification, and the PA#2 rubric.
-
-Build review.html, the Application Review screen, with static HTML
-and the shared styles.css. Match index.html's header, typography,
-spacing, panels, and buttons. Mark step 02 as current. Do not add
-JavaScript or dependencies.
-
-Use the same campaign as index.html. Show separate totals for
-applications and unique applicants, and include one applicant who
-applied to two different positions. Show search and filters by
-position and status. Each application should show the applicant,
-position, submission time, and CV-screening status. The details
-should show student information, CV, SOP, internal notes, and
-Shortlist and Reject controls. Clearly label any simulated behavior.
-
-Keep the list and details readable at every width. On mobile, place
-details below the list so they do not cover it. Use visible form
-labels, text status labels, and relative links to index.html and
-schedule.html. Do not build schedule.html in this task.
-
-Check the page at 360, 768, and 1280 px with JavaScript disabled.
-Report what you actually verified and what still needs checking.
-```
-
-## 5. Switch the prototype interface to English
-
-```text
-tui muốn đổi ngôn ngữ trong web thành tiếng anh không làm bằng tiếng việt nữa, bạn đọc file zip rồi đổi ngôn ngữ dùm tui
-```
-
-English translation — “I want the website in English instead of Vietnamese. Please read the ZIP and change the website language.”
-
-## 6. Interview Scheduling
-
-```text
-rồi bạn làm trang tiếp theo đi
-```
-
-English translation — “Go ahead and build the next page.”
-
-The preceding exchange established that the next page was `schedule.html`. It would use the shared stylesheet and English interface, carry over shortlisted applications CF-101, CF-103, and CF-104, and use the campaign's interview date of 23 Nov 2026. It also identified the pending review record and the shared applicant in CF-101 and CF-104.
-
-## 7. Maintain the documentation and start final checks
-
-```text
-từ giờ mỗi lần tui hỏi gì, thì bạn điều cập nhật lại ai-log với brief mới cho tui, giờ thì tui đã thêm 3 file và commit rồi thì giờ tui nên làm gì
-```
-
-English translation — “From now on, whenever I ask something, update the AI log and brief for me. I have added and committed the three files. What should I do next?”
-
-## 8. Report the 360 px browser check
-
-```text
-3 trang với 360px đều không có lỗi
-```
-
-English translation — “All three pages have no issues at 360 px.” The message included 13 sectional screenshots of the three pages.
-
-## 9. Confirm the viewport sizes
-
-```text
-768x800 với 1280x800 đúng không
-```
-
-English translation — “Are 768 × 800 and 1280 × 800 correct?”
-
-## 10. Report the 768 px and 1280 px browser checks
-
-```text
-768 với 1280 đều bình thường và không bị tràn
-```
-
-English translation — “Both 768 and 1280 look normal and have no overflow.” The message included 12 sectional screenshots of the three pages.
-
-## 11. Provide the HTML validation evidence
-
-```text
-3 ảnh check đây, và tui đã lưu các ảnh vào screenshot rồi
-```
-
-English translation — “Here are the three validation screenshots, and I have saved the images in the screenshot folder.” The message attached `index.png`, `review.png`, and `schedule.png` from the Nu HTML Checker.
-
-## 12. Supply the evidence and Git status
-
-The student supplied terminal output from the three requested repository commands.
-
-```powershell
-Get-ChildItem screenshots, checks -Name
-git log --oneline -15
-git status --short
-```
-
-The output identified the validator screenshots, the sectional responsive images, the rules and page commits, and the files still to be staged. The assistant used this evidence to draft the self-assessment.
-
-## 13. Clarify the screenshot deliverable
-
-```text
-nếu dùng 25 ảnh được không
-```
-
-English translation — “Can I use the 25 images?”
-
-## 14. Locate the full-page capture command
-
-```text
-nhấn ở đâu
-```
-
-English translation — “Where do I click?” The message included a screenshot of the open Chrome DevTools menu.
-
-## 15. Review the full-page captures and prioritize final checks
-
-```text
-tui đã làm thành các ảnh toàn trang, tui nên làm gì để hoàn thiện cho điểm cao hơn
-```
-
-English translation — “I have taken full-page screenshots. What else should I do to improve the submission and get a higher score?” The message included all nine full-page screenshots.
-
-## 16. Report the final responsive and form-field checks
-
-```text
-tui đã kiểm tra phần responsive kết quả nhận được như bạn nói, còn phần accesibility các ô  nhập đều ổn
-```
-
-English translation — “I ran the responsive checks and got the results you described. The form inputs were also fine in the accessibility check.”
-
-## 17. Provide the final test-evidence commit
-
-The student supplied the terminal output of these commands.
-
-```powershell
-git add screenshots/ checks/
-git diff --cached --stat
-git commit -m "test: record responsive and HTML validation evidence"
-git log -1 --oneline
-```
-
-The output shows that commit `d8b57de` added all nine responsive captures and all three HTML validation screenshots. This evidence was used to finalize the Git-history row.
-
-## 18. Improve the three linked screens criterion
-
-The student asked how to improve the three linked screens criterion from 16/20 and requested help with the implementation. Their message was:
-
-```text
-hiện tại thì tui thấy điểm phần
-
-| # | Criterion                                                  | Points claimed | Evidence and rationale |
-| - | ---------------------------------------------------------- | -------------: | ---------------------- |
-| 1 | Three linked screens that trace back to the ClubFlow brief |                |                        |
-
-chỉ có 16/20 tui muốn có thể lên được 20/20, bạn hãy giúp tui, và cho biết tui cần làm gì
-```
-
-English translation — “I see that the three linked screens criterion is only 16/20. I want to reach 20/20. Please help and tell me what to do.”
-
-## 19. Report upgraded test results and prepare the commit
-
-```text
-tui đã test phần 1, và tui đã làm lại và chụp lại phần 2, phần 1 đã ổn, giờ thì còn phần 3 commit nữa,
-```
-
-English translation — “I tested step 1 and it worked. I redid step 2 and took new screenshots. I still need to do step 3, the commit.” The message included nine refreshed full-page screenshots and three validator screenshots.
-
-## 20. Supply the upgraded workflow commit
-
-The terminal output reported `f0ad3b8` for the upgraded workflow and evidence. The student asked:
-
-```text
-mà hình như chưa commit 3 file ailog, brief, selff report
-```
-
-English translation — “It looks like I have not committed the three files AI log, brief, and self-assessment report.”
-
-## 21. Request a final submission ZIP audit
-
-```text
-đã sửa đungs `validator-schedule.png`   rồi,
-bạn kiểm tra lại file đúng chưa
-```
-
-English translation — “I fixed `validator-schedule.png`. Please check whether the submission file is correct.” The message included the final submission ZIP for inspection.
+# PA#3 brief — what we gave the assistant
+
+**Tool:** Claude (claude.ai, a session with the course project attached: the ClubFlow brief, the
+PA#3 rubric and `contract-check`). Model: Claude Opus 5.5.
+
+The PA#2 brief is in the history of this file (commit `a938672` and earlier).
+
+## Prompt 1 — 30 Nov 2026, 08:24 (Trần Phước Tài)
+
+> hiện tại tối nay tui cần hoàn thành PA3, thì bạn đọc yêu cầu rồi nói lại cho tui, nào tui kêu làm
+> thì hãy làm
+
+*(English: "Tonight I need to finish PA3. Read the requirements and explain them back to me; only
+start when I tell you to.")* The assistant summarised the rubric. Follow-up questions in the same
+session: whether every member must commit (no — commits carry the name of whoever did the work),
+that commits must use the team member's own git name rather than the assistant's, and that `npm`
+on this Windows machine has to be called as `npm.cmd`.
+
+## Prompt 2 — 30 Nov 2026, 08:28 (Trần Phước Tài)
+
+> bạn làm bài cho tui đi
+
+*(English: "Do the assignment for me.")* The assistant read the repository, wrote the contract
+(`docs/api/`, committed first), then the mock (`mock/`, committed second), and then wrote the
+working brief below from the rubric. That brief is the instruction the front-end work follows; it
+was committed with the rules file before the first line of front-end code.
+
+## Working brief for the front end
+
+### Goal
+
+Build the whole main flow of ClubFlow, steps C1–C11 of the PA#3 rubric, as a React app in
+`client/`, for the three roles (Executive, Applicant, Interviewer) and visitors. Every step must
+be reachable from the app's own links and buttons, in the order of the flow, with the brief's
+example data: Student A applies for Content (A01) and Communications (A02); a decision on one
+never changes the other.
+
+| Step | Role | What must work |
+| --- | --- | --- |
+| C1 | Visitor | The published campaign: description, dates, instructions, departments, positions with quotas and requirements. *Apply* sends a visitor to sign in and back. |
+| C2 | Everyone | Sign in with a demo account, land on the role's home, sign out. |
+| C3 | Executive | Campaign form with rows of departments and positions (add/remove). Save as Draft, Preview Campaign, Publish Campaign; a missing field or impossible dates keep the user on the screen with the reasons. |
+| C4 | Executive | Interview setup: interviewers → positions, their available times, rooms from the list, one slot duration (15/20/30). |
+| C5 | Applicant | The fixed form: student information, CV PDF ≤ 5 MB, statement ≤ 300 words, availability from the club's slots. A second position works; the same position again opens the existing application; a closed campaign shows the error and keeps the input. |
+| C6 | Applicant | My applications: one row each, status, interview time and room once confirmed, result once published. Only their own. |
+| C7 | Executive | Review: statistics, search, filter, sort, pagination, CSV export; a drawer beside the list with the CV and statement; internal note; Shortlist Candidate / Reject; closing the drawer keeps the filters; Continue to Interview Scheduling once one application is shortlisted. |
+| C8 | Executive | Scheduling: date, time window, duration, generate. Rows Proposed / Unassigned (reason) / Conflict (what overlaps). Edit, Resolve, + Assign Slot; Save Changes; export the table. |
+| C9 | Executive | Approve & Confirm Schedule: summary; refused while anything is Unassigned or in Conflict, naming them; afterwards read-only, editing and regeneration disabled, Confirmed state shown. |
+| C10 | Interviewer | Their interviews and those CVs only; one assessment per interview. |
+| C11 | Executive → Applicant | Record Pass/Fail per application, publish; the applicant sees it on that application and as an in-app notification. |
+
+### Follow the contract
+
+- `docs/api/` is the thing to follow. Call **only** the endpoints in the table of
+  `docs/api/README.md`, with the fields and answers written there. If a screen needs something the
+  contract does not have, **stop and say so** — do not invent an endpoint or a field.
+- **Do not edit `docs/api/` or `mock/`.** If the mock and a screen disagree, the screen is wrong
+  unless the team decides the contract is wrong; then the contract changes first with a line in
+  `## Changes`.
+- Relative `/api/...` paths only. `vite.config.js` proxies `/api` to `http://localhost:3001` for
+  `npm run dev` and `npx vite preview`.
+- Errors follow the one error shape: `error.code` decides what the screen does,
+  `error.details` puts messages on the matching fields.
+
+### Data on screens
+
+- Nothing the user sees on a main-flow screen is written into a component: campaign, positions,
+  applications, interviewers, slots, rooms, schedule, and every count (counts are computed from the
+  lists the API returns, so in `empty` mode they read 0).
+- Every screen that loads data shows a loading state, an error with a **Retry** button that loads
+  again without reloading the page, and an empty state.
+- One request per thing a screen loads; no repeated requests while waiting; no request per key
+  press (the review list is filtered on the client, so search sends nothing).
+- After an action (shortlist, save note, save draft, edit a row…), update the screen from the API's
+  answer, without a page reload.
+
+### Choices (do not add others without asking)
+
+- React + Vite, React Router with `BrowserRouter`, plain CSS bundled by Vite (keep the PA#2
+  palette), no form library, no other dependency.
+- Auth: one context holding the user and the token, read through `useAuth()`; stored in
+  `localStorage` so routes open directly and after a reload; sign-out clears it. A protected route
+  sends a signed-out user to `/signin` and back after sign-in; another role's route shows a
+  "not for your role" screen. A `401` from the API signs the user out and sends them to sign in.
+- Forms: visible `<label>` on every input; check what the contract requires before sending; after
+  the first try show one message per field next to it, tied with `aria-describedby` (including the
+  fields inside the rows of positions); show a `400`'s `details` on the matching fields; keep what
+  the user typed after an error; disable the submit button while a request is out.
+
+### Semantic and responsive (as in PA#2)
+
+- Landmarks, a skip link, one `<h1>` per screen, no skipped heading levels, a `document.title` per
+  screen. Links for moving (`<a href>`), buttons for actions.
+- Mobile first; usable at 360, 768 and 1280 px with no horizontal scroll; wide tables scroll inside
+  their own wrapper; buttons and stand-alone links at least 44 px tall at 360 px. The review drawer
+  and the list both stay readable at every width.
+- The brief's *Fix these* list: one timeline on every screen (all dates come from the API), each
+  screen's own title, counts that add up, real conflicts only, no person both applicant and
+  interviewer, nothing that says "verified", no template footer.
+
+### How done is checked
+
+1. Walk C1–C11 in order with the demo accounts in `FRONTEND.md`, through the app's own links and
+   buttons.
+2. Restart the mock with `MOCK_MODE=slow`, `error`, `empty` and open every data screen: loading,
+   error + Retry (then Retry with the mock back in `normal`), empty messages and zero counts.
+3. Open every route of the Routes table in `FRONTEND.md` directly and after a reload, signed out
+   and signed in as each role.
+4. Check 360, 768 and 1280 px: no horizontal scroll, tap targets, one `<h1>`.
+5. Read the mock's request log against the contract; run `node tools/contract-check.mjs` on a fresh
+   mock; `git diff -- docs/api mock` shows nothing unasked.
+6. `npm run build`; the marked app is `client/dist/`.
