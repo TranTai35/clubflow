@@ -2,15 +2,15 @@
 // Wording after a rejection is a team decision (FRONTEND.md, section 5).
 
 export function screeningText(status, interview = null) {
-  if (status === 'submitted') return 'Received — waiting for CV screening.';
+  if (status === 'submitted') return 'Đã nhận — đang chờ duyệt hồ sơ.';
   if (status === 'shortlisted') {
-    return interview ? 'Shortlisted — your CV passed screening.' : 'Shortlisted — your CV passed screening. Your interview time appears here once the schedule is confirmed.';
+    return interview ? 'Đạt vòng hồ sơ.' : 'Đạt vòng hồ sơ. Giờ phỏng vấn sẽ hiện ở đây khi lịch được chốt.';
   }
-  if (status === 'rejected') return 'Not shortlisted — this application did not pass CV screening. Your other applications are not affected.';
+  if (status === 'rejected') return 'Không đạt vòng hồ sơ. Các hồ sơ khác của bạn không bị ảnh hưởng.';
   return status;
 }
 
 export function resultText(result) {
   if (!result) return null;
-  return result.decision === 'pass' ? 'Passed — welcome to the team.' : 'Not selected for this position.';
+  return result.decision === 'pass' ? 'Đạt — chào mừng bạn đến với đội.' : 'Chưa được chọn cho vị trí này.';
 }

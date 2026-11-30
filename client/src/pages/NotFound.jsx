@@ -3,18 +3,18 @@ import { homeFor, useAuth } from '../auth.jsx';
 import { useTitle } from '../lib/hooks.js';
 
 export default function NotFound() {
-  useTitle('Page not found');
+  useTitle('Không tìm thấy trang');
   const { user } = useAuth();
   const { pathname } = useLocation();
   return (
     <section className="page narrow">
-      <h1>Page not found</h1>
+      <h1>Không tìm thấy trang</h1>
       <p className="lead">
-        There is no page at <code>{pathname}</code>.
+        Không có trang nào ở địa chỉ <code>{pathname}</code>.
       </p>
       <p>
         <Link className="button-link" to={user ? homeFor(user.role) : '/'}>
-          {user ? 'Go to your home page' : 'See the recruitment campaign'}
+          {user ? 'Về trang chính của bạn' : 'Xem chiến dịch tuyển thành viên'}
         </Link>
       </p>
     </section>

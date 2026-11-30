@@ -80,7 +80,7 @@ h2[tabindex]:focus-visible, h3[tabindex]:focus-visible { outline: 3px solid var(
   display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: var(--radius);
   background: var(--accent); color: var(--accent-ink); font-size: 1.1rem;
 }
-nav[aria-label='Main'] { order: 3; flex-basis: 100%; }
+nav[aria-label='Menu chính'] { order: 3; flex-basis: 100%; }
 .nav-list { display: flex; flex-wrap: wrap; gap: var(--s1); padding: 0; list-style: none; }
 .nav-list a {
   display: inline-flex; align-items: center; gap: var(--s2); min-height: var(--tap); padding: var(--s2) var(--s3);
@@ -97,7 +97,7 @@ nav[aria-label='Main'] { order: 3; flex-basis: 100%; }
 .who .role { color: var(--muted); font-weight: 400; }
 
 @media (min-width: 64rem) {
-  nav[aria-label='Main'] { order: 0; flex-basis: auto; }
+  nav[aria-label='Menu chính'] { order: 0; flex-basis: auto; }
 }
 
 /* ---------------------------------------------------------------- page */

@@ -9,7 +9,7 @@ import { Empty, Loadable } from '../../components/State.jsx';
 
 // C5 — the fixed application form (docs/api/03-applications.md, POST /api/applications).
 export default function ApplyForm() {
-  useTitle('Apply for a position');
+  useTitle('Ứng tuyển vị trí');
   const { positionId } = useParams();
   const campaign = useResource('/api/campaign');
   const slots = useResource('/api/campaign/slots');
@@ -17,11 +17,11 @@ export default function ApplyForm() {
   return (
     <div className="page">
       <header className="page-head">
-        <p className="eyebrow">Applicant</p>
-        <h1>Apply for a position</h1>
-        <p className="lead">One application is for one position. To apply for another position, send another application.</p>
+        <p className="eyebrow">Ứng viên</p>
+        <h1>Ứng tuyển vị trí</h1>
+        <p className="lead">Mỗi hồ sơ dành cho một vị trí. Muốn ứng tuyển vị trí khác, hãy nộp thêm một hồ sơ.</p>
       </header>
-      <Loadable res={[campaign, slots]} what="the application form">
+      <Loadable res={[campaign, slots]} what="đơn ứng tuyển">
         {(c, s) => <ApplicationForm campaign={c.campaign} slots={s.items} initialPosition={positionId} />}
       </Loadable>
     </div>
@@ -52,9 +52,9 @@ function ApplicationForm({ campaign, slots, initialPosition }) {
   if (positions.length === 0) {
     return (
       <Empty>
-        <p>This campaign has no positions to apply for yet.</p>
+        <p>Chiến dịch chưa có vị trí nào để ứng tuyển.</p>
         <p>
-          <Link to="/">Back to the campaign</Link>
+          <Link to="/">Quay lại chiến dịch</Link>
         </p>
       </Empty>
     );
@@ -94,7 +94,7 @@ function ApplicationForm({ campaign, slots, initialPosition }) {
           navigate(`/applications/${ex.details.applicationId}`, { state: { notice: 'duplicate' } });
         } else if (ex.status === 400) {
           setErrors(ex.details);
-          setFormError('Some fields need attention. Nothing was sent.');
+          setFormError('Một số trường cần sửa. Chưa có gì được gửi.');
           focusFirstError(ex.details);
         } else {
           // CAMPAIGN_CLOSED and anything else: say so and keep what was entered
@@ -107,14 +107,14 @@ function ApplicationForm({ campaign, slots, initialPosition }) {
   return (
     <form className="panel form" onSubmit={onSubmit} noValidate aria-describedby="apply-campaign">
       <p id="apply-campaign" className="note">
-        {campaign.name} · applications close {formatDate(campaign.closesOn)} · interviews on{' '}
+        {campaign.name} · hạn nộp {formatDate(campaign.closesOn)} · phỏng vấn ngày{' '}
         {formatDate(campaign.interviewDate)} · {PHASE_LABEL[campaign.phase]}
       </p>
       <FormMessage>{formError}</FormMessage>
 
-      <h2>Position</h2>
-      <Field id="apply-position" name="positionId" label="Position" as="select" value={values.positionId} onChange={text('positionId')} error={err('positionId')}>
-        <option value="">Choose a position</option>
+      <h2>Vị trí</h2>
+      <Field id="apply-position" name="positionId" label="Vị trí" as="select" value={values.positionId} onChange={text('positionId')} error={err('positionId')}>
+        <option value="">Chọn vị trí</option>
         {campaign.departments.map((d) => (
           <optgroup key={d.id} label={d.name}>
             {d.positions.map((p) => (
@@ -126,21 +126,21 @@ function ApplicationForm({ campaign, slots, initialPosition }) {
         ))}
       </Field>
 
-      <h2>Student information</h2>
+      <h2>Thông tin sinh viên</h2>
       <div className="fields">
-        <Field id="apply-name" name="fullName" label="Full name" autoComplete="name" value={values.fullName} onChange={text('fullName')} error={err('fullName')} />
-        <Field id="apply-student-id" name="studentId" label="Student ID" hint="8 digits" inputMode="numeric" value={values.studentId} onChange={text('studentId')} error={err('studentId')} />
+        <Field id="apply-name" name="fullName" label="Họ và tên" autoComplete="name" value={values.fullName} onChange={text('fullName')} error={err('fullName')} />
+        <Field id="apply-student-id" name="studentId" label="MSSV" hint="8 chữ số" inputMode="numeric" value={values.studentId} onChange={text('studentId')} error={err('studentId')} />
         <Field id="apply-email" name="email" label="E-mail" type="email" autoComplete="email" value={values.email} onChange={text('email')} error={err('email')} />
-        <Field id="apply-phone" name="phone" label="Phone" hint="10 digits, starting with 0" type="tel" autoComplete="tel" value={values.phone} onChange={text('phone')} error={err('phone')} />
-        <Field id="apply-faculty" name="faculty" label="Faculty or major" className="wide" value={values.faculty} onChange={text('faculty')} error={err('faculty')} />
+        <Field id="apply-phone" name="phone" label="Số điện thoại" hint="10 chữ số, bắt đầu bằng 0" type="tel" autoComplete="tel" value={values.phone} onChange={text('phone')} error={err('phone')} />
+        <Field id="apply-faculty" name="faculty" label="Khoa hoặc ngành học" className="wide" value={values.faculty} onChange={text('faculty')} error={err('faculty')} />
       </div>
 
-      <h2>Your application</h2>
+      <h2>Hồ sơ của bạn</h2>
       <Field
         id="apply-cv"
         name="cv"
-        label="CV (PDF, at most 5 MB)"
-        hint={values.cv ? `Chosen: ${values.cv.name} (${(values.cv.size / 1024 / 1024).toFixed(2)} MB)` : 'Choose a PDF file.'}
+        label="CV (PDF, tối đa 5 MB)"
+        hint={values.cv ? `Đã chọn: ${values.cv.name} (${(values.cv.size / 1024 / 1024).toFixed(2)} MB)` : 'Chọn một tệp PDF.'}
         type="file"
         accept="application/pdf,.pdf"
         onChange={(e) => set('cv', e.target.files?.[0] ?? null)}
@@ -149,8 +149,8 @@ function ApplicationForm({ campaign, slots, initialPosition }) {
       <Field
         id="apply-statement"
         name="statement"
-        label="Motivation statement (at most 300 words)"
-        hint={`${words} / 300 words`}
+        label="Thư động lực (tối đa 300 từ)"
+        hint={`${words} / 300 từ`}
         as="textarea"
         rows={8}
         value={values.statement}
@@ -159,14 +159,14 @@ function ApplicationForm({ campaign, slots, initialPosition }) {
       />
       {slots.length === 0 ? (
         <Empty>
-          <p>The club has not published interview slots yet, so availability cannot be chosen.</p>
+          <p>Câu lạc bộ chưa công bố khung giờ phỏng vấn nên chưa thể chọn thời gian.</p>
         </Empty>
       ) : (
         <ChoiceGroup
           id="apply-availability"
           name="availability"
-          legend={`When can you attend an interview on ${formatDate(campaign.interviewDate)}?`}
-          hint="Choose every slot you can attend."
+          legend={`Bạn có thể phỏng vấn vào lúc nào trong ngày ${formatDate(campaign.interviewDate)}?`}
+          hint="Chọn tất cả khung giờ bạn có thể tham gia."
           options={slots.map((s) => ({ value: s.id, label: `${s.start}–${s.end}` }))}
           value={values.availability}
           onChange={(v) => set('availability', v)}
@@ -176,10 +176,10 @@ function ApplicationForm({ campaign, slots, initialPosition }) {
 
       <div className="actions">
         <button type="submit" className="primary" disabled={busy}>
-          {busy ? 'Sending…' : 'Submit application'}
+          {busy ? 'Đang gửi…' : 'Nộp hồ sơ'}
         </button>
         <Link className="button-link secondary" to="/">
-          Back to the campaign
+          Quay lại chiến dịch
         </Link>
       </div>
     </form>

@@ -32,7 +32,7 @@ export async function apiFetch(path, { method = 'GET', body, token, signal, raw 
     res = await fetch(path, { method, headers, body: payload, signal });
   } catch (e) {
     if (e.name === 'AbortError') throw e;
-    throw new ApiError(0, 'NETWORK', 'The server cannot be reached. Check that the API is running.');
+    throw new ApiError(0, 'NETWORK', 'Không kết nối được máy chủ. Hãy kiểm tra API (mock) đã chạy chưa.');
   }
 
   if (raw && res.ok) return res.blob();
@@ -49,7 +49,7 @@ export async function apiFetch(path, { method = 'GET', body, token, signal, raw 
     throw new ApiError(
       res.status,
       err?.code || `HTTP_${res.status}`,
-      err?.message || `The server answered ${res.status}.`,
+      err?.message || `Máy chủ trả về mã ${res.status}.`,
       err?.details || {},
     );
   }
