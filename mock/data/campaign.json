@@ -1,27 +1,27 @@
 {
   "id": "cmp-2026",
-  "name": "Tuyển thành viên SAB 2026",
-  "hostClub": "Ban Hoạt động Sinh viên (SAB)",
-  "description": "SAB tổ chức các hoạt động lớn của Khoa: tuần sinh hoạt công dân, hội sách và hội xuân. Chúng mình tìm thành viên mới thích viết, thích trò chuyện với sinh viên và muốn cùng làm nên các sự kiện.",
+  "name": "SAB Recruitment 2026",
+  "hostClub": "Student Activities Board (SAB)",
+  "description": "SAB runs the campus campaigns of the Faculty: orientation week, the book fair and the spring festival. We are looking for new members who like to write, talk to students and make events happen.",
   "opensOn": "2026-11-23",
   "closesOn": "2026-12-04",
   "interviewDate": "2026-12-09",
-  "instructions": "Mỗi vị trí bạn muốn ứng tuyển là một hồ sơ; bạn có thể ứng tuyển nhiều vị trí. Đính kèm CV dạng PDF tối đa 5 MB, viết thư động lực tối đa 300 từ và chọn mọi khung giờ bạn có thể phỏng vấn vào ngày 09/12/2026. Bạn sẽ theo dõi kết quả duyệt hồ sơ, giờ phỏng vấn và kết quả cuối ở mục Hồ sơ của tôi.",
+  "instructions": "Apply once for each position you want; you may apply for more than one. Attach your CV as a PDF of at most 5 MB, write a motivation statement of at most 300 words, and choose every interview slot you can attend on 9 December 2026. You will see your screening status, interview time and result on My applications.",
   "publishedAt": "2026-11-22T20:00:00+07:00",
   "departments": [
     {
       "id": "dep-media",
-      "name": "Ban Truyền thông",
+      "name": "Media & Communications",
       "positions": [
-        { "id": "pos-content", "title": "Nội dung", "quota": 2, "description": "Viết bài đăng, bài báo và kịch bản ngắn cho các chiến dịch của SAB.", "requirements": "Có bài viết mẫu; tiếng Việt và tiếng Anh tốt." },
-        { "id": "pos-comms", "title": "Truyền thông", "quota": 2, "description": "Quản lý các kênh của SAB và trả lời câu hỏi của sinh viên.", "requirements": "Viết rõ ràng; theo được lịch đăng bài." }
+        { "id": "pos-content", "title": "Content", "quota": 2, "description": "Write posts, articles and short scripts for SAB's campaigns.", "requirements": "A writing sample; good Vietnamese and English." },
+        { "id": "pos-comms", "title": "Communications", "quota": 2, "description": "Run SAB's channels and answer students' questions.", "requirements": "Clear writing; can follow a posting calendar." }
       ]
     },
     {
       "id": "dep-events",
-      "name": "Ban Sự kiện",
+      "name": "Events",
       "positions": [
-        { "id": "pos-events", "title": "Tổ chức sự kiện", "quota": 2, "description": "Lên kế hoạch và tổ chức sự kiện của SAB trong trường, từ đặt chỗ đến dọn dẹp.", "requirements": "Rảnh cuối tuần; làm việc nhóm tốt." }
+        { "id": "pos-events", "title": "Event Operations", "quota": 2, "description": "Plan and run SAB's events on campus, from booking to clean-up.", "requirements": "Weekend availability; teamwork." }
       ]
     }
   ],
