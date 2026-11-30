@@ -1,0 +1,11 @@
+[
+  { "id": "u-exec", "name": "Lê Minh Anh", "role": "executive", "email": "exec@clubflow.test", "password": "exec-demo" },
+  { "id": "u-studenta", "name": "Student A", "role": "applicant", "email": "studenta@clubflow.test", "password": "studenta-demo" },
+  { "id": "u-studentb", "name": "Lê Thu Hà", "role": "applicant", "email": "studentb@clubflow.test", "password": "studentb-demo" },
+  { "id": "u-studentc", "name": "Phạm Quốc Bảo", "role": "applicant", "email": "studentc@clubflow.test", "password": "studentc-demo" },
+  { "id": "u-studentd", "name": "Đỗ Đức Thắng", "role": "applicant", "email": "studentd@clubflow.test", "password": "studentd-demo" },
+  { "id": "u-studente", "name": "Vũ Mai Linh", "role": "applicant", "email": "studente@clubflow.test", "password": "studente-demo" },
+  { "id": "u-int-content", "name": "Trần Minh Khoa", "role": "interviewer", "email": "int-content@clubflow.test", "password": "int-content-demo" },
+  { "id": "u-int-comms", "name": "Võ Thanh Tâm", "role": "interviewer", "email": "int-comms@clubflow.test", "password": "int-comms-demo" },
+  { "id": "u-int-events", "name": "Ngô Hải Yến", "role": "interviewer", "email": "int-events@clubflow.test", "password": "int-events-demo" }
+]
