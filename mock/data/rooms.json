@@ -1,5 +1,5 @@
 [
-  { "id": "room-a", "name": "Room A (Media Lab)" },
-  { "id": "room-b", "name": "Room B (Meeting Room)" },
-  { "id": "room-c", "name": "Room C (Studio)" }
+  { "id": "room-a", "name": "Phòng A (Phòng Media)" },
+  { "id": "room-b", "name": "Phòng B (Phòng họp)" },
+  { "id": "room-c", "name": "Phòng C (Studio)" }
 ]

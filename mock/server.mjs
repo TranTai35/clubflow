@@ -72,10 +72,10 @@ class ApiError extends Error {
   }
 }
 const fail = (status, code, message, details = {}) => { throw new ApiError(status, code, message, details); };
-const validation = (details, message = 'Some fields need attention.') => fail(400, 'VALIDATION_ERROR', message, details);
-const forbidden = () => fail(403, 'FORBIDDEN', 'Your role cannot do this.');
-const LOCKED = () => fail(409, 'CAMPAIGN_LOCKED', 'The schedule is confirmed: the campaign is read-only.');
-const CONFIRMED = () => fail(409, 'SCHEDULE_CONFIRMED', 'The schedule is confirmed and can no longer change.');
+const validation = (details, message = 'Một số trường cần sửa.') => fail(400, 'VALIDATION_ERROR', message, details);
+const forbidden = () => fail(403, 'FORBIDDEN', 'Vai trò của bạn không được làm việc này.');
+const LOCKED = () => fail(409, 'CAMPAIGN_LOCKED', 'Lịch phỏng vấn đã chốt: chiến dịch chỉ còn xem được.');
+const CONFIRMED = () => fail(409, 'SCHEDULE_CONFIRMED', 'Lịch phỏng vấn đã chốt, không thể thay đổi nữa.');
 
 // ------------------------------------------------------------------ helpers
 
@@ -145,7 +145,7 @@ function appSummary(a, user) {
   return {
     id: a.id,
     applicant: { id: a.applicantId, name: a.fullName, studentId: a.studentId, email: a.email },
-    position: { id: a.positionId, title: pos?.title ?? '(removed)', department: pos?.department ?? '' },
+    position: { id: a.positionId, title: pos?.title ?? '(đã xoá)', department: pos?.department ?? '' },
     submittedAt: a.submittedAt,
     status: a.status,
     interview: row ? { date: state.schedule.parameters.date, start: row.start, end: row.end, room: roomById(row.roomId)?.name ?? row.roomId } : null,
@@ -173,7 +173,7 @@ function scheduleRows() {
   const rows = shortlisted.map((a) => {
     const r = stored.get(a.id);
     if (r) return { ...r, app: a };
-    return { applicationId: a.id, start: null, end: null, interviewerId: null, roomId: null, unassignedReason: 'Shortlisted after the draft was generated. Use + Assign Slot or generate again.', app: a };
+    return { applicationId: a.id, start: null, end: null, interviewerId: null, roomId: null, unassignedReason: 'Đạt vòng hồ sơ sau khi lịch nháp được tạo. Dùng «+ Xếp lịch» hoặc tạo lại lịch.', app: a };
   });
   return rows.map((r) => {
     const pos = positionOf(r.app.positionId);
@@ -198,9 +198,9 @@ function scheduleRows() {
       if (!overlaps(me, span)) continue;
       const at = `${o.start}–${o.end}`;
       let hit = false;
-      if (o.app.applicantId === r.app.applicantId) { reasons.push(`${r.app.fullName} also has ${o.applicationId} at ${at}.`); hit = true; }
-      if (o.interviewerId === r.interviewerId) { reasons.push(`${userById(r.interviewerId)?.name} also interviews ${o.applicationId} at ${at}.`); hit = true; }
-      if (o.roomId === r.roomId) { reasons.push(`${roomById(r.roomId)?.name} is also booked for ${o.applicationId} at ${at}.`); hit = true; }
+      if (o.app.applicantId === r.app.applicantId) { reasons.push(`${r.app.fullName} cũng có ${o.applicationId} lúc ${at}.`); hit = true; }
+      if (o.interviewerId === r.interviewerId) { reasons.push(`${userById(r.interviewerId)?.name} cũng phỏng vấn ${o.applicationId} lúc ${at}.`); hit = true; }
+      if (o.roomId === r.roomId) { reasons.push(`${roomById(r.roomId)?.name} cũng đã xếp cho ${o.applicationId} lúc ${at}.`); hit = true; }
       if (hit) base.conflictsWith.push(o.applicationId);
     }
     if (reasons.length) return { ...base, status: 'conflict', reason: reasons.join(' ') };
@@ -270,64 +270,64 @@ const notificationView = (n) => ({ id: n.id, applicationId: n.applicationId, kin
 // ------------------------------------------------------------------ campaign validation
 
 const TEXT_LIMITS = { name: 120, hostClub: 120, description: 2000, instructions: 2000 };
-const LABELS = { name: 'The campaign name', hostClub: 'The host club', description: 'The description', instructions: 'The instructions' };
+const LABELS = { name: 'Tên chiến dịch', hostClub: 'Câu lạc bộ tổ chức', description: 'Mô tả', instructions: 'Hướng dẫn ứng tuyển' };
 
 /** Returns { typeErrors, missing } for a campaign body. */
 function checkCampaign(b) {
   const typeErrors = {};
   const missing = {};
-  if (!b || typeof b !== 'object' || Array.isArray(b)) return { typeErrors: { name: 'Send the campaign as a JSON object.' }, missing };
+  if (!b || typeof b !== 'object' || Array.isArray(b)) return { typeErrors: { name: 'Gửi chiến dịch dưới dạng một JSON object.' }, missing };
   for (const [k, limit] of Object.entries(TEXT_LIMITS)) {
     const v = b[k] ?? '';
-    if (!isStr(v) || v.length > limit) typeErrors[k] = `${LABELS[k]} must be text of at most ${limit} characters.`;
+    if (!isStr(v) || v.length > limit) typeErrors[k] = `${LABELS[k]} tối đa ${limit} ký tự.`;
   }
   for (const k of ['opensOn', 'closesOn', 'interviewDate']) {
     const v = b[k] ?? '';
-    if (!isStr(v) || (v !== '' && !isDate(v))) typeErrors[k] = 'Enter a date as YYYY-MM-DD.';
+    if (!isStr(v) || (v !== '' && !isDate(v))) typeErrors[k] = 'Nhập ngày dạng YYYY-MM-DD.';
   }
   const deps = b.departments ?? [];
-  if (!Array.isArray(deps) || deps.length > 10) typeErrors.departments = 'Add at most 10 departments.';
+  if (!Array.isArray(deps) || deps.length > 10) typeErrors.departments = 'Tối đa 10 ban.';
   else {
     deps.forEach((d, i) => {
       const at = `departments[${i}]`;
-      if (!d || typeof d !== 'object') { typeErrors[at] = 'Each department must be an object.'; return; }
-      if (d.id != null && !isStr(d.id)) typeErrors[`${at}.id`] = 'The id must be text or null.';
-      if (!isStr(d.name ?? '') || (d.name ?? '').length > 80) typeErrors[`${at}.name`] = 'The department name must be text of at most 80 characters.';
+      if (!d || typeof d !== 'object') { typeErrors[at] = 'Mỗi ban phải là một object.'; return; }
+      if (d.id != null && !isStr(d.id)) typeErrors[`${at}.id`] = 'Mã phải là chuỗi hoặc null.';
+      if (!isStr(d.name ?? '') || (d.name ?? '').length > 80) typeErrors[`${at}.name`] = 'Tên ban tối đa 80 ký tự.';
       const ps = d.positions ?? [];
-      if (!Array.isArray(ps) || ps.length > 10) { typeErrors[`${at}.positions`] = 'Add at most 10 positions.'; return; }
+      if (!Array.isArray(ps) || ps.length > 10) { typeErrors[`${at}.positions`] = 'Tối đa 10 vị trí.'; return; }
       ps.forEach((p, j) => {
         const pat = `${at}.positions[${j}]`;
-        if (!p || typeof p !== 'object') { typeErrors[pat] = 'Each position must be an object.'; return; }
-        if (p.id != null && !isStr(p.id)) typeErrors[`${pat}.id`] = 'The id must be text or null.';
-        if (!isStr(p.title ?? '') || (p.title ?? '').length > 80) typeErrors[`${pat}.title`] = 'The title must be text of at most 80 characters.';
-        if (p.quota != null && !(Number.isInteger(p.quota) && p.quota >= 1 && p.quota <= 50)) typeErrors[`${pat}.quota`] = 'Enter a quota from 1 to 50.';
+        if (!p || typeof p !== 'object') { typeErrors[pat] = 'Mỗi vị trí phải là một object.'; return; }
+        if (p.id != null && !isStr(p.id)) typeErrors[`${pat}.id`] = 'Mã phải là chuỗi hoặc null.';
+        if (!isStr(p.title ?? '') || (p.title ?? '').length > 80) typeErrors[`${pat}.title`] = 'Tên vị trí tối đa 80 ký tự.';
+        if (p.quota != null && !(Number.isInteger(p.quota) && p.quota >= 1 && p.quota <= 50)) typeErrors[`${pat}.quota`] = 'Nhập chỉ tiêu từ 1 đến 50.';
         for (const k of ['description', 'requirements']) {
-          if (!isStr(p[k] ?? '') || (p[k] ?? '').length > 1000) typeErrors[`${pat}.${k}`] = `The ${k} must be text of at most 1000 characters.`;
+          if (!isStr(p[k] ?? '') || (p[k] ?? '').length > 1000) typeErrors[`${pat}.${k}`] = `${k === 'description' ? 'Mô tả' : 'Yêu cầu'} tối đa 1000 ký tự.`;
         }
       });
     });
   }
   // what publishing needs
   const blank = (v) => !isStr(v) || !v.trim();
-  const need = { name: 'Enter the campaign name.', hostClub: 'Enter the host club.', description: 'Enter a description.', opensOn: 'Enter the opening date.', closesOn: 'Enter the closing date.', interviewDate: 'Enter the interview date.', instructions: 'Enter the application instructions.' };
+  const need = { name: 'Nhập tên chiến dịch.', hostClub: 'Nhập câu lạc bộ tổ chức.', description: 'Nhập mô tả.', opensOn: 'Nhập ngày mở nhận hồ sơ.', closesOn: 'Nhập hạn nộp hồ sơ.', interviewDate: 'Nhập ngày phỏng vấn.', instructions: 'Nhập hướng dẫn ứng tuyển.' };
   for (const [k, msg] of Object.entries(need)) if (blank(b[k])) missing[k] = msg;
-  if (!typeErrors.opensOn && !typeErrors.closesOn && !missing.opensOn && !missing.closesOn && b.closesOn <= b.opensOn) missing.closesOn = 'The closing date must be after the opening date.';
-  if (!typeErrors.closesOn && !typeErrors.interviewDate && !missing.closesOn && !missing.interviewDate && b.interviewDate <= b.closesOn) missing.interviewDate = 'The interview date must be after the closing date.';
+  if (!typeErrors.opensOn && !typeErrors.closesOn && !missing.opensOn && !missing.closesOn && b.closesOn <= b.opensOn) missing.closesOn = 'Hạn nộp phải sau ngày mở nhận hồ sơ.';
+  if (!typeErrors.closesOn && !typeErrors.interviewDate && !missing.closesOn && !missing.interviewDate && b.interviewDate <= b.closesOn) missing.interviewDate = 'Ngày phỏng vấn phải sau hạn nộp hồ sơ.';
   if (Array.isArray(deps)) {
-    if (deps.length === 0) missing.departments = 'Add at least one department.';
+    if (deps.length === 0) missing.departments = 'Thêm ít nhất một ban.';
     deps.forEach((d, i) => {
       if (!d || typeof d !== 'object') return;
       const at = `departments[${i}]`;
-      if (blank(d.name)) missing[`${at}.name`] = 'Enter the department name.';
+      if (blank(d.name)) missing[`${at}.name`] = 'Nhập tên ban.';
       const ps = Array.isArray(d.positions) ? d.positions : [];
-      if (ps.length === 0) missing[`${at}.positions`] = 'Add at least one position.';
+      if (ps.length === 0) missing[`${at}.positions`] = 'Thêm ít nhất một vị trí.';
       ps.forEach((p, j) => {
         if (!p || typeof p !== 'object') return;
         const pat = `${at}.positions[${j}]`;
-        if (blank(p.title)) missing[`${pat}.title`] = 'Enter the position title.';
-        if (p.quota == null) missing[`${pat}.quota`] = 'Enter a quota from 1 to 50.';
-        if (blank(p.description)) missing[`${pat}.description`] = 'Enter the position description.';
-        if (blank(p.requirements)) missing[`${pat}.requirements`] = 'Enter the requirements.';
+        if (blank(p.title)) missing[`${pat}.title`] = 'Nhập tên vị trí.';
+        if (p.quota == null) missing[`${pat}.quota`] = 'Nhập chỉ tiêu từ 1 đến 50.';
+        if (blank(p.description)) missing[`${pat}.description`] = 'Nhập mô tả vị trí.';
+        if (blank(p.requirements)) missing[`${pat}.requirements`] = 'Nhập yêu cầu.';
       });
     });
   }
@@ -374,7 +374,7 @@ function firstFit(a, params, busy, { checkApplicant }) {
   const we = toMin(params.windowEnd);
   const ivs = interviewersFor(a.positionId);
   const title = positionOf(a.positionId)?.title ?? a.positionId;
-  if (!ivs.length) return { reason: `No interviewer is assigned to ${title}.` };
+  if (!ivs.length) return { reason: `Chưa có người phỏng vấn nào phụ trách ${title}.` };
   let shared = false;
   let ivFree = false;
   for (let t = ws; t + dur <= we; t += dur) {
@@ -390,9 +390,9 @@ function firstFit(a, params, busy, { checkApplicant }) {
       if (room) return { start: toTime(span.s), end: toTime(span.e), interviewerId: iv.id, roomId: room };
     }
   }
-  if (!shared) return { reason: `No time in the window when the applicant and a ${title} interviewer are both available.` };
-  if (!ivFree) return { reason: `Every ${title} interviewer is already busy at the times the applicant is available.` };
-  return { reason: `No room is free at a time when the applicant and a ${title} interviewer are both available.` };
+  if (!shared) return { reason: `Không có giờ nào trong khung mà ứng viên và người phỏng vấn ${title} cùng rảnh.` };
+  if (!ivFree) return { reason: `Mọi người phỏng vấn ${title} đều bận vào các giờ ứng viên rảnh.` };
+  return { reason: `Không còn phòng trống vào giờ mà ứng viên và người phỏng vấn ${title} cùng rảnh.` };
 }
 
 const busyOf = (rows, exceptId) => rows.filter((r) => r.start && r.applicationId !== exceptId).map((r) => ({
@@ -427,7 +427,7 @@ function readBody(req, limit = 20 * 1024 * 1024) {
     let size = 0;
     req.on('data', (c) => {
       size += c.length;
-      if (size > limit) { reject(new ApiError(400, 'VALIDATION_ERROR', 'The request is too large.', {})); req.destroy(); return; }
+      if (size > limit) { reject(new ApiError(400, 'VALIDATION_ERROR', 'Yêu cầu quá lớn.', {})); req.destroy(); return; }
       chunks.push(c);
     });
     req.on('end', () => resolve(Buffer.concat(chunks)));
@@ -440,14 +440,14 @@ function parseJson(buf) {
   try {
     return JSON.parse(buf.toString('utf8'));
   } catch {
-    return fail(400, 'VALIDATION_ERROR', 'The body is not valid JSON.', {});
+    return fail(400, 'VALIDATION_ERROR', 'Nội dung gửi lên không phải JSON hợp lệ.', {});
   }
 }
 
 /** multipart/form-data → { fields: {name: [values]}, files: {name: {filename, type, data}} } */
 function parseMultipart(buf, contentType) {
   const m = /boundary=(?:"([^"]+)"|([^;]+))/i.exec(contentType || '');
-  if (!m) fail(400, 'VALIDATION_ERROR', 'Send the form as multipart/form-data.', {});
+  if (!m) fail(400, 'VALIDATION_ERROR', 'Hãy gửi form dạng multipart/form-data.', {});
   const boundary = Buffer.from(`--${m[1] || m[2]}`);
   const fields = {};
   const files = {};
@@ -486,7 +486,7 @@ function currentUser(req) {
 
 function need(req, ...roles) {
   const u = currentUser(req);
-  if (!u) fail(401, 'UNAUTHENTICATED', 'Sign in to continue.');
+  if (!u) fail(401, 'UNAUTHENTICATED', 'Hãy đăng nhập để tiếp tục.');
   if (roles.length && !roles.includes(u.role)) forbidden();
   return u;
 }
@@ -504,11 +504,11 @@ const route = (method, pattern, handler) => {
 route('POST', '/api/auth/login', async (req) => {
   const b = parseJson(await readBody(req));
   const details = {};
-  if (!isStr(b.email) || !EMAIL.test(b.email) || b.email.length > 254) details.email = 'Enter an e-mail address.';
-  if (!isStr(b.password) || !b.password || b.password.length > 100) details.password = 'Enter your password.';
+  if (!isStr(b.email) || !EMAIL.test(b.email) || b.email.length > 254) details.email = 'Nhập địa chỉ e-mail.';
+  if (!isStr(b.password) || !b.password || b.password.length > 100) details.password = 'Nhập mật khẩu.';
   if (Object.keys(details).length) validation(details);
   const u = users.find((x) => x.email.toLowerCase() === b.email.toLowerCase() && x.password === b.password);
-  if (!u) fail(401, 'INVALID_CREDENTIALS', 'The e-mail or the password is wrong.');
+  if (!u) fail(401, 'INVALID_CREDENTIALS', 'E-mail hoặc mật khẩu không đúng.');
   return [200, { token: `token-${u.id}`, user: { id: u.id, name: u.name, role: u.role } }];
 });
 
@@ -528,28 +528,28 @@ route('PUT', '/api/interview-setup', async (req) => {
   if (state.phase === 'confirmed') LOCKED();
   const b = parseJson(await readBody(req));
   const d = {};
-  if (![15, 20, 30].includes(b.slotDuration)) d.slotDuration = 'Choose 15, 20 or 30 minutes.';
-  if (!Array.isArray(b.roomIds) || b.roomIds.length === 0) d.roomIds = 'Choose at least one room.';
-  else if (b.roomIds.some((r) => !roomById(r)) || new Set(b.roomIds).size !== b.roomIds.length) d.roomIds = 'Choose rooms from the list, each once.';
+  if (![15, 20, 30].includes(b.slotDuration)) d.slotDuration = 'Chọn 15, 20 hoặc 30 phút.';
+  if (!Array.isArray(b.roomIds) || b.roomIds.length === 0) d.roomIds = 'Chọn ít nhất một phòng.';
+  else if (b.roomIds.some((r) => !roomById(r)) || new Set(b.roomIds).size !== b.roomIds.length) d.roomIds = 'Chọn phòng trong danh sách, mỗi phòng một lần.';
   const positionIds = state.published.departments.flatMap((x) => x.positions.map((p) => p.id));
   const seen = new Set();
-  if (!Array.isArray(b.interviewers)) d.interviewers = 'Send the list of interviewers.';
+  if (!Array.isArray(b.interviewers)) d.interviewers = 'Gửi danh sách người phỏng vấn.';
   else {
     b.interviewers.forEach((iv, i) => {
       const at = `interviewers[${i}]`;
-      if (!iv || typeof iv !== 'object') { d[at] = 'Each interviewer must be an object.'; return; }
-      if (userById(iv.id)?.role !== 'interviewer') d[`${at}.id`] = 'Choose an interviewer account.';
-      else if (seen.has(iv.id)) d[`${at}.id`] = 'This interviewer is listed twice.';
+      if (!iv || typeof iv !== 'object') { d[at] = 'Mỗi người phỏng vấn phải là một object.'; return; }
+      if (userById(iv.id)?.role !== 'interviewer') d[`${at}.id`] = 'Chọn một tài khoản người phỏng vấn.';
+      else if (seen.has(iv.id)) d[`${at}.id`] = 'Người phỏng vấn này bị lặp lại.';
       seen.add(iv.id);
-      if (!Array.isArray(iv.positionIds) || iv.positionIds.length === 0) d[`${at}.positionIds`] = 'Choose at least one position.';
-      else if (iv.positionIds.some((p) => !positionIds.includes(p))) d[`${at}.positionIds`] = 'Choose positions of this campaign.';
-      if (!Array.isArray(iv.availability) || iv.availability.length > 10) { d[`${at}.availability`] = 'Add at most 10 time ranges.'; return; }
+      if (!Array.isArray(iv.positionIds) || iv.positionIds.length === 0) d[`${at}.positionIds`] = 'Chọn ít nhất một vị trí.';
+      else if (iv.positionIds.some((p) => !positionIds.includes(p))) d[`${at}.positionIds`] = 'Chọn vị trí thuộc chiến dịch này.';
+      if (!Array.isArray(iv.availability) || iv.availability.length > 10) { d[`${at}.availability`] = 'Tối đa 10 khoảng giờ.'; return; }
       iv.availability.forEach((r, j) => {
         const rat = `${at}.availability[${j}]`;
         const okTime = (t) => isStr(t) && TIME.test(t) && toMin(t) >= 7 * 60 && toMin(t) <= 20 * 60 && toMin(t) % 5 === 0;
-        if (!r || !okTime(r.start)) d[`${rat}.start`] = 'Enter a time between 07:00 and 20:00.';
-        if (!r || !okTime(r.end)) d[`${rat}.end`] = 'Enter a time between 07:00 and 20:00.';
-        else if (okTime(r.start) && toMin(r.end) <= toMin(r.start)) d[`${rat}.end`] = 'The end must be later than the start.';
+        if (!r || !okTime(r.start)) d[`${rat}.start`] = 'Nhập giờ trong khoảng 07:00–20:00.';
+        if (!r || !okTime(r.end)) d[`${rat}.end`] = 'Nhập giờ trong khoảng 07:00–20:00.';
+        else if (okTime(r.start) && toMin(r.end) <= toMin(r.start)) d[`${rat}.end`] = 'Giờ kết thúc phải sau giờ bắt đầu.';
       });
     });
   }
@@ -571,31 +571,31 @@ route('GET', '/api/applications', async (req) => {
 
 route('POST', '/api/applications', async (req) => {
   const u = need(req, 'applicant');
-  if (state.phase !== 'open') fail(409, 'CAMPAIGN_CLOSED', 'Applications for this campaign are closed.');
+  if (state.phase !== 'open') fail(409, 'CAMPAIGN_CLOSED', 'Chiến dịch đã đóng nhận hồ sơ.');
   const { fields, files } = parseMultipart(await readBody(req), req.headers['content-type']);
   const f = (k) => (fields[k]?.[0] ?? '').trim();
   const d = {};
   const pos = positionOf(f('positionId'));
-  if (!pos) d.positionId = 'Choose a position of this campaign.';
-  if (f('fullName').length < 2 || f('fullName').length > 100) d.fullName = 'Enter your full name.';
-  if (!/^\d{8}$/.test(f('studentId'))) d.studentId = 'Enter your 8-digit student ID.';
-  if (!EMAIL.test(f('email'))) d.email = 'Enter an e-mail address.';
-  if (!/^0\d{9}$/.test(f('phone'))) d.phone = 'Enter a 10-digit phone number starting with 0.';
-  if (f('faculty').length < 2 || f('faculty').length > 100) d.faculty = 'Enter your faculty or major.';
+  if (!pos) d.positionId = 'Chọn một vị trí của chiến dịch này.';
+  if (f('fullName').length < 2 || f('fullName').length > 100) d.fullName = 'Nhập họ và tên.';
+  if (!/^\d{8}$/.test(f('studentId'))) d.studentId = 'Nhập MSSV gồm 8 chữ số.';
+  if (!EMAIL.test(f('email'))) d.email = 'Nhập địa chỉ e-mail.';
+  if (!/^0\d{9}$/.test(f('phone'))) d.phone = 'Nhập số điện thoại 10 chữ số, bắt đầu bằng 0.';
+  if (f('faculty').length < 2 || f('faculty').length > 100) d.faculty = 'Nhập khoa hoặc ngành học.';
   const statement = fields.statement?.[0] ?? '';
   const n = words(statement);
-  if (n === 0) d.statement = 'Write your motivation statement.';
-  else if (n > 300) d.statement = `Keep the statement to 300 words or fewer (it has ${n}).`;
+  if (n === 0) d.statement = 'Hãy viết thư động lực.';
+  else if (n > 300) d.statement = `Thư động lực tối đa 300 từ (hiện có ${n} từ).`;
   const avail = (fields.availability ?? []).flatMap((v) => v.split(',')).map((v) => v.trim()).filter(Boolean);
-  if (avail.length === 0) d.availability = 'Choose at least one time you are available.';
-  else if (avail.some((id) => !slotById(id))) d.availability = 'Choose times from the club\'s slots.';
+  if (avail.length === 0) d.availability = 'Chọn ít nhất một khung giờ bạn có thể tham gia.';
+  else if (avail.some((id) => !slotById(id))) d.availability = 'Chọn khung giờ trong danh sách của câu lạc bộ.';
   const cv = files.cv;
-  if (!cv || !cv.data.length) d.cv = 'Attach your CV as a PDF.';
-  else if (cv.data.slice(0, 4).toString('latin1') !== '%PDF') d.cv = 'The CV must be a PDF file.';
-  else if (cv.data.length > 5 * 1024 * 1024) d.cv = 'The CV must be at most 5 MB.';
+  if (!cv || !cv.data.length) d.cv = 'Đính kèm CV dạng PDF.';
+  else if (cv.data.slice(0, 4).toString('latin1') !== '%PDF') d.cv = 'CV phải là tệp PDF.';
+  else if (cv.data.length > 5 * 1024 * 1024) d.cv = 'CV tối đa 5 MB.';
   if (Object.keys(d).length) validation(d);
   const existing = state.applications.find((a) => a.applicantId === u.id && a.positionId === f('positionId'));
-  if (existing) fail(409, 'DUPLICATE_APPLICATION', 'You already applied for this position.', { applicationId: existing.id });
+  if (existing) fail(409, 'DUPLICATE_APPLICATION', 'Bạn đã ứng tuyển vị trí này rồi.', { applicationId: existing.id });
   const next = Math.max(0, ...state.applications.map((a) => Number(a.id.slice(1)))) + 1;
   const a = {
     id: `A${String(next).padStart(2, '0')}`,
@@ -622,7 +622,7 @@ function ownApp(req, id, ...roles) {
   const u = need(req, ...roles);
   const a = appById(id);
   if (u.role === 'applicant' && a && a.applicantId !== u.id) forbidden();
-  if (!a) fail(404, 'NOT_FOUND', `There is no application ${id}.`);
+  if (!a) fail(404, 'NOT_FOUND', `Không có hồ sơ ${id}.`);
   return { u, a };
 }
 
@@ -636,7 +636,7 @@ route('GET', '/api/applications/:id/cv', async (req, { id }) => {
   const a = appById(id);
   if (u.role === 'applicant' && a && a.applicantId !== u.id) forbidden();
   if (u.role === 'interviewer' && confirmedRow(id)?.interviewerId !== u.id) forbidden();
-  if (!a) fail(404, 'NOT_FOUND', `There is no application ${id}.`);
+  if (!a) fail(404, 'NOT_FOUND', `Không có hồ sơ ${id}.`);
   return [200, SAMPLE_CV, { 'Content-Type': 'application/pdf', 'Content-Disposition': `inline; filename="${a.cv.fileName}"` }];
 });
 
@@ -644,7 +644,7 @@ route('PATCH', '/api/applications/:id/status', async (req, { id }) => {
   const { u, a } = ownApp(req, id, 'executive');
   if (state.phase === 'confirmed') LOCKED();
   const b = parseJson(await readBody(req));
-  if (!['shortlisted', 'rejected'].includes(b.status)) validation({ status: 'Choose shortlisted or rejected.' });
+  if (!['shortlisted', 'rejected'].includes(b.status)) validation({ status: 'Chọn shortlisted hoặc rejected.' });
   a.status = b.status;
   if (state.schedule.status === 'draft') state.schedule.hasUnsavedChanges = true;
   return [200, { application: appDetail(a, u) }];
@@ -654,7 +654,7 @@ route('PUT', '/api/applications/:id/note', async (req, { id }) => {
   const { u, a } = ownApp(req, id, 'executive');
   if (state.phase === 'confirmed') LOCKED();
   const b = parseJson(await readBody(req));
-  if (!isStr(b.note) || b.note.length > 1000) validation({ note: 'The note must be text of at most 1000 characters.' });
+  if (!isStr(b.note) || b.note.length > 1000) validation({ note: 'Ghi chú tối đa 1000 ký tự.' });
   a.note = b.note;
   return [200, { application: appDetail(a, u) }];
 });
@@ -684,11 +684,11 @@ route('POST', '/api/campaign/publish', async (req) => {
   if (state.phase === 'confirmed') LOCKED();
   const b = parseJson(await readBody(req));
   const { typeErrors, missing } = checkCampaign(b);
-  if (Object.keys(typeErrors).length) validation({ ...typeErrors, ...missing }, 'The campaign cannot be published yet.');
+  if (Object.keys(typeErrors).length) validation({ ...typeErrors, ...missing }, 'Chưa thể công bố chiến dịch.');
   if (Object.keys(missing).length) {
     state.draft = normaliseCampaign(b);
     state.draftSavedAt = now();
-    validation(missing, 'The campaign cannot be published yet.');
+    validation(missing, 'Chưa thể công bố chiến dịch.');
   }
   const kept = new Set(b.departments.flatMap((d) => d.positions.map((p) => p.id)).filter(Boolean));
   const inUse = {};
@@ -696,10 +696,10 @@ route('POST', '/api/campaign/publish', async (req) => {
     if (!kept.has(a.positionId)) {
       const pos = positionOf(a.positionId);
       const count = state.applications.filter((x) => x.positionId === a.positionId).length;
-      inUse[a.positionId] = `${pos?.title ?? a.positionId} has ${count} application${count === 1 ? '' : 's'}.`;
+      inUse[a.positionId] = `${pos?.title ?? a.positionId} đã có ${count} hồ sơ.`;
     }
   }
-  if (Object.keys(inUse).length) fail(409, 'POSITION_IN_USE', 'A position that has applications cannot be removed.', inUse);
+  if (Object.keys(inUse).length) fail(409, 'POSITION_IN_USE', 'Không thể xoá vị trí đã có hồ sơ.', inUse);
   state.draft = normaliseCampaign(b);
   state.published = clone(state.draft);
   state.publishedAt = now();
@@ -709,7 +709,7 @@ route('POST', '/api/campaign/publish', async (req) => {
 
 route('POST', '/api/campaign/close', async (req) => {
   need(req, 'executive');
-  if (state.phase !== 'open') fail(409, 'ALREADY_CLOSED', 'Applications are already closed.');
+  if (state.phase !== 'open') fail(409, 'ALREADY_CLOSED', 'Chiến dịch đã đóng nhận hồ sơ từ trước.');
   state.phase = 'closed';
   return [200, { campaign: publicCampaign() }];
 });
@@ -726,13 +726,13 @@ route('POST', '/api/schedule/generate', async (req) => {
   const b = parseJson(await readBody(req));
   const d = {};
   const date = state.published.interviewDate;
-  if (b.date !== date) d.date = `Interviews are on the campaign's interview date, ${date}.`;
+  if (b.date !== date) d.date = `Phỏng vấn diễn ra vào ngày phỏng vấn của chiến dịch, ${date}.`;
   const okTime = (t) => isStr(t) && TIME.test(t) && toMin(t) >= 7 * 60 && toMin(t) <= 20 * 60;
-  if (!okTime(b.windowStart)) d.windowStart = 'Enter a time between 07:00 and 20:00.';
-  if (!okTime(b.windowEnd)) d.windowEnd = 'Enter a time between 07:00 and 20:00.';
-  else if (okTime(b.windowStart) && toMin(b.windowEnd) <= toMin(b.windowStart)) d.windowEnd = 'The end must be later than the start.';
-  if (![15, 20, 30].includes(b.duration)) d.duration = 'Choose 15, 20 or 30 minutes.';
-  else if (!d.windowStart && !d.windowEnd && toMin(b.windowEnd) - toMin(b.windowStart) < b.duration) d.windowEnd = 'The window must be at least one interview long.';
+  if (!okTime(b.windowStart)) d.windowStart = 'Nhập giờ trong khoảng 07:00–20:00.';
+  if (!okTime(b.windowEnd)) d.windowEnd = 'Nhập giờ trong khoảng 07:00–20:00.';
+  else if (okTime(b.windowStart) && toMin(b.windowEnd) <= toMin(b.windowStart)) d.windowEnd = 'Giờ kết thúc phải sau giờ bắt đầu.';
+  if (![15, 20, 30].includes(b.duration)) d.duration = 'Chọn 15, 20 hoặc 30 phút.';
+  else if (!d.windowStart && !d.windowEnd && toMin(b.windowEnd) - toMin(b.windowStart) < b.duration) d.windowEnd = 'Khung giờ phải dài ít nhất bằng một buổi phỏng vấn.';
   if (Object.keys(d).length) validation(d);
   const params = { date, windowStart: b.windowStart, windowEnd: b.windowEnd, duration: b.duration };
   state.setup.slotDuration = b.duration;
@@ -741,17 +741,17 @@ route('POST', '/api/schedule/generate', async (req) => {
 });
 
 function draftRow(id) {
-  if (state.schedule.status === 'none') fail(409, 'NO_DRAFT', 'Generate a draft first.');
+  if (state.schedule.status === 'none') fail(409, 'NO_DRAFT', 'Hãy tạo lịch nháp trước.');
   if (state.schedule.status === 'confirmed') CONFIRMED();
   const rows = storedRows();
   const row = rows.find((r) => r.applicationId === id);
-  if (!row) fail(404, 'NOT_FOUND', `${id} is not in the schedule (only shortlisted applications are scheduled).`);
+  if (!row) fail(404, 'NOT_FOUND', `${id} không có trong lịch (chỉ hồ sơ đạt vòng hồ sơ mới được xếp lịch).`);
   return { rows, row };
 }
 
 route('PUT', '/api/schedule/rows/:applicationId', async (req, { applicationId: id }) => {
   need(req, 'executive');
-  if (!state.applications.some((a) => a.id === id && a.status === 'shortlisted')) fail(404, 'NOT_FOUND', `${id} is not in the schedule (only shortlisted applications are scheduled).`);
+  if (!state.applications.some((a) => a.id === id && a.status === 'shortlisted')) fail(404, 'NOT_FOUND', `${id} không có trong lịch (chỉ hồ sơ đạt vòng hồ sơ mới được xếp lịch).`);
   const { rows } = draftRow(id);
   const b = parseJson(await readBody(req));
   const a = appById(id);
@@ -760,21 +760,21 @@ route('PUT', '/api/schedule/rows/:applicationId', async (req, { applicationId: i
   const title = positionOf(a.positionId)?.title ?? a.positionId;
   const d = {};
   let s = null;
-  if (!isStr(b.start) || !TIME.test(b.start)) d.start = 'Enter a time as HH:MM.';
+  if (!isStr(b.start) || !TIME.test(b.start)) d.start = 'Nhập giờ dạng HH:MM.';
   else {
     s = toMin(b.start);
-    if (s < toMin(p.windowStart) || s + dur > toMin(p.windowEnd)) d.start = `Choose a time between ${p.windowStart} and ${p.windowEnd}.`;
-    else if (!within(appRanges(a), s, s + dur)) d.start = `${a.fullName} is available ${rangesText(appRanges(a))} only.`;
+    if (s < toMin(p.windowStart) || s + dur > toMin(p.windowEnd)) d.start = `Chọn giờ trong khoảng ${p.windowStart}–${p.windowEnd}.`;
+    else if (!within(appRanges(a), s, s + dur)) d.start = `${a.fullName} chỉ rảnh ${rangesText(appRanges(a))}.`;
   }
   const iv = userById(b.interviewerId);
   const ivSetup = state.setup.interviewers.find((x) => x.id === b.interviewerId);
-  if (!iv || iv.role !== 'interviewer') d.interviewerId = 'Choose an interviewer.';
-  else if (!ivSetup || !ivSetup.positionIds.includes(a.positionId)) d.interviewerId = `${iv.name} does not interview for ${title}.`;
+  if (!iv || iv.role !== 'interviewer') d.interviewerId = 'Chọn người phỏng vấn.';
+  else if (!ivSetup || !ivSetup.positionIds.includes(a.positionId)) d.interviewerId = `${iv.name} không phụ trách phỏng vấn ${title}.`;
   else if (s !== null && !d.start && !within(ivSetup.availability, s, s + dur)) {
-    d.interviewerId = ivSetup.availability.length ? `${iv.name} is available ${rangesText(ivSetup.availability)} only.` : `${iv.name} has no available time set.`;
+    d.interviewerId = ivSetup.availability.length ? `${iv.name} chỉ rảnh ${rangesText(ivSetup.availability)}.` : `${iv.name} chưa có giờ rảnh.`;
   }
-  if (!roomById(b.roomId)) d.roomId = 'Choose a room.';
-  else if (!state.setup.roomIds.includes(b.roomId)) d.roomId = `${roomById(b.roomId).name} is not one of the campaign's rooms.`;
+  if (!roomById(b.roomId)) d.roomId = 'Chọn phòng.';
+  else if (!state.setup.roomIds.includes(b.roomId)) d.roomId = `${roomById(b.roomId).name} không thuộc các phòng của chiến dịch.`;
   if (Object.keys(d).length) validation(d);
   state.schedule.rows = rows.map((r) => (r.applicationId === id
     ? { applicationId: id, start: b.start, end: toTime(s + dur), interviewerId: b.interviewerId, roomId: b.roomId, unassignedReason: null }
@@ -785,12 +785,12 @@ route('PUT', '/api/schedule/rows/:applicationId', async (req, { applicationId: i
 
 route('POST', '/api/schedule/rows/:applicationId/resolve', async (req, { applicationId: id }) => {
   need(req, 'executive');
-  if (!state.applications.some((a) => a.id === id && a.status === 'shortlisted')) fail(404, 'NOT_FOUND', `${id} is not in the schedule (only shortlisted applications are scheduled).`);
+  if (!state.applications.some((a) => a.id === id && a.status === 'shortlisted')) fail(404, 'NOT_FOUND', `${id} không có trong lịch (chỉ hồ sơ đạt vòng hồ sơ mới được xếp lịch).`);
   const { rows } = draftRow(id);
   const view = scheduleRows().find((r) => r.applicationId === id);
-  if (view.status !== 'conflict') fail(409, 'NOT_IN_CONFLICT', `${id} is not in conflict. Use Edit to change it.`);
+  if (view.status !== 'conflict') fail(409, 'NOT_IN_CONFLICT', `${id} không bị xung đột. Dùng «Sửa» để thay đổi.`);
   const fit = firstFit(appById(id), state.schedule.parameters, busyOf(rows, id), { checkApplicant: true });
-  if (fit.reason) fail(409, 'NO_FREE_SLOT', `No free time is left for ${id}: ${fit.reason}`);
+  if (fit.reason) fail(409, 'NO_FREE_SLOT', `Không còn giờ trống cho ${id}: ${fit.reason}`);
   state.schedule.rows = rows.map((r) => (r.applicationId === id ? { applicationId: id, ...fit, unassignedReason: null } : r));
   state.schedule.hasUnsavedChanges = true;
   return [200, { schedule: scheduleView() }];
@@ -798,7 +798,7 @@ route('POST', '/api/schedule/rows/:applicationId/resolve', async (req, { applica
 
 route('POST', '/api/schedule/save', async (req) => {
   need(req, 'executive');
-  if (state.schedule.status === 'none') fail(409, 'NO_DRAFT', 'Generate a draft first.');
+  if (state.schedule.status === 'none') fail(409, 'NO_DRAFT', 'Hãy tạo lịch nháp trước.');
   if (state.schedule.status === 'confirmed') CONFIRMED();
   state.schedule.rows = storedRows();
   state.schedule.savedAt = now();
@@ -809,15 +809,15 @@ route('POST', '/api/schedule/save', async (req) => {
 route('POST', '/api/schedule/confirm', async (req) => {
   need(req, 'executive');
   if (state.schedule.status === 'confirmed') CONFIRMED();
-  if (state.schedule.status === 'none') fail(409, 'NO_DRAFT', 'Generate a draft first.');
+  if (state.schedule.status === 'none') fail(409, 'NO_DRAFT', 'Hãy tạo lịch nháp trước.');
   const d = {};
-  if (state.phase === 'open') d.campaign = 'Applications are still open. Close applications first.';
-  for (const a of state.applications) if (a.status === 'submitted') d[a.id] = 'Not reviewed yet: shortlist or reject it first.';
+  if (state.phase === 'open') d.campaign = 'Chiến dịch vẫn đang nhận hồ sơ. Hãy đóng nhận hồ sơ trước.';
+  for (const a of state.applications) if (a.status === 'submitted') d[a.id] = 'Chưa duyệt: hãy cho đạt hoặc loại hồ sơ này trước.';
   for (const r of scheduleRows()) {
-    if (r.status === 'unassigned') d[r.applicationId] = `Unassigned: ${r.reason}`;
-    if (r.status === 'conflict') d[r.applicationId] = `Conflict: ${r.reason}`;
+    if (r.status === 'unassigned') d[r.applicationId] = `Chưa xếp: ${r.reason}`;
+    if (r.status === 'conflict') d[r.applicationId] = `Xung đột: ${r.reason}`;
   }
-  if (Object.keys(d).length) fail(409, 'SCHEDULE_NOT_READY', 'The schedule cannot be confirmed yet.', d);
+  if (Object.keys(d).length) fail(409, 'SCHEDULE_NOT_READY', 'Chưa thể chốt lịch.', d);
   state.schedule.rows = storedRows();
   state.schedule.status = 'confirmed';
   state.schedule.confirmedAt = now();
@@ -827,7 +827,7 @@ route('POST', '/api/schedule/confirm', async (req) => {
   for (const r of state.schedule.rows) {
     const a = appById(r.applicationId);
     const room = roomById(r.roomId)?.name;
-    notify(a, 'interview', `Your interview for ${positionOf(a.positionId)?.title} (${a.id}) is confirmed: ${state.schedule.parameters.date}, ${r.start}–${r.end}, ${room}.`);
+    notify(a, 'interview', `Lịch phỏng vấn ${positionOf(a.positionId)?.title} (${a.id}) đã chốt: ${state.schedule.parameters.date.split('-').reverse().join('/')}, ${r.start}–${r.end}, ${room}.`);
   }
   return [200, { schedule: scheduleView() }];
 });
@@ -843,7 +843,7 @@ function assignedRow(req, id) {
   const u = need(req, 'executive', 'interviewer');
   const row = confirmedRows().find((r) => r.applicationId === id);
   if (u.role === 'interviewer' && row && row.interviewerId !== u.id) forbidden();
-  if (!row) fail(404, 'NOT_FOUND', `There is no interview for ${id}.`);
+  if (!row) fail(404, 'NOT_FOUND', `Không có buổi phỏng vấn nào cho ${id}.`);
   return { u, row };
 }
 
@@ -856,12 +856,12 @@ route('POST', '/api/interviews/:applicationId/assessment', async (req, { applica
   need(req, 'interviewer');
   const { u, row } = assignedRow(req, id);
   if (row.interviewerId !== u.id) forbidden();
-  if (state.assessments[id]) fail(409, 'ALREADY_ASSESSED', `${id} already has an assessment.`);
+  if (state.assessments[id]) fail(409, 'ALREADY_ASSESSED', `${id} đã có bản đánh giá.`);
   const b = parseJson(await readBody(req));
   const d = {};
-  if (!Number.isInteger(b.score) || b.score < 1 || b.score > 5) d.score = 'Give a score from 1 to 5.';
-  if (!['pass', 'fail'].includes(b.recommendation)) d.recommendation = 'Choose pass or fail.';
-  if (!isStr(b.comments) || !b.comments.trim() || b.comments.length > 1000) d.comments = 'Write your comments (at most 1000 characters).';
+  if (!Number.isInteger(b.score) || b.score < 1 || b.score > 5) d.score = 'Cho điểm từ 1 đến 5.';
+  if (!['pass', 'fail'].includes(b.recommendation)) d.recommendation = 'Chọn Đạt hoặc Không đạt.';
+  if (!isStr(b.comments) || !b.comments.trim() || b.comments.length > 1000) d.comments = 'Viết nhận xét (tối đa 1000 ký tự).';
   if (Object.keys(d).length) validation(d);
   const as = { score: b.score, recommendation: b.recommendation, comments: b.comments.trim(), submittedAt: now() };
   state.assessments[id] = as;
@@ -871,22 +871,22 @@ route('POST', '/api/interviews/:applicationId/assessment', async (req, { applica
 // --- results
 route('PUT', '/api/applications/:id/result', async (req, { id }) => {
   const { u, a } = ownApp(req, id, 'executive');
-  if (state.schedule.status !== 'confirmed') fail(409, 'SCHEDULE_NOT_CONFIRMED', 'Results can be recorded once the schedule is confirmed.');
-  if (!confirmedRow(id)) fail(409, 'NOT_SCHEDULED', `${id} has no interview in the confirmed schedule.`);
-  if (a.result?.publishedAt) fail(409, 'RESULT_PUBLISHED', `The result of ${id} is published and cannot change.`);
+  if (state.schedule.status !== 'confirmed') fail(409, 'SCHEDULE_NOT_CONFIRMED', 'Chỉ ghi nhận kết quả sau khi lịch đã chốt.');
+  if (!confirmedRow(id)) fail(409, 'NOT_SCHEDULED', `${id} không có buổi phỏng vấn nào trong lịch đã chốt.`);
+  if (a.result?.publishedAt) fail(409, 'RESULT_PUBLISHED', `Kết quả của ${id} đã công bố, không thể thay đổi.`);
   const b = parseJson(await readBody(req));
-  if (!['pass', 'fail'].includes(b.decision)) validation({ decision: 'Choose pass or fail.' });
+  if (!['pass', 'fail'].includes(b.decision)) validation({ decision: 'Chọn Đạt hoặc Không đạt.' });
   a.result = { decision: b.decision, publishedAt: null };
   return [200, { application: appDetail(a, u) }];
 });
 
 route('POST', '/api/applications/:id/result/publish', async (req, { id }) => {
   const { u, a } = ownApp(req, id, 'executive');
-  if (a.result?.publishedAt) fail(409, 'RESULT_PUBLISHED', `The result of ${id} is published and cannot change.`);
-  if (!a.result) fail(409, 'NO_DECISION', `Record Pass or Fail for ${id} before publishing.`);
+  if (a.result?.publishedAt) fail(409, 'RESULT_PUBLISHED', `Kết quả của ${id} đã công bố, không thể thay đổi.`);
+  if (!a.result) fail(409, 'NO_DECISION', `Hãy ghi nhận Đạt hoặc Không đạt cho ${id} trước khi công bố.`);
   a.result.publishedAt = now();
   const title = positionOf(a.positionId)?.title;
-  notify(a, 'result', `The result of your application for ${title} (${a.id}) is published: ${a.result.decision === 'pass' ? 'passed' : 'not selected'}.`);
+  notify(a, 'result', `Kết quả hồ sơ ${title} (${a.id}) đã được công bố: ${a.result.decision === 'pass' ? 'đạt' : 'chưa được chọn'}.`);
   return [200, { application: appDetail(a, u) }];
 });
 
@@ -901,7 +901,7 @@ route('POST', '/api/notifications/:id/read', async (req, { id }) => {
   const u = need(req, 'applicant');
   const n = state.notifications.find((x) => x.id === id);
   if (n && n.userId !== u.id) forbidden();
-  if (!n) fail(404, 'NOT_FOUND', `There is no notification ${id}.`);
+  if (!n) fail(404, 'NOT_FOUND', `Không có thông báo ${id}.`);
   n.read = true;
   return [200, { notification: notificationView(n) }];
 });
@@ -923,13 +923,13 @@ const server = http.createServer(async (req, res) => {
     const isLogin = req.method === 'POST' && p === '/api/auth/login';
     if (MODE === 'error' && !isLogin) {
       req.resume();
-      fail(500, 'SERVER_ERROR', 'The server failed (MOCK_MODE=error). Try again.');
+      fail(500, 'SERVER_ERROR', 'Máy chủ gặp lỗi (MOCK_MODE=error). Hãy thử lại.');
     }
     const r = routes.find((x) => x.method === req.method && x.re.test(p));
     if (!r) {
       const pathExists = routes.some((x) => x.re.test(p));
       req.resume();
-      fail(404, 'NOT_FOUND', pathExists ? `${req.method} is not allowed on ${p}.` : `There is no endpoint ${req.method} ${p}.`);
+      fail(404, 'NOT_FOUND', pathExists ? `Không hỗ trợ ${req.method} cho ${p}.` : `Không có endpoint ${req.method} ${p}.`);
     }
     const m = r.re.exec(p);
     const params = Object.fromEntries(r.keys.map((k, i) => [k, decodeURIComponent(m[i + 1])]));
@@ -945,7 +945,7 @@ const server = http.createServer(async (req, res) => {
     } else {
       console.error(e);
       status = 500;
-      body = errorBody('SERVER_ERROR', 'The server failed. Try again.');
+      body = errorBody('SERVER_ERROR', 'Máy chủ gặp lỗi. Hãy thử lại.');
     }
   }
   await sleep(DELAY);
