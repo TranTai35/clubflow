@@ -48,9 +48,9 @@ Every error, for every endpoint, has this shape:
 {
   "error": {
     "code": "VALIDATION_ERROR",
-    "message": "Một số trường cần sửa.",
+    "message": "Some fields need attention.",
     "details": {
-      "email": "Nhập địa chỉ e-mail."
+      "email": "Enter an e-mail address."
     }
   }
 }
@@ -128,4 +128,4 @@ interviews, publish the results, read the notification.
 ## Changes
 
 - 2026-11-30 — first version of the contract, before any front-end code.
-- 2026-11-30 — every `message` and every sample text is now Vietnamese (prompt 4 in `brief.md`: the team wants the whole app in Vietnamese). Field names, `code` values, status values, paths and roles do not change, so no front-end code had to change.
+- 2026-11-30 — the human-readable values are English again (prompt 5 in `brief.md`: the team wants one language, the documents' language). Commit `bf15e79` had made them Vietnamese (prompt 4); this reverts its values. Field names, `code` values, status values and paths never changed.

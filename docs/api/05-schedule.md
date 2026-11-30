@@ -23,8 +23,8 @@ API checks the whole draft for overlaps of the same **applicant**, the same
 | Row `status` | Meaning | `reason` |
 | --- | --- | --- |
 | `proposed` | a valid assignment | `null` |
-| `unassigned` | no time, interviewer or room could be found; the application is not rejected | why, e.g. *Không còn phòng trống vào giờ mà ứng viên và người phỏng vấn Tổ chức sự kiện cùng rảnh.* |
-| `conflict` | the assignment overlaps another one | what overlaps, e.g. *Student A cũng có A02 lúc 09:00–09:20.*; `conflictsWith` lists the other application ids |
+| `unassigned` | no time, interviewer or room could be found; the application is not rejected | why, e.g. *No room is free at a time when the applicant and a Event Operations interviewer are both available.* |
+| `conflict` | the assignment overlaps another one | what overlaps, e.g. *Student A also has A02 at 09:00–09:20.*; `conflictsWith` lists the other application ids |
 
 *Edit* and *+ Assign Slot* send `PUT /api/schedule/rows/:applicationId`.
 *Resolve* sends `POST …/resolve`: the API moves the row to the first time that
@@ -94,7 +94,7 @@ Content-Type: application/json
 HTTP/1.1 400 Bad Request
 Content-Type: application/json
 
-{"error": {"code": "VALIDATION_ERROR", "message": "Một số trường cần sửa.", "details": {"date": "Phỏng vấn diễn ra vào ngày phỏng vấn của chiến dịch, 2026-12-09.", "windowEnd": "Giờ kết thúc phải sau giờ bắt đầu.", "duration": "Chọn 15, 20 hoặc 30 phút."}}}
+{"error": {"code": "VALIDATION_ERROR", "message": "Some fields need attention.", "details": {"date": "Interviews are on the campaign's interview date, 2026-12-09.", "windowEnd": "The end must be later than the start.", "duration": "Choose 15, 20 or 30 minutes."}}}
 ```
 
 ### Example — generate the draft (A01 and A02 land on the same time)
@@ -112,11 +112,11 @@ HTTP/1.1 200 OK
 Content-Type: application/json
 
 {"schedule": {"status": "draft", "parameters": {"date": "2026-12-09", "windowStart": "09:00", "windowEnd": "11:00", "duration": 20}, "rows": [
-  {"applicationId": "A01", "applicant": {"id": "u-studenta", "name": "Student A"}, "position": {"id": "pos-content", "title": "Nội dung"}, "start": "09:00", "end": "09:20", "interviewer": {"id": "u-int-content", "name": "Trần Minh Khoa"}, "room": {"id": "room-a", "name": "Phòng A (Phòng Media)"}, "status": "conflict", "reason": "Student A cũng có A02 lúc 09:00–09:20.", "conflictsWith": ["A02"]},
-  {"applicationId": "A02", "applicant": {"id": "u-studenta", "name": "Student A"}, "position": {"id": "pos-comms", "title": "Truyền thông"}, "start": "09:00", "end": "09:20", "interviewer": {"id": "u-int-comms", "name": "Võ Thanh Tâm"}, "room": {"id": "room-b", "name": "Phòng B (Phòng họp)"}, "status": "conflict", "reason": "Student A cũng có A01 lúc 09:00–09:20.", "conflictsWith": ["A01"]},
-  {"applicationId": "A03", "applicant": {"id": "u-studentb", "name": "Lê Thu Hà"}, "position": {"id": "pos-content", "title": "Nội dung"}, "start": "09:20", "end": "09:40", "interviewer": {"id": "u-int-content", "name": "Trần Minh Khoa"}, "room": {"id": "room-a", "name": "Phòng A (Phòng Media)"}, "status": "proposed", "reason": null, "conflictsWith": []},
-  {"applicationId": "A04", "applicant": {"id": "u-studentc", "name": "Phạm Quốc Bảo"}, "position": {"id": "pos-comms", "title": "Truyền thông"}, "start": "09:20", "end": "09:40", "interviewer": {"id": "u-int-comms", "name": "Võ Thanh Tâm"}, "room": {"id": "room-b", "name": "Phòng B (Phòng họp)"}, "status": "proposed", "reason": null, "conflictsWith": []},
-  {"applicationId": "A05", "applicant": {"id": "u-studentd", "name": "Đỗ Đức Thắng"}, "position": {"id": "pos-events", "title": "Tổ chức sự kiện"}, "start": null, "end": null, "interviewer": null, "room": null, "status": "unassigned", "reason": "Không còn phòng trống vào giờ mà ứng viên và người phỏng vấn Tổ chức sự kiện cùng rảnh.", "conflictsWith": []}
+  {"applicationId": "A01", "applicant": {"id": "u-studenta", "name": "Student A"}, "position": {"id": "pos-content", "title": "Content"}, "start": "09:00", "end": "09:20", "interviewer": {"id": "u-int-content", "name": "Trần Minh Khoa"}, "room": {"id": "room-a", "name": "Room A (Media Lab)"}, "status": "conflict", "reason": "Student A also has A02 at 09:00–09:20.", "conflictsWith": ["A02"]},
+  {"applicationId": "A02", "applicant": {"id": "u-studenta", "name": "Student A"}, "position": {"id": "pos-comms", "title": "Communications"}, "start": "09:00", "end": "09:20", "interviewer": {"id": "u-int-comms", "name": "Võ Thanh Tâm"}, "room": {"id": "room-b", "name": "Room B (Meeting Room)"}, "status": "conflict", "reason": "Student A also has A01 at 09:00–09:20.", "conflictsWith": ["A01"]},
+  {"applicationId": "A03", "applicant": {"id": "u-studentb", "name": "Lê Thu Hà"}, "position": {"id": "pos-content", "title": "Content"}, "start": "09:20", "end": "09:40", "interviewer": {"id": "u-int-content", "name": "Trần Minh Khoa"}, "room": {"id": "room-a", "name": "Room A (Media Lab)"}, "status": "proposed", "reason": null, "conflictsWith": []},
+  {"applicationId": "A04", "applicant": {"id": "u-studentc", "name": "Phạm Quốc Bảo"}, "position": {"id": "pos-comms", "title": "Communications"}, "start": "09:20", "end": "09:40", "interviewer": {"id": "u-int-comms", "name": "Võ Thanh Tâm"}, "room": {"id": "room-b", "name": "Room B (Meeting Room)"}, "status": "proposed", "reason": null, "conflictsWith": []},
+  {"applicationId": "A05", "applicant": {"id": "u-studentd", "name": "Đỗ Đức Thắng"}, "position": {"id": "pos-events", "title": "Event Operations"}, "start": null, "end": null, "interviewer": null, "room": null, "status": "unassigned", "reason": "No room is free at a time when the applicant and a Event Operations interviewer are both available.", "conflictsWith": []}
 ], "savedAt": null, "confirmedAt": null, "hasUnsavedChanges": true}}
 ```
 
@@ -147,7 +147,7 @@ Authorization: Bearer {{token:exec}}
 HTTP/1.1 409 Conflict
 Content-Type: application/json
 
-{"error": {"code": "SCHEDULE_NOT_READY", "message": "Chưa thể chốt lịch.", "details": {"A01": "Xung đột: Student A cũng có A02 lúc 09:00–09:20.", "A02": "Xung đột: Student A cũng có A01 lúc 09:00–09:20.", "A05": "Chưa xếp: Không còn phòng trống vào giờ mà ứng viên và người phỏng vấn Tổ chức sự kiện cùng rảnh."}}}
+{"error": {"code": "SCHEDULE_NOT_READY", "message": "The schedule cannot be confirmed yet.", "details": {"A01": "Conflict: Student A also has A02 at 09:00–09:20.", "A02": "Conflict: Student A also has A01 at 09:00–09:20.", "A05": "Unassigned: No room is free at a time when the applicant and a Event Operations interviewer are both available."}}}
 ```
 
 ## POST /api/schedule/rows/:applicationId/resolve
@@ -174,7 +174,7 @@ Authorization: Bearer {{token:exec}}
 HTTP/1.1 409 Conflict
 Content-Type: application/json
 
-{"error": {"code": "NOT_IN_CONFLICT", "message": "A03 không bị xung đột. Dùng «Sửa» để thay đổi.", "details": {}}}
+{"error": {"code": "NOT_IN_CONFLICT", "message": "A03 is not in conflict. Use Edit to change it.", "details": {}}}
 ```
 
 ### Example — resolve A02 (it moves to 09:40, A01 is no longer in conflict)
@@ -190,7 +190,7 @@ Content-Type: application/json
 
 {"schedule": {"status": "draft", "parameters": {…}, "rows": [
   {"applicationId": "A01", "applicant": {…}, "position": {…}, "start": "09:00", "end": "09:20", "interviewer": {…}, "room": {…}, "status": "proposed", "reason": null, "conflictsWith": []},
-  {"applicationId": "A02", "applicant": {…}, "position": {…}, "start": "09:40", "end": "10:00", "interviewer": {"id": "u-int-comms", "name": "Võ Thanh Tâm"}, "room": {"id": "room-a", "name": "Phòng A (Phòng Media)"}, "status": "proposed", "reason": null, "conflictsWith": []},
+  {"applicationId": "A02", "applicant": {…}, "position": {…}, "start": "09:40", "end": "10:00", "interviewer": {"id": "u-int-comms", "name": "Võ Thanh Tâm"}, "room": {"id": "room-a", "name": "Room A (Media Lab)"}, "status": "proposed", "reason": null, "conflictsWith": []},
   {"applicationId": "A03", "applicant": {…}, "position": {…}, "start": "09:20", "end": "09:40", "interviewer": {…}, "room": {…}, "status": "proposed", "reason": null, "conflictsWith": []},
   {"applicationId": "A04", "applicant": {…}, "position": {…}, "start": "09:20", "end": "09:40", "interviewer": {…}, "room": {…}, "status": "proposed", "reason": null, "conflictsWith": []},
   {"applicationId": "A05", "applicant": {…}, "position": {…}, "start": null, "end": null, "interviewer": null, "room": null, "status": "unassigned", "reason": "…", "conflictsWith": []}
@@ -230,7 +230,7 @@ Content-Type: application/json
 HTTP/1.1 400 Bad Request
 Content-Type: application/json
 
-{"error": {"code": "VALIDATION_ERROR", "message": "Một số trường cần sửa.", "details": {"start": "Phạm Quốc Bảo chỉ rảnh 09:00–10:00.", "interviewerId": "Trần Minh Khoa không phụ trách phỏng vấn Truyền thông.", "roomId": "Phòng C (Studio) không thuộc các phòng của chiến dịch."}}}
+{"error": {"code": "VALIDATION_ERROR", "message": "Some fields need attention.", "details": {"start": "Phạm Quốc Bảo is available 09:00–10:00 only.", "interviewerId": "Trần Minh Khoa does not interview for Communications.", "roomId": "Room C (Studio) is not one of the campaign's rooms."}}}
 ```
 
 ### Example — + Assign Slot for A05
@@ -271,9 +271,9 @@ Content-Type: application/json
 
 {"schedule": {"status": "draft", "parameters": {…}, "rows": [
   {"applicationId": "A01", "applicant": {…}, "position": {…}, "start": "09:00", "end": "09:20", "interviewer": {…}, "room": {…}, "status": "proposed", "reason": null, "conflictsWith": []},
-  {"applicationId": "A02", "applicant": {…}, "position": {…}, "start": "09:40", "end": "10:00", "interviewer": {…}, "room": {…}, "status": "conflict", "reason": "Võ Thanh Tâm cũng phỏng vấn A04 lúc 09:40–10:00.", "conflictsWith": ["A04"]},
+  {"applicationId": "A02", "applicant": {…}, "position": {…}, "start": "09:40", "end": "10:00", "interviewer": {…}, "room": {…}, "status": "conflict", "reason": "Võ Thanh Tâm also interviews A04 at 09:40–10:00.", "conflictsWith": ["A04"]},
   {"applicationId": "A03", "applicant": {…}, "position": {…}, "start": "09:20", "end": "09:40", "interviewer": {…}, "room": {…}, "status": "proposed", "reason": null, "conflictsWith": []},
-  {"applicationId": "A04", "applicant": {…}, "position": {…}, "start": "09:40", "end": "10:00", "interviewer": {…}, "room": {…}, "status": "conflict", "reason": "Võ Thanh Tâm cũng phỏng vấn A02 lúc 09:40–10:00.", "conflictsWith": ["A02"]},
+  {"applicationId": "A04", "applicant": {…}, "position": {…}, "start": "09:40", "end": "10:00", "interviewer": {…}, "room": {…}, "status": "conflict", "reason": "Võ Thanh Tâm also interviews A02 at 09:40–10:00.", "conflictsWith": ["A02"]},
   {"applicationId": "A05", "applicant": {…}, "position": {…}, "start": "09:00", "end": "09:20", "interviewer": {…}, "room": {…}, "status": "proposed", "reason": null, "conflictsWith": []}
 ], "savedAt": null, "confirmedAt": null, "hasUnsavedChanges": true}}
 ```
@@ -348,7 +348,7 @@ Content-Type: application/json
 HTTP/1.1 409 Conflict
 Content-Type: application/json
 
-{"error": {"code": "SCHEDULE_CONFIRMED", "message": "Lịch phỏng vấn đã chốt, không thể thay đổi nữa.", "details": {}}}
+{"error": {"code": "SCHEDULE_CONFIRMED", "message": "The schedule is confirmed and can no longer change.", "details": {}}}
 ```
 
 ### Example — editing a row is refused
@@ -365,7 +365,7 @@ Content-Type: application/json
 HTTP/1.1 409 Conflict
 Content-Type: application/json
 
-{"error": {"code": "SCHEDULE_CONFIRMED", "message": "Lịch phỏng vấn đã chốt, không thể thay đổi nữa.", "details": {}}}
+{"error": {"code": "SCHEDULE_CONFIRMED", "message": "The schedule is confirmed and can no longer change.", "details": {}}}
 ```
 
 ### Example — the interview setup is read-only (`PUT /api/interview-setup`)
@@ -382,7 +382,7 @@ Content-Type: application/json
 HTTP/1.1 409 Conflict
 Content-Type: application/json
 
-{"error": {"code": "CAMPAIGN_LOCKED", "message": "Lịch phỏng vấn đã chốt: chiến dịch chỉ còn xem được.", "details": {}}}
+{"error": {"code": "CAMPAIGN_LOCKED", "message": "The schedule is confirmed: the campaign is read-only.", "details": {}}}
 ```
 
 ### Example — the campaign is read-only (`POST /api/campaign/publish`)
@@ -392,14 +392,14 @@ POST /api/campaign/publish
 Authorization: Bearer {{token:exec}}
 Content-Type: application/json
 
-{"name": "Tuyển thành viên SAB 2026", "hostClub": "SAB", "description": "x", "opensOn": "2026-11-23", "closesOn": "2026-12-04", "interviewDate": "2026-12-09", "instructions": "x", "departments": []}
+{"name": "SAB Recruitment 2026", "hostClub": "SAB", "description": "x", "opensOn": "2026-11-23", "closesOn": "2026-12-04", "interviewDate": "2026-12-09", "instructions": "x", "departments": []}
 ```
 
 ```http
 HTTP/1.1 409 Conflict
 Content-Type: application/json
 
-{"error": {"code": "CAMPAIGN_LOCKED", "message": "Lịch phỏng vấn đã chốt: chiến dịch chỉ còn xem được.", "details": {}}}
+{"error": {"code": "CAMPAIGN_LOCKED", "message": "The schedule is confirmed: the campaign is read-only.", "details": {}}}
 ```
 
 ### Example — screening decisions are read-only (`PATCH /api/applications/:id/status`)
@@ -416,7 +416,7 @@ Content-Type: application/json
 HTTP/1.1 409 Conflict
 Content-Type: application/json
 
-{"error": {"code": "CAMPAIGN_LOCKED", "message": "Lịch phỏng vấn đã chốt: chiến dịch chỉ còn xem được.", "details": {}}}
+{"error": {"code": "CAMPAIGN_LOCKED", "message": "The schedule is confirmed: the campaign is read-only.", "details": {}}}
 ```
 
 ### Example — Student A now sees two interviews at different times
@@ -430,10 +430,10 @@ Authorization: Bearer {{token:studentA}}
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"items": [{"id": "A01", "applicant": {…}, "position": {…}, "submittedAt": "2026-11-24T09:12:00+07:00", "status": "shortlisted", "interview": {"date": "2026-12-09", "start": "09:00", "end": "09:20", "room": "Phòng A (Phòng Media)"}, "result": null}, {"id": "A02", "applicant": {…}, "position": {…}, "submittedAt": "2026-11-24T09:20:00+07:00", "status": "shortlisted", "interview": {"date": "2026-12-09", "start": "09:40", "end": "10:00", "room": "Phòng A (Phòng Media)"}, "result": null}]}
+{"items": [{"id": "A01", "applicant": {…}, "position": {…}, "submittedAt": "2026-11-24T09:12:00+07:00", "status": "shortlisted", "interview": {"date": "2026-12-09", "start": "09:00", "end": "09:20", "room": "Room A (Media Lab)"}, "result": null}, {"id": "A02", "applicant": {…}, "position": {…}, "submittedAt": "2026-11-24T09:20:00+07:00", "status": "shortlisted", "interview": {"date": "2026-12-09", "start": "09:40", "end": "10:00", "room": "Room A (Media Lab)"}, "result": null}]}
 ```
 
 ## Changes
 
 - 2026-11-30 — first version, before any front-end code.
-- 2026-11-30 — the human-readable values are now Vietnamese: error `message`s and `details` messages, schedule `reason`s, notification `message`s, and the sample names and texts in the examples (rooms, campaign, departments, positions, statements). Why: prompt 4 in `brief.md`, the team wants the whole app in Vietnamese. Field names, `code` values, status values and paths did not change, so the front end needed no change.
+- 2026-11-30 — the human-readable values are English again (prompt 5 in `brief.md`: the team wants one language, the documents' language). Commit `bf15e79` had made them Vietnamese (prompt 4); this reverts its values. Field names, `code` values, status values and paths never changed.

@@ -63,7 +63,7 @@ GET /api/campaign
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"campaign": {"id": "cmp-2026", "name": "Tuyển thành viên SAB 2026", "hostClub": "Ban Hoạt động Sinh viên (SAB)", "description": "…", "opensOn": "2026-11-23", "closesOn": "2026-12-04", "interviewDate": "2026-12-09", "instructions": "…", "phase": "open", "departments": [{"id": "dep-media", "name": "Ban Truyền thông", "positions": [{"id": "pos-content", "title": "Nội dung", "quota": 2, "description": "…", "requirements": "…"}, …]}, …]}}
+{"campaign": {"id": "cmp-2026", "name": "SAB Recruitment 2026", "hostClub": "Student Activities Board (SAB)", "description": "…", "opensOn": "2026-11-23", "closesOn": "2026-12-04", "interviewDate": "2026-12-09", "instructions": "…", "phase": "open", "departments": [{"id": "dep-media", "name": "Media & Communications", "positions": [{"id": "pos-content", "title": "Content", "quota": 2, "description": "…", "requirements": "…"}, …]}, …]}}
 ```
 
 ## GET /api/campaign/slots
@@ -106,7 +106,7 @@ Authorization: Bearer {{token:exec}}
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"campaign": {"id": "cmp-2026", "name": "Tuyển thành viên SAB 2026", "hostClub": "Ban Hoạt động Sinh viên (SAB)", "description": "…", "opensOn": "2026-11-23", "closesOn": "2026-12-04", "interviewDate": "2026-12-09", "instructions": "…", "departments": [{"id": "dep-media", "name": "Ban Truyền thông", "positions": [{"id": "pos-content", "title": "Nội dung", "quota": 2, "description": "…", "requirements": "…"}, …]}, …], "phase": "open", "publishedAt": "2026-11-22T20:00:00+07:00", "draftSavedAt": null, "hasUnpublishedChanges": false}}
+{"campaign": {"id": "cmp-2026", "name": "SAB Recruitment 2026", "hostClub": "Student Activities Board (SAB)", "description": "…", "opensOn": "2026-11-23", "closesOn": "2026-12-04", "interviewDate": "2026-12-09", "instructions": "…", "departments": [{"id": "dep-media", "name": "Media & Communications", "positions": [{"id": "pos-content", "title": "Content", "quota": 2, "description": "…", "requirements": "…"}, …]}, …], "phase": "open", "publishedAt": "2026-11-22T20:00:00+07:00", "draftSavedAt": null, "hasUnpublishedChanges": false}}
 ```
 
 ### Example — an applicant cannot read the draft
@@ -120,7 +120,7 @@ Authorization: Bearer {{token:studentA}}
 HTTP/1.1 403 Forbidden
 Content-Type: application/json
 
-{"error": {"code": "FORBIDDEN", "message": "Vai trò của bạn không được làm việc này.", "details": {}}}
+{"error": {"code": "FORBIDDEN", "message": "Your role cannot do this.", "details": {}}}
 ```
 
 ## PUT /api/campaign/draft
@@ -143,14 +143,14 @@ PUT /api/campaign/draft
 Authorization: Bearer {{token:exec}}
 Content-Type: application/json
 
-{"name": "Tuyển thành viên SAB 2026", "hostClub": "Ban Hoạt động Sinh viên (SAB)", "description": "Tham gia đội ngũ tổ chức các chiến dịch của SAB.", "opensOn": "2026-11-23", "closesOn": "2026-12-04", "interviewDate": "2026-12-09", "instructions": "", "departments": [{"id": "dep-media", "name": "Ban Truyền thông", "positions": [{"id": "pos-content", "title": "Nội dung", "quota": 2, "description": "Viết bài đăng và bài báo.", "requirements": "A writing sample."}, {"id": "pos-comms", "title": "Truyền thông", "quota": 2, "description": "Quản lý các kênh của SAB.", "requirements": "Viết rõ ràng."}]}, {"id": "dep-events", "name": "Ban Sự kiện", "positions": [{"id": "pos-events", "title": "Tổ chức sự kiện", "quota": 2, "description": "Lên kế hoạch và tổ chức sự kiện.", "requirements": "Weekend availability."}, {"id": null, "title": "", "quota": null, "description": "", "requirements": ""}]}]}
+{"name": "SAB Recruitment 2026", "hostClub": "Student Activities Board (SAB)", "description": "Join the team that runs SAB's campus campaigns.", "opensOn": "2026-11-23", "closesOn": "2026-12-04", "interviewDate": "2026-12-09", "instructions": "", "departments": [{"id": "dep-media", "name": "Media & Communications", "positions": [{"id": "pos-content", "title": "Content", "quota": 2, "description": "Write posts and articles.", "requirements": "A writing sample."}, {"id": "pos-comms", "title": "Communications", "quota": 2, "description": "Run SAB's channels.", "requirements": "Clear writing."}]}, {"id": "dep-events", "name": "Events", "positions": [{"id": "pos-events", "title": "Event Operations", "quota": 2, "description": "Plan and run events.", "requirements": "Weekend availability."}, {"id": null, "title": "", "quota": null, "description": "", "requirements": ""}]}]}
 ```
 
 ```http
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"campaign": {"id": "cmp-2026", "name": "Tuyển thành viên SAB 2026", "hostClub": "Ban Hoạt động Sinh viên (SAB)", "description": "Tham gia đội ngũ tổ chức các chiến dịch của SAB.", "opensOn": "2026-11-23", "closesOn": "2026-12-04", "interviewDate": "2026-12-09", "instructions": "", "departments": [{"id": "dep-media", "name": "Ban Truyền thông", "positions": [{"id": "pos-content", "title": "Nội dung", "quota": 2, "description": "Viết bài đăng và bài báo.", "requirements": "A writing sample."}, …]}, …], "phase": "open", "publishedAt": "2026-11-22T20:00:00+07:00", "draftSavedAt": "…", "hasUnpublishedChanges": true}}
+{"campaign": {"id": "cmp-2026", "name": "SAB Recruitment 2026", "hostClub": "Student Activities Board (SAB)", "description": "Join the team that runs SAB's campus campaigns.", "opensOn": "2026-11-23", "closesOn": "2026-12-04", "interviewDate": "2026-12-09", "instructions": "", "departments": [{"id": "dep-media", "name": "Media & Communications", "positions": [{"id": "pos-content", "title": "Content", "quota": 2, "description": "Write posts and articles.", "requirements": "A writing sample."}, …]}, …], "phase": "open", "publishedAt": "2026-11-22T20:00:00+07:00", "draftSavedAt": "…", "hasUnpublishedChanges": true}}
 ```
 
 ### Example — a wrong type
@@ -160,14 +160,14 @@ PUT /api/campaign/draft
 Authorization: Bearer {{token:exec}}
 Content-Type: application/json
 
-{"name": "Tuyển thành viên SAB 2026", "hostClub": "Ban Hoạt động Sinh viên (SAB)", "description": "", "opensOn": "30/11/2026", "closesOn": "", "interviewDate": "", "instructions": "", "departments": [{"id": "dep-media", "name": "Ban Truyền thông", "positions": [{"id": "pos-content", "title": "Nội dung", "quota": "two", "description": "", "requirements": ""}]}]}
+{"name": "SAB Recruitment 2026", "hostClub": "Student Activities Board (SAB)", "description": "", "opensOn": "30/11/2026", "closesOn": "", "interviewDate": "", "instructions": "", "departments": [{"id": "dep-media", "name": "Media & Communications", "positions": [{"id": "pos-content", "title": "Content", "quota": "two", "description": "", "requirements": ""}]}]}
 ```
 
 ```http
 HTTP/1.1 400 Bad Request
 Content-Type: application/json
 
-{"error": {"code": "VALIDATION_ERROR", "message": "Một số trường cần sửa.", "details": {"opensOn": "Nhập ngày dạng YYYY-MM-DD.", "departments[0].positions[0].quota": "Nhập chỉ tiêu từ 1 đến 50."}}}
+{"error": {"code": "VALIDATION_ERROR", "message": "Some fields need attention.", "details": {"opensOn": "Enter a date as YYYY-MM-DD.", "departments[0].positions[0].quota": "Enter a quota from 1 to 50."}}}
 ```
 
 ## POST /api/campaign/publish
@@ -192,14 +192,14 @@ POST /api/campaign/publish
 Authorization: Bearer {{token:exec}}
 Content-Type: application/json
 
-{"name": "Tuyển thành viên SAB 2026", "hostClub": "Ban Hoạt động Sinh viên (SAB)", "description": "Tham gia đội ngũ tổ chức các chiến dịch của SAB.", "opensOn": "2026-11-23", "closesOn": "2026-11-20", "interviewDate": "2026-12-09", "instructions": "Mỗi vị trí một hồ sơ.", "departments": [{"id": "dep-media", "name": "Ban Truyền thông", "positions": [{"id": "pos-content", "title": "Nội dung", "quota": 2, "description": "Viết bài đăng và bài báo.", "requirements": "A writing sample."}, {"id": "pos-comms", "title": "", "quota": 0, "description": "Quản lý các kênh của SAB.", "requirements": "Viết rõ ràng."}]}, {"id": "dep-events", "name": "Ban Sự kiện", "positions": [{"id": "pos-events", "title": "Tổ chức sự kiện", "quota": 2, "description": "Lên kế hoạch và tổ chức sự kiện.", "requirements": "Weekend availability."}]}]}
+{"name": "SAB Recruitment 2026", "hostClub": "Student Activities Board (SAB)", "description": "Join the team that runs SAB's campus campaigns.", "opensOn": "2026-11-23", "closesOn": "2026-11-20", "interviewDate": "2026-12-09", "instructions": "Apply once per position.", "departments": [{"id": "dep-media", "name": "Media & Communications", "positions": [{"id": "pos-content", "title": "Content", "quota": 2, "description": "Write posts and articles.", "requirements": "A writing sample."}, {"id": "pos-comms", "title": "", "quota": 0, "description": "Run SAB's channels.", "requirements": "Clear writing."}]}, {"id": "dep-events", "name": "Events", "positions": [{"id": "pos-events", "title": "Event Operations", "quota": 2, "description": "Plan and run events.", "requirements": "Weekend availability."}]}]}
 ```
 
 ```http
 HTTP/1.1 400 Bad Request
 Content-Type: application/json
 
-{"error": {"code": "VALIDATION_ERROR", "message": "Chưa thể công bố chiến dịch.", "details": {"closesOn": "Hạn nộp phải sau ngày mở nhận hồ sơ.", "departments[0].positions[1].title": "Nhập tên vị trí.", "departments[0].positions[1].quota": "Nhập chỉ tiêu từ 1 đến 50."}}}
+{"error": {"code": "VALIDATION_ERROR", "message": "The campaign cannot be published yet.", "details": {"closesOn": "The closing date must be after the opening date.", "departments[0].positions[1].title": "Enter the position title.", "departments[0].positions[1].quota": "Enter a quota from 1 to 50."}}}
 ```
 
 ### Example — a position with applications cannot be removed
@@ -209,14 +209,14 @@ POST /api/campaign/publish
 Authorization: Bearer {{token:exec}}
 Content-Type: application/json
 
-{"name": "Tuyển thành viên SAB 2026", "hostClub": "Ban Hoạt động Sinh viên (SAB)", "description": "Tham gia đội ngũ tổ chức các chiến dịch của SAB.", "opensOn": "2026-11-23", "closesOn": "2026-12-04", "interviewDate": "2026-12-09", "instructions": "Mỗi vị trí một hồ sơ.", "departments": [{"id": "dep-media", "name": "Ban Truyền thông", "positions": [{"id": "pos-content", "title": "Nội dung", "quota": 2, "description": "Viết bài đăng và bài báo.", "requirements": "A writing sample."}, {"id": "pos-comms", "title": "Truyền thông", "quota": 2, "description": "Quản lý các kênh của SAB.", "requirements": "Viết rõ ràng."}]}]}
+{"name": "SAB Recruitment 2026", "hostClub": "Student Activities Board (SAB)", "description": "Join the team that runs SAB's campus campaigns.", "opensOn": "2026-11-23", "closesOn": "2026-12-04", "interviewDate": "2026-12-09", "instructions": "Apply once per position.", "departments": [{"id": "dep-media", "name": "Media & Communications", "positions": [{"id": "pos-content", "title": "Content", "quota": 2, "description": "Write posts and articles.", "requirements": "A writing sample."}, {"id": "pos-comms", "title": "Communications", "quota": 2, "description": "Run SAB's channels.", "requirements": "Clear writing."}]}]}
 ```
 
 ```http
 HTTP/1.1 409 Conflict
 Content-Type: application/json
 
-{"error": {"code": "POSITION_IN_USE", "message": "Không thể xoá vị trí đã có hồ sơ.", "details": {"pos-events": "Tổ chức sự kiện đã có 3 hồ sơ."}}}
+{"error": {"code": "POSITION_IN_USE", "message": "A position that has applications cannot be removed.", "details": {"pos-events": "Event Operations has 3 applications."}}}
 ```
 
 ### Example — publish
@@ -226,14 +226,14 @@ POST /api/campaign/publish
 Authorization: Bearer {{token:exec}}
 Content-Type: application/json
 
-{"name": "Tuyển thành viên SAB 2026", "hostClub": "Ban Hoạt động Sinh viên (SAB)", "description": "Tham gia đội ngũ tổ chức các chiến dịch của SAB: viết bài, quản lý kênh và sự kiện.", "opensOn": "2026-11-23", "closesOn": "2026-12-04", "interviewDate": "2026-12-09", "instructions": "Mỗi vị trí một hồ sơ. Đính kèm CV dạng PDF (tối đa 5 MB) và viết thư động lực tối đa 300 từ.", "departments": [{"id": "dep-media", "name": "Ban Truyền thông", "positions": [{"id": "pos-content", "title": "Nội dung", "quota": 2, "description": "Viết bài đăng và bài báo cho các chiến dịch của SAB.", "requirements": "Có bài viết mẫu; tiếng Việt và tiếng Anh tốt."}, {"id": "pos-comms", "title": "Truyền thông", "quota": 2, "description": "Quản lý các kênh của SAB và trả lời sinh viên.", "requirements": "Viết rõ ràng; theo được lịch đăng bài."}]}, {"id": "dep-events", "name": "Ban Sự kiện", "positions": [{"id": "pos-events", "title": "Tổ chức sự kiện", "quota": 2, "description": "Lên kế hoạch và tổ chức sự kiện của SAB trong trường.", "requirements": "Rảnh cuối tuần; làm việc nhóm tốt."}]}]}
+{"name": "SAB Recruitment 2026", "hostClub": "Student Activities Board (SAB)", "description": "Join the team that runs SAB's campus campaigns: writing, channels and events.", "opensOn": "2026-11-23", "closesOn": "2026-12-04", "interviewDate": "2026-12-09", "instructions": "Apply once per position. Attach your CV as a PDF (at most 5 MB) and write a statement of at most 300 words.", "departments": [{"id": "dep-media", "name": "Media & Communications", "positions": [{"id": "pos-content", "title": "Content", "quota": 2, "description": "Write posts and articles for SAB's campaigns.", "requirements": "A writing sample; good Vietnamese and English."}, {"id": "pos-comms", "title": "Communications", "quota": 2, "description": "Run SAB's channels and answer students.", "requirements": "Clear writing; can work to a posting calendar."}]}, {"id": "dep-events", "name": "Events", "positions": [{"id": "pos-events", "title": "Event Operations", "quota": 2, "description": "Plan and run SAB's events on campus.", "requirements": "Weekend availability; teamwork."}]}]}
 ```
 
 ```http
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"campaign": {"id": "cmp-2026", "name": "Tuyển thành viên SAB 2026", "hostClub": "Ban Hoạt động Sinh viên (SAB)", "description": "Tham gia đội ngũ tổ chức các chiến dịch của SAB: viết bài, quản lý kênh và sự kiện.", "opensOn": "2026-11-23", "closesOn": "2026-12-04", "interviewDate": "2026-12-09", "instructions": "…", "departments": [{"id": "dep-media", "name": "Ban Truyền thông", "positions": [{"id": "pos-content", "title": "Nội dung", "quota": 2, "description": "…", "requirements": "…"}, …]}, …], "phase": "open", "publishedAt": "…", "draftSavedAt": null, "hasUnpublishedChanges": false}}
+{"campaign": {"id": "cmp-2026", "name": "SAB Recruitment 2026", "hostClub": "Student Activities Board (SAB)", "description": "Join the team that runs SAB's campus campaigns: writing, channels and events.", "opensOn": "2026-11-23", "closesOn": "2026-12-04", "interviewDate": "2026-12-09", "instructions": "…", "departments": [{"id": "dep-media", "name": "Media & Communications", "positions": [{"id": "pos-content", "title": "Content", "quota": 2, "description": "…", "requirements": "…"}, …]}, …], "phase": "open", "publishedAt": "…", "draftSavedAt": null, "hasUnpublishedChanges": false}}
 ```
 
 ## POST /api/campaign/close
@@ -258,7 +258,7 @@ Authorization: Bearer {{token:exec}}
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"campaign": {"id": "cmp-2026", "name": "Tuyển thành viên SAB 2026", "hostClub": "Ban Hoạt động Sinh viên (SAB)", "description": "…", "opensOn": "2026-11-23", "closesOn": "2026-12-04", "interviewDate": "2026-12-09", "instructions": "…", "phase": "closed", "departments": […]}}
+{"campaign": {"id": "cmp-2026", "name": "SAB Recruitment 2026", "hostClub": "Student Activities Board (SAB)", "description": "…", "opensOn": "2026-11-23", "closesOn": "2026-12-04", "interviewDate": "2026-12-09", "instructions": "…", "phase": "closed", "departments": […]}}
 ```
 
 ### Example — closing twice
@@ -272,7 +272,7 @@ Authorization: Bearer {{token:exec}}
 HTTP/1.1 409 Conflict
 Content-Type: application/json
 
-{"error": {"code": "ALREADY_CLOSED", "message": "Chiến dịch đã đóng nhận hồ sơ từ trước.", "details": {}}}
+{"error": {"code": "ALREADY_CLOSED", "message": "Applications are already closed.", "details": {}}}
 ```
 
 ### Example — applying after the campaign is closed
@@ -289,8 +289,8 @@ curl -i http://localhost:3001/api/applications \
   -F studentId=24120002 \
   -F email=studentb@clubflow.test \
   -F phone=0901000002 \
-  -F "faculty=Công nghệ Thông tin" \
-  -F "statement=Mình muốn quản lý các kênh của SAB." \
+  -F "faculty=Information Technology" \
+  -F "statement=I would like to run SAB's channels." \
   -F availability=slot-1000 \
   -F "cv=@{{file:thu-ha-cv.pdf:90KB}};type=application/pdf"
 ```
@@ -299,10 +299,10 @@ curl -i http://localhost:3001/api/applications \
 HTTP/1.1 409 Conflict
 Content-Type: application/json
 
-{"error": {"code": "CAMPAIGN_CLOSED", "message": "Chiến dịch đã đóng nhận hồ sơ.", "details": {}}}
+{"error": {"code": "CAMPAIGN_CLOSED", "message": "Applications for this campaign are closed.", "details": {}}}
 ```
 
 ## Changes
 
 - 2026-11-30 — first version, before any front-end code.
-- 2026-11-30 — the human-readable values are now Vietnamese: error `message`s and `details` messages, schedule `reason`s, notification `message`s, and the sample names and texts in the examples (rooms, campaign, departments, positions, statements). Why: prompt 4 in `brief.md`, the team wants the whole app in Vietnamese. Field names, `code` values, status values and paths did not change, so the front end needed no change.
+- 2026-11-30 — the human-readable values are English again (prompt 5 in `brief.md`: the team wants one language, the documents' language). Commit `bf15e79` had made them Vietnamese (prompt 4); this reverts its values. Field names, `code` values, status values and paths never changed.

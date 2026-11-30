@@ -43,7 +43,7 @@ Content-Type: application/json
 HTTP/1.1 400 Bad Request
 Content-Type: application/json
 
-{"error": {"code": "VALIDATION_ERROR", "message": "Một số trường cần sửa.", "details": {"decision": "Chọn Đạt hoặc Không đạt."}}}
+{"error": {"code": "VALIDATION_ERROR", "message": "Some fields need attention.", "details": {"decision": "Choose pass or fail."}}}
 ```
 
 ### Example — record Pass for A01
@@ -60,7 +60,7 @@ Content-Type: application/json
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"application": {"id": "A01", "applicant": {…}, "position": {…}, "submittedAt": "2026-11-24T09:12:00+07:00", "status": "shortlisted", "interview": {"date": "2026-12-09", "start": "09:00", "end": "09:20", "room": "Phòng A (Phòng Media)"}, "result": {"decision": "pass", "publishedAt": null}, "phone": "0901000001", "faculty": "Công nghệ Thông tin", "statement": "…", "availability": […], "cv": {…}, "note": "…"}}
+{"application": {"id": "A01", "applicant": {…}, "position": {…}, "submittedAt": "2026-11-24T09:12:00+07:00", "status": "shortlisted", "interview": {"date": "2026-12-09", "start": "09:00", "end": "09:20", "room": "Room A (Media Lab)"}, "result": {"decision": "pass", "publishedAt": null}, "phone": "0901000001", "faculty": "Information Technology", "statement": "…", "availability": […], "cv": {…}, "note": "…"}}
 ```
 
 ### Example — Student A does not see an unpublished result
@@ -74,7 +74,7 @@ Authorization: Bearer {{token:studentA}}
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"application": {"id": "A01", "applicant": {…}, "position": {…}, "submittedAt": "2026-11-24T09:12:00+07:00", "status": "shortlisted", "interview": {"date": "2026-12-09", "start": "09:00", "end": "09:20", "room": "Phòng A (Phòng Media)"}, "result": null, "phone": "0901000001", "faculty": "Công nghệ Thông tin", "statement": "…", "availability": […], "cv": {…}}}
+{"application": {"id": "A01", "applicant": {…}, "position": {…}, "submittedAt": "2026-11-24T09:12:00+07:00", "status": "shortlisted", "interview": {"date": "2026-12-09", "start": "09:00", "end": "09:20", "room": "Room A (Media Lab)"}, "result": null, "phone": "0901000001", "faculty": "Information Technology", "statement": "…", "availability": […], "cv": {…}}}
 ```
 
 ### Example — an application rejected at CV screening has no interview
@@ -91,7 +91,7 @@ Content-Type: application/json
 HTTP/1.1 409 Conflict
 Content-Type: application/json
 
-{"error": {"code": "NOT_SCHEDULED", "message": "A06 không có buổi phỏng vấn nào trong lịch đã chốt.", "details": {}}}
+{"error": {"code": "NOT_SCHEDULED", "message": "A06 has no interview in the confirmed schedule.", "details": {}}}
 ```
 
 ## POST /api/applications/:id/result/publish
@@ -115,7 +115,7 @@ Authorization: Bearer {{token:exec}}
 HTTP/1.1 409 Conflict
 Content-Type: application/json
 
-{"error": {"code": "NO_DECISION", "message": "Hãy ghi nhận Đạt hoặc Không đạt cho A02 trước khi công bố.", "details": {}}}
+{"error": {"code": "NO_DECISION", "message": "Record Pass or Fail for A02 before publishing.", "details": {}}}
 ```
 
 ### Example — publish A01
@@ -129,7 +129,7 @@ Authorization: Bearer {{token:exec}}
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"application": {"id": "A01", "applicant": {…}, "position": {…}, "submittedAt": "2026-11-24T09:12:00+07:00", "status": "shortlisted", "interview": {…}, "result": {"decision": "pass", "publishedAt": "…"}, "phone": "0901000001", "faculty": "Công nghệ Thông tin", "statement": "…", "availability": […], "cv": {…}, "note": "…"}}
+{"application": {"id": "A01", "applicant": {…}, "position": {…}, "submittedAt": "2026-11-24T09:12:00+07:00", "status": "shortlisted", "interview": {…}, "result": {"decision": "pass", "publishedAt": "…"}, "phone": "0901000001", "faculty": "Information Technology", "statement": "…", "availability": […], "cv": {…}, "note": "…"}}
 ```
 
 ### Example — a published result cannot change
@@ -146,7 +146,7 @@ Content-Type: application/json
 HTTP/1.1 409 Conflict
 Content-Type: application/json
 
-{"error": {"code": "RESULT_PUBLISHED", "message": "Kết quả của A01 đã công bố, không thể thay đổi.", "details": {}}}
+{"error": {"code": "RESULT_PUBLISHED", "message": "The result of A01 is published and cannot change.", "details": {}}}
 ```
 
 ### Example — record and publish Fail for A02 (A01 does not change)
@@ -163,7 +163,7 @@ Content-Type: application/json
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"application": {"id": "A02", "applicant": {…}, "position": {…}, "submittedAt": "2026-11-24T09:20:00+07:00", "status": "shortlisted", "interview": {…}, "result": {"decision": "fail", "publishedAt": null}, "phone": "0901000001", "faculty": "Công nghệ Thông tin", "statement": "…", "availability": […], "cv": {…}, "note": ""}}
+{"application": {"id": "A02", "applicant": {…}, "position": {…}, "submittedAt": "2026-11-24T09:20:00+07:00", "status": "shortlisted", "interview": {…}, "result": {"decision": "fail", "publishedAt": null}, "phone": "0901000001", "faculty": "Information Technology", "statement": "…", "availability": […], "cv": {…}, "note": ""}}
 ```
 
 ```http
@@ -175,7 +175,7 @@ Authorization: Bearer {{token:exec}}
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"application": {"id": "A02", "applicant": {…}, "position": {…}, "submittedAt": "2026-11-24T09:20:00+07:00", "status": "shortlisted", "interview": {…}, "result": {"decision": "fail", "publishedAt": "…"}, "phone": "0901000001", "faculty": "Công nghệ Thông tin", "statement": "…", "availability": […], "cv": {…}, "note": ""}}
+{"application": {"id": "A02", "applicant": {…}, "position": {…}, "submittedAt": "2026-11-24T09:20:00+07:00", "status": "shortlisted", "interview": {…}, "result": {"decision": "fail", "publishedAt": "…"}, "phone": "0901000001", "faculty": "Information Technology", "statement": "…", "availability": […], "cv": {…}, "note": ""}}
 ```
 
 ### Example — Student A sees both results, each on its own application
@@ -195,4 +195,4 @@ Content-Type: application/json
 ## Changes
 
 - 2026-11-30 — first version, before any front-end code.
-- 2026-11-30 — the human-readable values are now Vietnamese: error `message`s and `details` messages, schedule `reason`s, notification `message`s, and the sample names and texts in the examples (rooms, campaign, departments, positions, statements). Why: prompt 4 in `brief.md`, the team wants the whole app in Vietnamese. Field names, `code` values, status values and paths did not change, so the front end needed no change.
+- 2026-11-30 — the human-readable values are English again (prompt 5 in `brief.md`: the team wants one language, the documents' language). Commit `bf15e79` had made them Vietnamese (prompt 4); this reverts its values. Field names, `code` values, status values and paths never changed.

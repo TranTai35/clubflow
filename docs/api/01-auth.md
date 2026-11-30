@@ -69,7 +69,7 @@ Content-Type: application/json
 HTTP/1.1 401 Unauthorized
 Content-Type: application/json
 
-{"error": {"code": "INVALID_CREDENTIALS", "message": "E-mail hoặc mật khẩu không đúng.", "details": {}}}
+{"error": {"code": "INVALID_CREDENTIALS", "message": "The e-mail or the password is wrong.", "details": {}}}
 ```
 
 ### Example — fields missing
@@ -85,7 +85,7 @@ Content-Type: application/json
 HTTP/1.1 400 Bad Request
 Content-Type: application/json
 
-{"error": {"code": "VALIDATION_ERROR", "message": "Một số trường cần sửa.", "details": {"email": "Nhập địa chỉ e-mail.", "password": "Nhập mật khẩu."}}}
+{"error": {"code": "VALIDATION_ERROR", "message": "Some fields need attention.", "details": {"email": "Enter an e-mail address.", "password": "Enter your password."}}}
 ```
 
 ## Errors every other endpoint can answer
@@ -103,7 +103,7 @@ GET /api/applications
 HTTP/1.1 401 Unauthorized
 Content-Type: application/json
 
-{"error": {"code": "UNAUTHENTICATED", "message": "Hãy đăng nhập để tiếp tục.", "details": {}}}
+{"error": {"code": "UNAUTHENTICATED", "message": "Sign in to continue.", "details": {}}}
 ```
 
 ### Example — a token the API does not know
@@ -117,7 +117,7 @@ Authorization: Bearer token-u-nobody
 HTTP/1.1 401 Unauthorized
 Content-Type: application/json
 
-{"error": {"code": "UNAUTHENTICATED", "message": "Hãy đăng nhập để tiếp tục.", "details": {}}}
+{"error": {"code": "UNAUTHENTICATED", "message": "Sign in to continue.", "details": {}}}
 ```
 
 ### Example — a role that may not call the endpoint
@@ -131,10 +131,10 @@ Authorization: Bearer {{token:int-content}}
 HTTP/1.1 403 Forbidden
 Content-Type: application/json
 
-{"error": {"code": "FORBIDDEN", "message": "Vai trò của bạn không được làm việc này.", "details": {}}}
+{"error": {"code": "FORBIDDEN", "message": "Your role cannot do this.", "details": {}}}
 ```
 
 ## Changes
 
 - 2026-11-30 — first version, before any front-end code.
-- 2026-11-30 — the human-readable values are now Vietnamese: error `message`s and `details` messages, schedule `reason`s, notification `message`s, and the sample names and texts in the examples (rooms, campaign, departments, positions, statements). Why: prompt 4 in `brief.md`, the team wants the whole app in Vietnamese. Field names, `code` values, status values and paths did not change, so the front end needed no change.
+- 2026-11-30 — the human-readable values are English again (prompt 5 in `brief.md`: the team wants one language, the documents' language). Commit `bf15e79` had made them Vietnamese (prompt 4); this reverts its values. Field names, `code` values, status values and paths never changed.

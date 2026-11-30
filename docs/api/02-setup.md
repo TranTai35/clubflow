@@ -26,7 +26,7 @@ Authorization: Bearer {{token:exec}}
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"items": [{"id": "room-a", "name": "Phòng A (Phòng Media)"}, {"id": "room-b", "name": "Phòng B (Phòng họp)"}, {"id": "room-c", "name": "Phòng C (Studio)"}]}
+{"items": [{"id": "room-a", "name": "Room A (Media Lab)"}, {"id": "room-b", "name": "Room B (Meeting Room)"}, {"id": "room-c", "name": "Room C (Studio)"}]}
 ```
 
 ### Example — an applicant may not read it
@@ -40,7 +40,7 @@ Authorization: Bearer {{token:studentA}}
 HTTP/1.1 403 Forbidden
 Content-Type: application/json
 
-{"error": {"code": "FORBIDDEN", "message": "Vai trò của bạn không được làm việc này.", "details": {}}}
+{"error": {"code": "FORBIDDEN", "message": "Your role cannot do this.", "details": {}}}
 ```
 
 ## GET /api/interview-setup
@@ -112,7 +112,7 @@ Content-Type: application/json
 HTTP/1.1 400 Bad Request
 Content-Type: application/json
 
-{"error": {"code": "VALIDATION_ERROR", "message": "Một số trường cần sửa.", "details": {"slotDuration": "Chọn 15, 20 hoặc 30 phút.", "roomIds": "Chọn ít nhất một phòng.", "interviewers[0].positionIds": "Chọn ít nhất một vị trí.", "interviewers[0].availability[0].end": "Giờ kết thúc phải sau giờ bắt đầu."}}}
+{"error": {"code": "VALIDATION_ERROR", "message": "Some fields need attention.", "details": {"slotDuration": "Choose 15, 20 or 30 minutes.", "roomIds": "Choose at least one room.", "interviewers[0].positionIds": "Choose at least one position.", "interviewers[0].availability[0].end": "The end must be later than the start."}}}
 ```
 
 ### Example — save the setup
@@ -138,4 +138,4 @@ The answer to a `PUT` after the schedule is confirmed is shown in
 ## Changes
 
 - 2026-11-30 — first version, before any front-end code.
-- 2026-11-30 — the human-readable values are now Vietnamese: error `message`s and `details` messages, schedule `reason`s, notification `message`s, and the sample names and texts in the examples (rooms, campaign, departments, positions, statements). Why: prompt 4 in `brief.md`, the team wants the whole app in Vietnamese. Field names, `code` values, status values and paths did not change, so the front end needed no change.
+- 2026-11-30 — the human-readable values are English again (prompt 5 in `brief.md`: the team wants one language, the documents' language). Commit `bf15e79` had made them Vietnamese (prompt 4); this reverts its values. Field names, `code` values, status values and paths never changed.
