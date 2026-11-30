@@ -232,3 +232,11 @@ Trần Phước Tài ran the real Vite build on his machine (entry 8).
 - **Changed** — `client/dist/` committed.
 - **Rejected or corrected** — None.
 - **Checks** — The assistant served this exact `dist/` with a static server that falls back to `index.html` and forwards `/api` to a fresh mock (what `vite preview` and the marking server do): the C1–C11 walk passed, every route at 360/768/1280 px had no sideways scroll and one `h1`, and `node tools/contract-check.mjs` answered 88/88.
+
+### 9. Vietnamese screen text (prompt 3)
+
+- **Tool** — Claude.
+- **Request** — Prompt 3 in `brief.md`: change the web app's language to Vietnamese. Committed `brief.md` (`ae354e1`) before the change.
+- **Changed** — Every text written in `client/` is Vietnamese: headings, labels, buttons, hints, client-side error messages, status names, the menu, `document.title` of each screen, `<html lang="vi">`, and dates shown as `dd/mm/yyyy`. `FRONTEND.md` § 4 names the Vietnamese buttons, with the brief's names in brackets. No file in `docs/api/` or `mock/` changed.
+- **Rejected or corrected** — The assistant's text scan after the change still found English on screen, all of it from the API (the campaign content, statements, room names, schedule reasons, notification and error messages). These live in `mock/data/` and the contract's examples, so the assistant did not change them on its own: translating them is a contract change for the team to decide (README rule: contract first, with a line in `## Changes`).
+- **Checks** — A scan of the visible text, `placeholder`, `aria-label` and titles of every route (only API data left in English); the C1–C11 walk again with the Vietnamese button names; the 360/768/1280 px audit (no sideways scroll, tap targets ≥ 44 px with the longer Vietnamese labels); the HTML checks (no duplicate ids or broken ARIA references); `git diff -- docs/api mock` empty.
