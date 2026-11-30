@@ -44,14 +44,14 @@ examples* column is the name used as `{{token:<name>}}` in `docs/api/`.
 | Name in examples | Role | E-mail | Password | Notes |
 | --- | --- | --- | --- | --- |
 | `exec` | Executive | `exec@clubflow.test` | `exec-demo` | Lê Minh Anh, recruitment lead of SAB |
-| `studentA` | Applicant | `studenta@clubflow.test` | `studenta-demo` | Student A — applications A01 (Content) and A02 (Communications) |
+| `studentA` | Applicant | `studenta@clubflow.test` | `studenta-demo` | Student A — applications A01 (Nội dung / Content) and A02 (Truyền thông / Communications) |
 | `studentB` | Applicant | `studentb@clubflow.test` | `studentb-demo` | Lê Thu Hà — A03, A08 |
 | `studentC` | Applicant | `studentc@clubflow.test` | `studentc-demo` | Phạm Quốc Bảo — A04 |
 | `studentD` | Applicant | `studentd@clubflow.test` | `studentd-demo` | Đỗ Đức Thắng — A05 |
 | `studentE` | Applicant | `studente@clubflow.test` | `studente-demo` | Vũ Mai Linh — A06, A07 |
-| `int-content` | Interviewer | `int-content@clubflow.test` | `int-content-demo` | Trần Minh Khoa — interviews for Content |
-| `int-comms` | Interviewer | `int-comms@clubflow.test` | `int-comms-demo` | Võ Thanh Tâm — interviews for Communications |
-| `int-events` | Interviewer | `int-events@clubflow.test` | `int-events-demo` | Ngô Hải Yến — interviews for Event Operations |
+| `int-content` | Interviewer | `int-content@clubflow.test` | `int-content-demo` | Trần Minh Khoa — interviews for Nội dung (Content) |
+| `int-comms` | Interviewer | `int-comms@clubflow.test` | `int-comms-demo` | Võ Thanh Tâm — interviews for Truyền thông (Communications) |
+| `int-events` | Interviewer | `int-events@clubflow.test` | `int-events-demo` | Ngô Hải Yến — interviews for Tổ chức sự kiện (Event Operations) |
 
 No person is both an applicant and an interviewer.
 
@@ -85,10 +85,10 @@ directly and after a reload. A signed-out user who opens a protected path goes t
 
 The screens are in Vietnamese (prompt 3 in `brief.md`); the brief's button names are given in brackets.
 
-1. Signed out, open `/`, press **Ứng tuyển Content** (Apply) → sign in (**Đăng nhập**) as `studentA` → the form opens
+1. Signed out, open `/`, press **Ứng tuyển Nội dung** (Apply for Content) → sign in (**Đăng nhập**) as `studentA` → the form opens
    (C1, C2).
-2. Fill the form for Content and press **Nộp hồ sơ** (Submit) → the existing application **A01** opens (same
-   position). Apply for another position as `studentE` (e.g. Communications) → a new application **A09** (C5).
+2. Fill the form for Nội dung (Content) and press **Nộp hồ sơ** (Submit) → the existing application **A01** opens (same
+   position). Apply for another position as `studentE` (e.g. Truyền thông) → a new application **A09** (C5).
 3. As `exec`: **Chiến dịch** → edit rows (**Thêm vị trí**, **Xoá vị trí**), **Lưu nháp** (Save as Draft),
    **Xem trước chiến dịch** (Preview Campaign), **Công bố chiến dịch** (Publish Campaign); a closing date before the
    opening date is refused on the field (C3). **Thiết lập phỏng vấn** → **Lưu thiết lập** (C4).
@@ -98,7 +98,7 @@ The screens are in Vietnamese (prompt 3 in `brief.md`); the brief's button names
 5. **Tạo lịch nháp** (Generate; 09/12/2026, 09:00–11:00, 20 minutes): A01 and A02 are **Xung đột** (Conflict, same
    student), A05 is **Chưa xếp** (Unassigned, no room free). **Duyệt & chốt lịch** (Approve & Confirm Schedule) is
    refused and names A01, A02, A05 and the open applications. **Giải quyết** (Resolve) A02, **+ Xếp lịch**
-   (+ Assign Slot) A05 (09:00, Room B), **Lưu thay đổi** (Save Changes), **Đóng nhận hồ sơ** (Close applications),
+   (+ Assign Slot) A05 (09:00, Phòng B), **Lưu thay đổi** (Save Changes), **Đóng nhận hồ sơ** (Close applications),
    **Duyệt & chốt lịch** → **Đã chốt** (Confirmed), read-only. **Sửa** (Edit) and **Xuất bảng lịch** (Export) are on
    the same screen (C8, C9).
 6. As `int-content`: **Mở buổi phỏng vấn A01** → CV, **Nộp đánh giá** (Submit assessment) (C10).
@@ -107,8 +107,10 @@ The screens are in Vietnamese (prompt 3 in `brief.md`); the brief's button names
 8. As `studentA`: **Hồ sơ của tôi** shows both interviews at different times and both results; **Thông báo**
    (Notifications) lists them (C11).
 
-Text that comes from the API (campaign content, statements, room names, schedule reasons, notification messages,
-error messages) is written in English in `mock/data/` and the contract, so it shows in English on the screens.
+The text that comes from the API (campaign content, statements, room names, schedule reasons, notification and
+error messages) is Vietnamese too since prompt 4: the contract changed first (a line in each file's `## Changes`),
+then `mock/data/` and `mock/server.mjs`. The sample positions are Nội dung (Content), Truyền thông (Communications)
+and Tổ chức sự kiện (Event Operations).
 
 ## 5. Product owner decisions
 
