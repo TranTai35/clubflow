@@ -197,7 +197,11 @@ h2 {
   gap: var(--s1);
 }
 
-label, legend {
+label, #positions fieldset + fieldset {
+  margin-top: var(--s4);
+}
+
+legend {
   font-weight: 650;
 }
 
@@ -310,18 +314,6 @@ button:hover, .next-link:hover {
 
 .popover::backdrop {
   background: rgb(24 49 43 / 42%);
-}
-
-.publish-note {
-  display: none;
-}
-
-.publish-note:target {
-  display: block;
-  margin-top: var(--s4);
-  padding: var(--s3);
-  border-radius: var(--s2);
-  background: var(--tint);
 }
 
 .site-footer {
@@ -557,7 +549,7 @@ button:hover, .next-link:hover {
 }
 
 .schedule-select:focus-visible,
-.schedule-example summary:focus-visible {
+.schedule-example:focus-visible {
   outline: 3px solid #755019;
   outline-offset: 2px;
 }
@@ -602,7 +594,8 @@ button:hover, .next-link:hover {
   gap: var(--s2) var(--s3);
 }
 
-.schedule-item h3 {
+.schedule-item h3,
+.schedule-item h4 {
   margin: 0;
   font-size: 1.125rem;
   line-height: 1.3;
@@ -634,23 +627,23 @@ button:hover, .next-link:hover {
   cursor: not-allowed;
 }
 
+.schedule-resolution-link {
+  margin-top: var(--s4);
+}
+
 .schedule-example {
   margin-top: var(--s4);
-  padding-inline: var(--s3);
+  padding: var(--s3);
   border: 1px solid var(--line);
   border-radius: var(--s2);
 }
 
-.schedule-example summary {
-  min-height: 44px;
-  padding-block: var(--s3);
-  color: var(--accent);
-  font-weight: 700;
-  cursor: pointer;
+.schedule-example:not(:target) {
+  display: none;
 }
 
-.schedule-example[open] {
-  padding-bottom: var(--s3);
+.schedule-example h3 {
+  margin: 0 0 var(--s2);
 }
 
 @media (min-width: 48rem) {

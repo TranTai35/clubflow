@@ -49,6 +49,247 @@ This log records assistant requests, resulting changes, and the checks reported 
 - **Changed** — The assistant organized the original build prompts, described the prototype and its limitations, and drafted this log from the conversation.
 - **Checks recorded** — The team names and student IDs came from the student's message. The final verification evidence will be added after the student runs the checks.
 
-## Final verification to record
+## 7. Documentation commit and final-check preparation
 
-Add the results for all three pages at 360, 768, and 1280 px with JavaScript disabled, the final W3C results, and the keyboard and accessibility checks. Record the specific fix or decision if a check finds a problem. Add screenshot paths and commit IDs once they exist.
+- **Tool** — ChatGPT.
+- **Request** — Keep the AI log and brief current during PA#2 and advise on the next step after the documentation commit.
+- **Changed** — The assistant added this entry and copied the original request into `brief.md` with an English translation. The student reported adding and committing the three documentation files.
+- **Checks recorded** — This exchange produced no new browser or W3C results. The next check is the complete three-page flow with JavaScript disabled, starting at 360 px. Evidence and any fixes will be recorded after testing.
+
+## 8. Review the 360 px test evidence
+
+- **Tool** — ChatGPT.
+- **Request** — Record the student's report that all three pages showed no issues at 360 px and review the supplied screenshots.
+- **Checks recorded** — The student reported a visual pass at 360 px for `index.html`, `review.html`, and `schedule.html`. The assistant reviewed the supplied sectional captures and saw no obvious horizontal clipping or overlapping in the areas shown. The review details sit below the list, and the two conflicting assignments are readable in the scheduling view.
+- **Changed** — Recorded the student-reported result in this log and appended the original message to `brief.md`. The 13 supplied images are sectional captures. The submission still needs one full-page capture per page at 360 px. The images do not establish JavaScript status, tap-target measurements, or validator results.
+
+## 9. Set the remaining viewport sizes
+
+- **Tool** — ChatGPT.
+- **Request** — Confirm whether 768 × 800 px and 1280 × 800 px are suitable for the remaining responsive checks.
+- **Changed** — Recorded 800 px as a convenient viewport height. The required widths are 768 and 1280 px, and full-page captures should include the whole document.
+- **Checks recorded** — No new test results were reported in this exchange.
+
+## 10. Review the 768 px and 1280 px test evidence
+
+- **Tool** — ChatGPT.
+- **Request** — Record the student's report that all three pages looked normal and did not overflow at 768 px and 1280 px.
+- **Checks recorded** — The student reported that `index.html`, `review.html`, and `schedule.html` had no visual overflow at both widths. The assistant reviewed 12 sectional screenshots. In the areas shown, the layout appears readable and there is no obvious horizontal clipping or overlap. The 1280 px review view shows the application list beside its detail panel. The schedule shows two cards per row at 768 px and three at 1280 px.
+- **Changed** — Added the student-reported checks and screenshot review to this log and the original message to `brief.md`. The supplied images show sections of the pages. Full-page captures, JavaScript state, console measurements, and HTML validator results have not been confirmed in this exchange.
+
+## 11. Verify the HTML validation results
+
+- **Tool** — ChatGPT.
+- **Request** — Review the three HTML validator screenshots and record that the student saved the responsive screenshots.
+- **Checks recorded** — The three supplied screenshots show Nu HTML Checker v26.11.9 results for `index.html`, `review.html`, and `schedule.html`. Each result reports zero errors and zero warnings. The student reported saving the responsive screenshots in the screenshot folder. The exact count and filenames of the responsive files in the repository have not been inspected.
+- **Changed** — Recorded the validation results and added the original message to `brief.md`. Use `checks/validator-index.png`, `checks/validator-review.png`, and `checks/validator-schedule.png` as evidence paths after saving the files under those names.
+
+## 12. Audit the evidence and draft the self-assessment
+
+- **Tool** — ChatGPT.
+- **Request** — Use the terminal output to identify submission evidence and prepare the self-assessment.
+- **Checks recorded** — The pasted directory listing contains three correctly named validator screenshots and 25 sectional responsive screenshots. None of the nine required unsuffixed full-page filenames appears in the listing. The Git output shows the rules commit and a separate commit for each page. `checks/` and `screenshots/` were untracked when the commands were run, and the listed history has no separate responsive-pass commit.
+- **Changed** — Drafted `SELF_ASSESSMENT_REPORT.md` with a provisional score of 84/100, linked the available evidence, and flagged what to revise after capturing the required images and committing the evidence.
+
+## 13. Clarify the screenshot deliverable
+
+- **Tool** — ChatGPT.
+- **Request** — Determine whether the 25 sectional screenshots can serve as the submission screenshots.
+- **Checks recorded** — The rubric specifies nine full-page captures, one per page at each required width, with JavaScript disabled for static pages.
+- **Changed** — Recorded that the sectional screenshots are supplementary visual evidence. The submission still needs the nine full-page files with the required names.
+
+## 14. Locate the full-page capture command
+
+- **Tool** — ChatGPT.
+- **Request** — Identify where to click in the supplied Chrome DevTools screenshot.
+- **Checks recorded** — The screenshot shows the DevTools menu with **Run command** visible above **More tools**.
+- **Changed** — Documented the route through **Run command** to **Capture full size screenshot**. No new full-page captures were supplied with this question.
+
+## 15. Review the full-page captures and prioritize final checks
+
+- **Tool** — ChatGPT.
+- **Request** — Review the new full-page screenshots and identify improvements that could raise the PA#2 score.
+- **Checks recorded** — The nine attached files cover all combinations of three pages and three labeled viewport widths. All show the page from its header to its footer. The mobile and desktop layouts differ as expected. The uploaded PNGs have been presented at varying pixel dimensions, so the filenames and layout are visual evidence, while the browser viewport, overflow, tap targets, and contrast still need independent measurement. The campaign setup shows only Front-End Web Development, but the review and schedule also reference Web Interface Testing.
+- **Changed** — Updated the self-assessment to cite the nine full-page filenames and raised the provisional responsive claim from 20/25 to 23/25. The provisional total is 87/100. Recommended aligning the advertised positions and running the final responsive and accessibility checks before committing the evidence.
+
+## 16. Record responsive console and form accessibility results
+
+- **Tool** — ChatGPT.
+- **Request** — Record the student's completed responsive checks and form-field accessibility check.
+- **Checks recorded** — The student reported that the responsive checks returned the expected results at the three target widths. The reported Console results matched the configured viewport widths and showed no horizontal overflow. The student also reported that the form inputs passed the accessibility check. Specific mobile target heights, a complete keyboard pass, and contrast ratios were not supplied separately.
+- **Changed** — Added the results to this log and updated the responsive claim to 24/25. The provisional total is 88/100. The evidence commit is still to be cited.
+
+## 17. Verify the evidence commit and finalize the score
+
+- **Tool** — ChatGPT.
+- **Request** — Use the final test-evidence commit to complete the self-assessment.
+- **Checks recorded** — The student's terminal output shows that commit `d8b57de` added nine full-page responsive screenshots and three Nu HTML Checker screenshots under the required filenames. The earlier log shows the rules commit and separate commits for the three pages.
+- **Changed** — Added `d8b57de` to the self-assessment as the dedicated responsive-pass commit. Raised the Git-history claim from 4/5 to 5/5 and finalized the self-assessed total at 89/100. This entry records the supplied Git output. It does not add new browser measurements.
+
+## 18. Strengthen the three-screen workflow
+
+- **Tool** — ChatGPT.
+- **Request** — Improve the implementation and evidence for the three linked screens criterion, previously self-assessed at 16/20.
+- **Checks recorded** — Compared the supplied PA#2 brief and the prototype. The campaign omitted Web Interface Testing, application details showed text in place of attached PDFs, and the resolution controls did not lead to the resolved schedule example.
+- **Changed** — Prepared a patch archive with both advertised positions, native Publish Campaign navigation to Review, five local fictional CV PDFs, and a route from the sample conflict and save actions to the resolved schedule and confirmation example. Updated `PROTOTYPE.md` to describe these behaviors. All examples remain static.
+- **Verification** — Checked the HTML source links and labels, matching position names, PDF contents and rendered PDF previews, schedule status counts, and ZIP contents. Browser interactions, responsive checks, and W3C validation for the revised HTML are pending. The earlier score and evidence refer to the version before this patch.
+
+## 19. Record the upgraded workflow test and refreshed evidence
+
+- **Tool** — ChatGPT.
+- **Request** — Record the successful workflow test and refreshed evidence, then prepare the commit instructions.
+- **Checks recorded** — The student reported that the upgraded three-screen flow worked and provided nine refreshed full-page screenshots for the three target widths. The Campaign captures show both positions. The new Nu HTML Checker captures for `index.html` and `review.html` visibly report zero errors and zero warnings. The new `schedule.html` capture ends before the result, so its outcome cannot be verified from that attachment.
+- **Changed** — Raised the provisional three-screen claim to 19/20 based on the reported workflow test and revised prototype evidence. The provisional total is 92/100. The upgraded evidence commit and the complete `schedule.html` validation screenshot are pending.
+
+## 20. Record the upgraded workflow commit
+
+- **Tool** — ChatGPT.
+- **Request** — Record the upgraded workflow commit and clarify whether the final three documentation files were included.
+- **Checks recorded** — The terminal output shows commit `f0ad3b8` on `feat/pa2-schedule`. The staging command selected the three pages, stylesheet, prototype guide, attachments, and screenshot folders. It did not list `AI-LOG.md`, `brief.md`, or `SELF_ASSESSMENT_REPORT.md`. The commit includes a replacement `checks/validator-schedule.png`. The terminal output does not show the validator result itself.
+- **Changed** — Cited `f0ad3b8` in the self-assessment and documented a separate commit for the three final documentation files.
+
+## 21. Audit the submission ZIP
+
+- **Tool** — ChatGPT.
+- **Request** — Check the completed submission ZIP after replacing the Schedule validator screenshot.
+- **Checks recorded** — Opened the supplied ZIP and verified its integrity, the `clubflow/` folder, Git history through documentation commit `509903d`, the three HTML pages, stylesheet, documentation, five local CV PDFs, nine full-page screenshots, and three validator screenshots. The relative links and in-page fragment targets resolve in the extracted files. All three validator captures visibly show zero errors and zero warnings.
+- **Changed** — Updated the self-assessment to reflect the confirmed Schedule result, retaining the total of 92/100. The supplied ZIP still contains the earlier wording and should be recreated after the updated documents are committed.
+
+## PA#3
+
+All PA#3 entries use the same tool: **Claude (claude.ai session with the course project attached; model Claude
+Opus 5.5)**, which worked in its own sandbox and wrote into the repository through the desktop app. Commits are
+under Trần Phước Tài's git identity, as he asked. The assistant could not `npm install` in its sandbox, so it
+checked the screens with a test-only stand-in for `react-router-dom` bundled by esbuild (never committed), then
+Trần Phước Tài ran the real Vite build on his machine (entry 8).
+
+### 1. Explain the PA#3 rubric
+
+- **Tool** — Claude.
+- **Request** — "Read the requirements and explain them back to me; start only when I say so" (prompt 1 in `brief.md`), then questions on who must commit and on commit names.
+- **Changed** — Nothing in the repository. The assistant summarised the rubric (steps C1–C11, contract → mock → screens order, hand-in files, scoring, honesty adjustment).
+- **Rejected or corrected** — None. Tài asked that commits carry his own git name, not the assistant's; the assistant used the repository's configured identity (`Tran Phuoc Tai`) and added no assistant attribution to the messages.
+- **Checks** — Compared the summary with `PA3-rubric-react-front-end.pdf` and the ClubFlow brief.
+
+### 2. Write the API contract (`docs/api/`, commit `168d8d2`)
+
+- **Tool** — Claude.
+- **Request** — "Do the assignment" (prompt 2). The assistant started with the contract, before any front-end code.
+- **Changed** — `docs/api/README.md` (base path, bearer token, one error shape `{error: {code, message, details}}`, status codes, the table of 29 endpoints with roles) and eight numbered files whose 88 examples follow the brief's story when sent in order to a fresh mock. `FRONTEND.md` started with the team and the Demo accounts table that `contract-check` signs in with.
+- **Rejected or corrected** — Two answer examples would have failed `contract-check` although the mock was right: in `06-interviews.md` the Executive's interview list showed `assessment` as an object, and in `05-schedule.md` the *resolve A02* answer listed two rows and then `…`. The tool compares every later list item with the last item shown, so the unassessed interviews (`assessment: null`) and the unassigned A05 row (`interviewer: null`) would have been reported as a shape error. Caught by reading the `compare()` function of `contract-check.mjs` before the first run; the examples were rewritten (`"assessment": …`, all five rows shown) before the commit.
+- **Checks** — `node tools/contract-check.mjs` against the mock (entry 3): 88/88, every endpoint of the table has an example, and every value note is only the PDF body of the CV download.
+
+### 3. Build the mock (`mock/`, commits `f2bd4d5`, `1c9e546`)
+
+- **Tool** — Claude.
+- **Request** — Same session: a mock that answers exactly as the contract, with Node built-ins only.
+- **Changed** — `mock/server.mjs` (routing, bearer `token-<user id>` that survives restarts, multipart parsing for the CV, the four `MOCK_MODE`s, one log line per request) and `mock/data/` (users, rooms, campaign, setup, eight applications and a sample PDF). `tools/contract-check.mjs` copied from the assignment.
+- **Rejected or corrected** — When the assistant copied the mock into the repository, its file transfer reused an earlier archive name and delivered the old archive (the contract) instead; `git add mock` then failed with *pathspec 'mock' did not match any files*. Caught by git; the assistant sent the files under a new archive name and committed them. No file in `docs/api/` changed (`git diff -- docs/api` was empty).
+- **Checks** — `contract-check` 88/88 in the assistant's sandbox and again in the repository on Tài's machine, through the desktop app's shell (`node mock/server.mjs` + `node tools/contract-check.mjs`). `MOCK_MODE=error` → `500` with the error shape except sign-in; `empty` → `{"items": []}` but `GET /api/applications/A01` still answers; `slow` → about 2 s per answer.
+
+### 4. Rules file and brief (commit `4f8641a`)
+
+- **Tool** — Claude.
+- **Request** — Same session, before the screens.
+- **Changed** — `AGENTS.md` rewritten for React, the contract and the never list; `brief.md` replaced with the PA#3 prompts and the working brief the front-end work followed (the PA#2 brief stays in the history).
+- **Rejected or corrected** — None; written from the rubric's criterion 7 list.
+- **Checks** — Every constraint of criterion 7 appears in `brief.md` (contract only, stop when missing, no edits to `docs/api/` or `mock/`, relative `/api`, no data in components, three data states, router/form/CSS choices, no new dependency, semantic/responsive rules, how done is checked).
+
+### 5. Front end C1–C11 (commits `0ddb1b7` … `ca168e1`)
+
+- **Tool** — Claude.
+- **Request** — Build C1–C11 following `brief.md` and `docs/api/`.
+- **Changed** — `client/`: Vite + React Router app, `auth.jsx` (one context, `useAuth()`, `RequireRole`, sign-out on `401`), `lib/api.js` (relative paths, the error shape), `useResource` (loading/error+Retry/empty, one request per thing), form fields with tied errors, and the screens of the three roles. The assistant wrote all screens in one sandbox session; when copying them into the repository it committed them in step groups (C1–C2, C5–C6, C3–C4, C7, C8–C9, C10–C11) with an `App.jsx` that only routes the screens of that group, so each commit builds on its own. That split was made at copy time, not while the screens were written.
+- **Rejected or corrected** —
+  1. *Review screen scrolled sideways at 360 px.* The width audit (`scrollWidth − clientWidth` per route) measured 270 px on `/executive/applications` and `?open=A01`. Nothing outside the table wrapper was wider than the viewport; the cause was the visually hidden `Review A01` texts inside the table, which are absolutely positioned and escaped the scroll wrapper, plus grid columns that grew to the table's width. Fixed with `.table-wrap { position: relative }` and `minmax(0, 1fr)` columns on `.page`, `.panel`, `.form` and the review layout (`client/src/styles.css`). The audit then showed 0 at 360, 768 and 1280 px on every route.
+  2. *A refused confirmation stayed on screen after it was fixed.* In the walk, after **Resolve A02** and **+ Assign Slot** for A05 the box *Confirmation refused … A01, A02, A05* was still shown under a draft with 0 conflicts. Fixed: any new schedule answer from the API clears the old refusal (`Scheduling.jsx`, `setSchedule`).
+  3. *Applicant text contradicted the interview.* After C9, My applications said *Your interview time appears here once the schedule is confirmed* next to the confirmed time. Caught in the walk's output for C11; `screeningText()` now takes the interview (`statusText.js`).
+  4. *An interview route opened before C9 showed an error.* The route audit on a fresh mock listed `/interviewer/interviews/A01` as *Could not load … There is no interview for A01* with a Retry button. A `404` there means "not yet", so the screen now says *There is no interview for A01 yet* (`InterviewDetail.jsx`).
+  5. *Campaign form in `empty` mode.* With `MOCK_MODE=empty` the departments section was a blank area; it now says *No departments yet*.
+  6. *Signing in as another role landed on the previous user's page.* Found only with the real React Router (entry 7): the walk signed out of `/applications/A09` as `studentE`, signed in as `exec`, and landed on `/applications/A09` — *Not available for your role*. With the real router the page being left still rendered its sign-in redirect, remembering `/applications/A09` as the page to come back to. The assistant's stand-in router had hidden this. Fixed in a separate commit: after sign-in the app returns to the remembered page only if it belongs to the signed-in role (`roleOfPath` in `auth.jsx`, `SignIn.jsx`).
+- **Checks** — A Playwright walk of C1–C11 through the app's own links and buttons (button names from the brief: Publish Campaign, Shortlist Candidate, Resolve, + Assign Slot, Save Changes, Approve & Confirm Schedule); every route opened directly at 360/768/1280 px (one `h1`, no skipped heading level, landmarks, labels, tap targets ≥ 44 px, no sideways scroll); the four mock modes (empty lists and zero counts, error + Retry, then Retry with the mock back in `normal` loads without a page reload, loading visible in `slow`); the mock log in `slow` mode shows one request per thing a screen loads; the rendered pages have no duplicate ids, no broken ARIA references and no nested interactive elements; the source calls only the 29 endpoints of the contract and no absolute URL; `git diff -- docs/api mock` empty after the front-end work.
+
+### 6. Documentation (`FRONTEND.md`, `AI-LOG.md`, `SELF_ASSESSMENT_REPORT.md`)
+
+- **Tool** — Claude.
+- **Request** — Same session.
+- **Changed** — `FRONTEND.md` sections 1–7 (routes with their endpoints, a walk of C1–C11, the team's decisions where the brief leaves room, libraries, what is not done), this log, and the PA#3 self-assessment.
+- **Rejected or corrected** — The product-owner section has no links: no post was found that answers these points, so the decisions are listed as the team's own instead of citing posts.
+- **Checks** — Every route in the Routes table was opened by the audit above; the Demo accounts table is the one `contract-check` signs in with.
+
+### 7. Real build and checks against it
+
+- **Tool** — none for the build: Trần Phước Tài ran `npm.cmd install` and `npm.cmd run build` in `client/` on his Windows machine (Vite 6.4.6, 68 modules, `dist/assets/index-DkOJEtr9.js`, no error; `package-lock.json` created). Claude for the checks.
+- **Request** — Check the real build, not only the assistant's test build.
+- **Changed** — `package-lock.json` committed. The assistant copied the installed `react-router`/`react-router-dom` 7.18.7 packages (plain JavaScript) into its sandbox, rebuilt with them and repeated every check; this found correction 6 of entry 5. After that fix Tài rebuilt `client/dist/` (entry 8).
+- **Rejected or corrected** — Correction 6 of entry 5.
+- **Checks** — With the real router: the C1–C11 walk, the route audit at 360/768/1280 px, the HTML checks, and the four mock modes (Retry reloads without a page reload; loading visible in `slow`; one request per thing loaded) all passed.
+
+### 8. Rebuild `client/dist/` after the fix
+
+- **Tool** — none: Trần Phước Tài ran `npm.cmd run build` after commit `dc58818` (Vite 6.4.6, `dist/assets/index-BND3CnPL.js`). Claude for the checks.
+- **Request** — Build the hand-in after the last source change.
+- **Changed** — `client/dist/` committed.
+- **Rejected or corrected** — None.
+- **Checks** — The assistant served this exact `dist/` with a static server that falls back to `index.html` and forwards `/api` to a fresh mock (what `vite preview` and the marking server do): the C1–C11 walk passed, every route at 360/768/1280 px had no sideways scroll and one `h1`, and `node tools/contract-check.mjs` answered 88/88.
+
+### 9. Vietnamese screen text (prompt 3)
+
+- **Tool** — Claude.
+- **Request** — Prompt 3 in `brief.md`: change the web app's language to Vietnamese. Committed `brief.md` (`ae354e1`) before the change.
+- **Changed** — Every text written in `client/` is Vietnamese: headings, labels, buttons, hints, client-side error messages, status names, the menu, `document.title` of each screen, `<html lang="vi">`, and dates shown as `dd/mm/yyyy`. `FRONTEND.md` § 4 names the Vietnamese buttons, with the brief's names in brackets. No file in `docs/api/` or `mock/` changed.
+- **Rejected or corrected** — The assistant's text scan after the change still found English on screen, all of it from the API (the campaign content, statements, room names, schedule reasons, notification and error messages). These live in `mock/data/` and the contract's examples, so the assistant did not change them on its own: translating them is a contract change for the team to decide (README rule: contract first, with a line in `## Changes`).
+- **Checks** — A scan of the visible text, `placeholder`, `aria-label` and titles of every route (only API data left in English); the C1–C11 walk again with the Vietnamese button names; the 360/768/1280 px audit (no sideways scroll, tap targets ≥ 44 px with the longer Vietnamese labels); the HTML checks (no duplicate ids or broken ARIA references); `git diff -- docs/api mock` empty.
+
+### 10. Vietnamese texts from the API (prompt 4 — a contract change)
+
+- **Tool** — Claude.
+- **Request** — Prompt 4 in `brief.md` ("dịch luôn": translate the API's texts too), recorded in `7f62f28` before the change.
+- **Changed** — In this order, each its own commit: (1) `docs/api/` — every error `message`, the `details` messages, schedule `reason`s, notification messages and the sample texts in the examples are Vietnamese, with a dated line in the `## Changes` of every file; (2) `mock/data/` and `mock/server.mjs` — the same texts and the sample names (rooms, campaign, departments, positions Nội dung / Truyền thông / Tổ chức sự kiện, statements). Field names, `code` values, status values, paths and roles did not change, so no front-end file changed. `FRONTEND.md` and this report name the new sample values.
+- **Rejected or corrected** — After the first pass `contract-check` still answered 88/88 but printed value notes: `faculty` was "Báo chí và Truyền thông" in the example and "Journalism and Communication" in the answer, and the same for the statement. The assistant had translated the JSON values but not the values inside the `curl -F` upload examples, so those examples no longer told the truth. Fixed in the contract before committing; the next run had no value note except the CV's PDF body.
+- **Checks** — `node tools/contract-check.mjs` on a fresh mock: 88/88, no value notes; the C1–C11 walk; the text scan of every route found no English left on screen; `git diff --stat -- client` empty for these commits.
+
+### 11. Back to English (prompt 5)
+
+- **Tool** — Claude.
+- **Request** — Prompt 5 in `brief.md`: make the interface English again, for consistency with the documents. Recorded in `a7c10d3` before the change.
+- **Changed** — Prompts 3 and 4 undone with `git revert`, in the contract's order: `6b58585` reverts the contract's values (from `bf15e79`) and adds a dated line to the `## Changes` of every file in `docs/api/`; `c84ea11` reverts the mock (`fbdc845`); `1e3b311` reverts the screens (`80003cf`). `FRONTEND.md` and `SELF_ASSESSMENT_REPORT.md` are back to their English sample names. The history keeps both translations and both reverts.
+- **Rejected or corrected** — None.
+- **Checks** — `git diff c1f01bb HEAD -- client mock` is empty, so the source is exactly the one `client/dist/` was built from in entry 8 (no rebuild needed); `git diff c1f01bb HEAD -- docs/api` is only the nine new `## Changes` lines; `node tools/contract-check.mjs` on a fresh mock: 88/88.
+
+### 12. Walk the main flow by hand, role by role
+
+- **Tool** — Claude, for the instructions and for the checks it ran in Chrome. The walk itself was done by Trần Phước Tài in his own browser, signed in as each role in turn, with the mock running on his machine.
+- **Request** — "What do I test with?", then step by step: sign-in and protected routes (A1), Executive (A2), Applicant (A3), Interviewer (A4), results (A5). Nothing was changed in the repository by this entry.
+- **Changed** — Nothing. Everything Tài reported below was checked against the code and the contract before deciding whether it was a defect.
+- **Rejected or corrected** — Five things looked wrong and were not defects, so nothing was changed:
+  1. *Campaign form saved with an empty name.* Tài pressed **Publish Campaign** first (refused, field errors shown), then **Save as Draft**, which saved, and the overview showed "Untitled campaign". The contract says a draft is only checked for length (`validateCampaignDraft`), and only Publish needs the name. The Publish check, not the draft, is the one that must refuse.
+  2. *Only 2 of 5 applications scheduled.* With the window 09:00–09:40 and 30-minute slots, each interviewer has room for one slot and there are two rooms. Every Unassigned row gave its reason. With 20 minutes and 09:00–12:00, three were placed; A07 and A08 stay unassigned because their free times do not overlap the Event Operations interviewer's.
+  3. *No notification after applying.* The contract (`08-notifications.md`) creates one only when the schedule is confirmed and when a result is published; after confirming, the Applicant had them.
+  4. *The CV looked like a download link only.* The frame and the download both worked on Tài's browser when he looked again; the downloaded file is the mock's one sample PDF for every CV.
+  5. *The interface looked Vietnamese after signing in as an Applicant.* The built files contain no Vietnamese text. Chrome's page translation had translated the screen (machine wording such as "Được chọn vào danh sách rút gọn" for *Shortlisted*, and menu items it skipped stayed English). Translation was turned off; no code change.
+- **Checks** — The whole flow ran to the end: Executive review, schedule confirmed with a refusal first (`Applications are still open`, `A02: Not reviewed yet`) that went away once applications were closed and every application reviewed; Applicant saw the interview time and the two notifications, then the published results; Interviewer saw only the two interviews of his position, was refused an empty assessment (three field errors), and could not change a submitted one. The refusal message cleared after the cause was fixed.
+
+### 13. Interview setup: the 5-minute mark
+
+- **Tool** — Claude. Commit before the request: `ffe3cbe` (clean working tree).
+- **Request** — Tài sent a screenshot of the Interview setup form (From 04:01 PM, To 04:04 PM, both showing *Enter a time between 07:00 and 20:00*) and asked why adding a time range gave an error.
+- **Changed** — `client/src/pages/executive/InterviewSetup.jsx` (commit `1474d80`): the time check now also requires a multiple of 5 minutes, and the message says so (*Enter a time between 07:00 and 20:00, on a 5-minute mark (for example 16:05).*). No file in `docs/api/` or `mock/` changed.
+- **Rejected or corrected** — The assistant's first answer was wrong. It typed 04:01 PM and 04:04 PM in Chrome, saw no error and said the message was a transient value while typing (Chrome's time field is AM until PM is chosen). Tài answered that the error only appeared when he pressed **Save setup**. The assistant then read the mock (`toMin(t) % 5 === 0`, line 549 of `mock/server.mjs`) and the contract (`02-setup.md`, "07:00–20:00, on a 5-minute mark"): the API refused 16:01 with a 400, the screen showed the API's message, and that message is true of 16:01, so it misled. The screen did not check what the contract requires before sending.
+- **Checks** — Tài rebuilt and retried: 04:01 PM shows the new message next to the field before anything is sent; 04:05 PM and 04:10 PM save (*Interview setup saved.*) and are still there after F5.
+
+### 14. W3C check and the favicon
+
+- **Tool** — Claude (Chrome for the checks). Tài ran the Nu Html Checker first with HTML he copied from the dev server.
+- **Request** — "I checked and got this" (three messages with screenshots), then "can you do it for me".
+- **Changed** — `client/index.html` (commit `3cc2874`): the spaces in the `data:` URL of the icon link are `%20` now; the icon is the same. `client/dist/` rebuilt by Tài and committed twice (`5be247c` for entry 13, `784bb97` for the favicon).
+- **Rejected or corrected** — Of the three messages in Tài's screenshots, two were not defects: *Start tag seen without seeing a doctype first* (copying `outerHTML` leaves out `<!doctype html>`; the file has it) and *The type attribute for the style element is not needed* (the `<style data-vite-dev-id=…>` that Vite's dev server injects; the build links a CSS file). The third was real: *Bad value for attribute href on element link … Space is not allowed*.
+- **Checks** — On the built app at port 4173, signed in as the right role, after the data was on screen, with the doctype added and the browser extension's elements (`g0-…`) removed from the copy: Nu Html Checker (vnu 26.11.28) reports no errors or warnings for the Campaign page, Application review (Executive, 5 rows) and My applications (Applicant, 2 cards).
+
+### 15. The four mock modes and the widths, run in Chrome
+
+- **Tool** — Claude in Chrome, while Tài restarted the mock in each mode and watched the screen.
+- **Request** — "You test it, I will watch and say if something looks odd."
+- **Changed** — Nothing.
+- **Rejected or corrected** — None needed. Two readings that could be mistaken for defects: after Tài restarted the mock to change mode the data was back to the seed (no confirmed schedule, so Results and My interviews were empty); and typing in the Application review search sends no request because the screen loads the list once and filters it in the page, so the mock log shows one `GET /api/applications` when the screen opens and nothing while typing.
+- **Checks** — `empty`: every list screen of the three roles says what is missing and every count is 0 (Application review, Scheduling, Results, My applications, Notifications, My interviews). `slow`: each screen shows *Loading …* and then its data. `error`: each screen shows *Could not load … (MOCK_MODE=error)* with **Retry** (nine screens and the public campaign); sign-in still works in that mode; with the mock back to normal, **Retry** on the campaign loaded it without a page reload. Widths: every route of the three roles loaded in a frame of 360, 768 and 1280 px had `scrollWidth` equal to `clientWidth`, one `h1`, no input without a label and no duplicate id (the interview detail only in its "no interview yet" state, because the schedule was no longer confirmed). Tab moved through every button and field in order, as Tài confirmed.

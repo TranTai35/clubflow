@@ -1,99 +1,145 @@
-# ClubFlow PA#2 Assistant Brief
+# PA#3 brief — what we gave the assistant
 
-These are the prompts sent for the prototype, in order. Vietnamese prompts are quoted as sent, with English translations underneath for reference.
+**Tool:** Claude (claude.ai, a session with the course project attached: the ClubFlow brief, the
+PA#3 rubric and `contract-check`). Model: Claude Opus 5.5.
 
-## 1. Create Recruitment Campaign
+The PA#2 brief is in the history of this file (commit `a938672` and earlier).
 
-```text
-Read AGENTS.md, the ClubFlow project brief, and the PA#2 rubric.
-Build only the Create Recruitment Campaign screen in index.html, with
-shared styles in styles.css. Use static HTML and plain CSS. Do not
-add dependencies or JavaScript.
+## Prompt 1 — 30 Nov 2026, 08:24 (Trần Phước Tài)
 
-Use realistic Vietnamese sample content. Show campaign name, host club,
-description, opening and closing dates, and application instructions.
-Include a department and position section with quota, job description,
-and requirements. Show Save as Draft, Preview Campaign, and Publish
-Campaign. Include an Applications link to review.html. That page will
-be built separately, so do not create it in this task.
+> hiện tại tối nay tui cần hoàn thành PA3, thì bạn đọc yêu cầu rồi nói lại cho tui, nào tui kêu làm
+> thì hãy làm
 
-Use mobile-first CSS and a shared spacing scale of 4, 8, 12, 16, 24,
-and 32 px. Avoid fixed widths that cause overflow. Use semantic
-landmarks, one h1, visible labels for inputs, buttons for actions,
-and relative links for navigation. Use body text of at least 16 px
-and standalone controls at least 44 px tall on mobile.
+*(English: "Tonight I need to finish PA3. Read the requirements and explain them back to me; only
+start when I tell you to.")* The assistant summarised the rubric. Follow-up questions in the same
+session: whether every member must commit (no — commits carry the name of whoever did the work),
+that commits must use the team member's own git name rather than the assistant's, and that `npm`
+on this Windows machine has to be called as `npm.cmd`.
 
-Check that the layout works at 360, 768, and 1280 px with JavaScript
-disabled. Tell me what you actually verified and what I still need
-to check in the W3C validator and the browser Accessibility pane.
-```
+## Prompt 2 — 30 Nov 2026, 08:28 (Trần Phước Tài)
 
-The message also supplied the text of the project rules under `agent.md`. The repository's rules file is `AGENTS.md`.
+> bạn làm bài cho tui đi
 
-## 2. Align campaign fields with the business specification
+*(English: "Do the assignment for me.")* The assistant read the repository, wrote the contract
+(`docs/api/`, committed first), then the mock (`mock/`, committed second), and then wrote the
+working brief below from the rubric. That brief is the instruction the front-end work follows; it
+was committed with the rules file before the first line of front-end code.
 
-```text
-đây là đặc tả của clubflow
-```
+## Prompt 3 — 30 Nov 2026, 09:46 (Trần Phước Tài)
 
-English translation — “Here is the ClubFlow specification.” The message attached the business specification. The preceding comparison identified missing opening and closing times and a missing interview-slot section. The next request was:
+> trước khi làm từng bước để điểm tốt hơn thì tui nghĩ tui cần chỉnh ngôn ngữ trong web thành tiếng việt,bạn
+> đổi thành tiếng việt dùm tui, rồi tui sẽ làm nâng điểm lại sau
 
-```text
-tạo lại 2 mục đó đi
-```
+*(English: "Before working step by step on a better score, I think the web app's language should be Vietnamese.
+Please change it to Vietnamese; I will do the score improvements afterwards.")* The rubric allows the text on
+the screens to be Vietnamese; the documents stay in English. The constraints of the working brief above still
+apply: no edits to `docs/api/` or `mock/`, the same endpoints, the checks at three widths and in the four mock
+modes.
 
-English translation — “Update those two items.”
+## Prompt 5 — 30 Nov 2026, 10:03 (Trần Phước Tài)
 
-## 3. Document the shared visual style
+> tui nghĩ nên chỉnh thành giao diện tiếng anh cho đồng nhất
 
-```text
-với cái web index này, thì bạn có thể tạo ra 1 file kiểu yêu cầu những gì mà phong cách giao diện này làm, để khi tui tạo trang khác thì cùng phong cách giao diện với file index vừa rtạo
-```
+*(English: "I think the interface should be English, for consistency.")* The team decided to go back to English
+everywhere — the screens and the API's texts — so that the app matches the documents, which the rubric requires in
+English. Prompts 3 and 4 are undone with `git revert` (the history keeps both changes); the contract gets a line in
+each `## Changes` for the second change of its texts.
 
-English translation — “Can you make a file that describes the visual requirements of this index page so the other pages can use the same style?”
+## Prompt 4 — 30 Nov 2026, 09:55 (Trần Phước Tài)
 
-## 4. Application Review
+The assistant reported that the text coming from the API (campaign content, room names, schedule reasons,
+notification and error messages) was still English, and that changing it is a contract change: (a) keep it, or
+(b) translate it. The answer:
 
-```text
-Read AGENTS.md, DESIGN_GUIDE.md, index.html, styles.css, the ClubFlow
-business specification, and the PA#2 rubric.
+> dịch luôn
 
-Build review.html, the Application Review screen, with static HTML
-and the shared styles.css. Match index.html's header, typography,
-spacing, panels, and buttons. Mark step 02 as current. Do not add
-JavaScript or dependencies.
+*(English: "Translate it too.")* The team asked for this change to `docs/api/` and `mock/`, so it is done in the
+contract's order: the contract first, with a line in each file's `## Changes`, then the mock, then
+`contract-check` again. Field names, error codes and status values do not change; only the human-readable texts
+and the sample names do.
 
-Use the same campaign as index.html. Show separate totals for
-applications and unique applicants, and include one applicant who
-applied to two different positions. Show search and filters by
-position and status. Each application should show the applicant,
-position, submission time, and CV-screening status. The details
-should show student information, CV, SOP, internal notes, and
-Shortlist and Reject controls. Clearly label any simulated behavior.
+## Working brief for the front end
 
-Keep the list and details readable at every width. On mobile, place
-details below the list so they do not cover it. Use visible form
-labels, text status labels, and relative links to index.html and
-schedule.html. Do not build schedule.html in this task.
+### Goal
 
-Check the page at 360, 768, and 1280 px with JavaScript disabled.
-Report what you actually verified and what still needs checking.
-```
+Build the whole main flow of ClubFlow, steps C1–C11 of the PA#3 rubric, as a React app in
+`client/`, for the three roles (Executive, Applicant, Interviewer) and visitors. Every step must
+be reachable from the app's own links and buttons, in the order of the flow, with the brief's
+example data: Student A applies for Content (A01) and Communications (A02); a decision on one
+never changes the other.
 
-## 5. Switch the prototype interface to English
+| Step | Role | What must work |
+| --- | --- | --- |
+| C1 | Visitor | The published campaign: description, dates, instructions, departments, positions with quotas and requirements. *Apply* sends a visitor to sign in and back. |
+| C2 | Everyone | Sign in with a demo account, land on the role's home, sign out. |
+| C3 | Executive | Campaign form with rows of departments and positions (add/remove). Save as Draft, Preview Campaign, Publish Campaign; a missing field or impossible dates keep the user on the screen with the reasons. |
+| C4 | Executive | Interview setup: interviewers → positions, their available times, rooms from the list, one slot duration (15/20/30). |
+| C5 | Applicant | The fixed form: student information, CV PDF ≤ 5 MB, statement ≤ 300 words, availability from the club's slots. A second position works; the same position again opens the existing application; a closed campaign shows the error and keeps the input. |
+| C6 | Applicant | My applications: one row each, status, interview time and room once confirmed, result once published. Only their own. |
+| C7 | Executive | Review: statistics, search, filter, sort, pagination, CSV export; a drawer beside the list with the CV and statement; internal note; Shortlist Candidate / Reject; closing the drawer keeps the filters; Continue to Interview Scheduling once one application is shortlisted. |
+| C8 | Executive | Scheduling: date, time window, duration, generate. Rows Proposed / Unassigned (reason) / Conflict (what overlaps). Edit, Resolve, + Assign Slot; Save Changes; export the table. |
+| C9 | Executive | Approve & Confirm Schedule: summary; refused while anything is Unassigned or in Conflict, naming them; afterwards read-only, editing and regeneration disabled, Confirmed state shown. |
+| C10 | Interviewer | Their interviews and those CVs only; one assessment per interview. |
+| C11 | Executive → Applicant | Record Pass/Fail per application, publish; the applicant sees it on that application and as an in-app notification. |
 
-```text
-tui muốn đổi ngôn ngữ trong web thành tiếng anh không làm bằng tiếng việt nữa, bạn đọc file zip rồi đổi ngôn ngữ dùm tui
-```
+### Follow the contract
 
-English translation — “I want the website in English instead of Vietnamese. Please read the ZIP and change the website language.”
+- `docs/api/` is the thing to follow. Call **only** the endpoints in the table of
+  `docs/api/README.md`, with the fields and answers written there. If a screen needs something the
+  contract does not have, **stop and say so** — do not invent an endpoint or a field.
+- **Do not edit `docs/api/` or `mock/`.** If the mock and a screen disagree, the screen is wrong
+  unless the team decides the contract is wrong; then the contract changes first with a line in
+  `## Changes`.
+- Relative `/api/...` paths only. `vite.config.js` proxies `/api` to `http://localhost:3001` for
+  `npm run dev` and `npx vite preview`.
+- Errors follow the one error shape: `error.code` decides what the screen does,
+  `error.details` puts messages on the matching fields.
 
-## 6. Interview Scheduling
+### Data on screens
 
-```text
-rồi bạn làm trang tiếp theo đi
-```
+- Nothing the user sees on a main-flow screen is written into a component: campaign, positions,
+  applications, interviewers, slots, rooms, schedule, and every count (counts are computed from the
+  lists the API returns, so in `empty` mode they read 0).
+- Every screen that loads data shows a loading state, an error with a **Retry** button that loads
+  again without reloading the page, and an empty state.
+- One request per thing a screen loads; no repeated requests while waiting; no request per key
+  press (the review list is filtered on the client, so search sends nothing).
+- After an action (shortlist, save note, save draft, edit a row…), update the screen from the API's
+  answer, without a page reload.
 
-English translation — “Go ahead and build the next page.”
+### Choices (do not add others without asking)
 
-The preceding exchange established that the next page was `schedule.html`. It would use the shared stylesheet and English interface, carry over shortlisted applications CF-101, CF-103, and CF-104, and use the campaign's interview date of 23 Nov 2026. It also identified the pending review record and the shared applicant in CF-101 and CF-104.
+- React + Vite, React Router with `BrowserRouter`, plain CSS bundled by Vite (keep the PA#2
+  palette), no form library, no other dependency.
+- Auth: one context holding the user and the token, read through `useAuth()`; stored in
+  `localStorage` so routes open directly and after a reload; sign-out clears it. A protected route
+  sends a signed-out user to `/signin` and back after sign-in; another role's route shows a
+  "not for your role" screen. A `401` from the API signs the user out and sends them to sign in.
+- Forms: visible `<label>` on every input; check what the contract requires before sending; after
+  the first try show one message per field next to it, tied with `aria-describedby` (including the
+  fields inside the rows of positions); show a `400`'s `details` on the matching fields; keep what
+  the user typed after an error; disable the submit button while a request is out.
+
+### Semantic and responsive (as in PA#2)
+
+- Landmarks, a skip link, one `<h1>` per screen, no skipped heading levels, a `document.title` per
+  screen. Links for moving (`<a href>`), buttons for actions.
+- Mobile first; usable at 360, 768 and 1280 px with no horizontal scroll; wide tables scroll inside
+  their own wrapper; buttons and stand-alone links at least 44 px tall at 360 px. The review drawer
+  and the list both stay readable at every width.
+- The brief's *Fix these* list: one timeline on every screen (all dates come from the API), each
+  screen's own title, counts that add up, real conflicts only, no person both applicant and
+  interviewer, nothing that says "verified", no template footer.
+
+### How done is checked
+
+1. Walk C1–C11 in order with the demo accounts in `FRONTEND.md`, through the app's own links and
+   buttons.
+2. Restart the mock with `MOCK_MODE=slow`, `error`, `empty` and open every data screen: loading,
+   error + Retry (then Retry with the mock back in `normal`), empty messages and zero counts.
+3. Open every route of the Routes table in `FRONTEND.md` directly and after a reload, signed out
+   and signed in as each role.
+4. Check 360, 768 and 1280 px: no horizontal scroll, tap targets, one `<h1>`.
+5. Read the mock's request log against the contract; run `node tools/contract-check.mjs` on a fresh
+   mock; `git diff -- docs/api mock` shows nothing unasked.
+6. `npm run build`; the marked app is `client/dist/`.

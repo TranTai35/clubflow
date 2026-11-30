@@ -159,13 +159,16 @@
           <li>Resolve the two conflicting assignments and assign CF-103.</li>
         </ul>
         <button type="button" disabled>Confirm Current Draft</button>
-        <details class="schedule-example">
-          <summary>View a Resolved Schedule Example</summary>
+        <div class="schedule-actions schedule-resolution-link">
+          <a class="next-link" href="#resolved-example">View a Resolved Schedule Example</a>
+        </div>
+        <section class="schedule-example" id="resolved-example" tabindex="-1" aria-labelledby="resolved-example-title">
+          <h3 id="resolved-example-title">Resolved Schedule Example</h3>
           <p>This separate example assumes CF-102 was reviewed and rejected, Room A102 became available for CF-103, and CF-104 moved to 09:40. All three shortlisted applications now have valid assignments.</p>
         <ul class="schedule-list" aria-label="Resolved example interview assignments">
           <li class="schedule-item" data-application="CF-101" data-status="Proposed">
             <div class="schedule-item-heading">
-              <h3>Nguyễn Hoàng Minh Anh</h3>
+              <h4>Nguyễn Hoàng Minh Anh</h4>
               <span class="review-status review-status--shortlisted">Proposed</span>
             </div>
             <p>CF-101 · Front-End Web Development</p>
@@ -177,7 +180,7 @@
           </li>
           <li class="schedule-item" data-application="CF-103" data-status="Proposed">
             <div class="schedule-item-heading">
-              <h3>Phạm Quốc Bảo</h3>
+              <h4>Phạm Quốc Bảo</h4>
               <span class="review-status review-status--shortlisted">Proposed</span>
             </div>
             <p>CF-103 · Front-End Web Development</p>
@@ -189,7 +192,7 @@
           </li>
           <li class="schedule-item" data-application="CF-104" data-status="Proposed">
             <div class="schedule-item-heading">
-              <h3>Nguyễn Hoàng Minh Anh</h3>
+              <h4>Nguyễn Hoàng Minh Anh</h4>
               <span class="review-status review-status--shortlisted">Proposed</span>
             </div>
             <p>CF-104 · Web Interface Testing</p>
@@ -203,7 +206,7 @@
           <div class="schedule-actions">
             <button class="primary" type="button" popovertarget="confirmed-example">Confirm Example Schedule</button>
           </div>
-        </details>
+        </section>
       </section>
     </div>
 
@@ -264,11 +267,17 @@
         <label for="edit-cf-104-room">Room</label>
         <input id="edit-cf-104-room" type="text" value="Room A102">
       </div>
+      <form action="schedule.html#resolved-example" method="get">
+        <button class="primary" type="submit">Preview Resolved Draft</button>
+      </form>
       <button type="button" popovertarget="edit-cf-104" popovertargetaction="hide">Back to Draft</button>
     </section>
     <section class="panel popover" id="save-draft" popover aria-labelledby="save-title">
       <h2 id="save-title">Save Draft Changes</h2>
-      <p>Saving keeps the timetable in draft status. This prototype demonstrates the action without saving any edits.</p>
+      <p>Saving keeps the timetable in draft status. Open the resolved sample to see how the draft looks after the pending application and assignment issues are handled.</p>
+      <form action="schedule.html#resolved-example" method="get">
+        <button class="primary" type="submit">Preview Resolved Draft</button>
+      </form>
       <button type="button" popovertarget="save-draft" popovertargetaction="hide">Back to Draft</button>
     </section>
 

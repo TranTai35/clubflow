@@ -1,0 +1,9 @@
+{
+  "slotDuration": 20,
+  "roomIds": ["room-a", "room-b"],
+  "interviewers": [
+    { "id": "u-int-content", "positionIds": ["pos-content"], "availability": [{ "start": "09:00", "end": "11:00" }] },
+    { "id": "u-int-comms", "positionIds": ["pos-comms"], "availability": [{ "start": "09:00", "end": "11:00" }] },
+    { "id": "u-int-events", "positionIds": ["pos-events"], "availability": [{ "start": "09:00", "end": "09:40" }] }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "id": "cmp-2026",
+  "name": "SAB Recruitment 2026",
+  "hostClub": "Student Activities Board (SAB)",
+  "description": "SAB runs the campus campaigns of the Faculty: orientation week, the book fair and the spring festival. We are looking for new members who like to write, talk to students and make events happen.",
+  "opensOn": "2026-11-23",
+  "closesOn": "2026-12-04",
+  "interviewDate": "2026-12-09",
+  "instructions": "Apply once for each position you want; you may apply for more than one. Attach your CV as a PDF of at most 5 MB, write a motivation statement of at most 300 words, and choose every interview slot you can attend on 9 December 2026. You will see your screening status, interview time and result on My applications.",
+  "publishedAt": "2026-11-22T20:00:00+07:00",
+  "departments": [
+    {
+      "id": "dep-media",
+      "name": "Media & Communications",
+      "positions": [
+        { "id": "pos-content", "title": "Content", "quota": 2, "description": "Write posts, articles and short scripts for SAB's campaigns.", "requirements": "A writing sample; good Vietnamese and English." },
+        { "id": "pos-comms", "title": "Communications", "quota": 2, "description": "Run SAB's channels and answer students' questions.", "requirements": "Clear writing; can follow a posting calendar." }
+      ]
+    },
+    {
+      "id": "dep-events",
+      "name": "Events",
+      "positions": [
+        { "id": "pos-events", "title": "Event Operations", "quota": 2, "description": "Plan and run SAB's events on campus, from booking to clean-up.", "requirements": "Weekend availability; teamwork." }
+      ]
+    }
+  ],
+  "slots": [
+    { "id": "slot-0900", "start": "09:00", "end": "10:00" },
+    { "id": "slot-1000", "start": "10:00", "end": "11:00" },
+    { "id": "slot-1300", "start": "13:00", "end": "14:00" },
+    { "id": "slot-1400", "start": "14:00", "end": "15:00" }
+  ]
+}
