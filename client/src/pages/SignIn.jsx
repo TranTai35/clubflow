@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { homeFor, ROLE_LABEL, useAuth } from '../auth.jsx';
+import { homeFor, ROLE_LABEL, roleOfPath, useAuth } from '../auth.jsx';
 import { useAction, useTitle } from '../lib/hooks.js';
 import { focusFirstError, hasErrors, validateSignIn } from '../lib/validate.js';
 import { Field, FormMessage } from '../components/Field.jsx';
@@ -38,7 +38,12 @@ export default function SignIn() {
     await run(async () => {
       try {
         const u = await signIn(values.email.trim(), values.password);
-        const back = from ? `${from.pathname}${from.search || ''}` : homeFor(u.role);
+        // back to the page that asked for sign-in, unless it belongs to another role
+        // (e.g. the page someone else was on when they signed out)
+        const fromRole = from ? roleOfPath(from.pathname) : null;
+        const back = from && (fromRole === null || fromRole === u.role) && from.pathname !== '/signin'
+          ? `${from.pathname}${from.search || ''}`
+          : homeFor(u.role);
         navigate(back, { replace: true });
       } catch (err) {
         if (err.status === 400) {

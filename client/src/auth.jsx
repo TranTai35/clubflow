@@ -66,6 +66,14 @@ export function homeFor(role) {
   return '/';
 }
 
+/** The role a path belongs to, or null for public paths. */
+export function roleOfPath(pathname) {
+  if (pathname === '/executive' || pathname.startsWith('/executive/')) return 'executive';
+  if (pathname === '/interviewer' || pathname.startsWith('/interviewer/')) return 'interviewer';
+  if (/^\/(apply|applications|my-applications|notifications)(\/|$)/.test(pathname)) return 'applicant';
+  return null;
+}
+
 /**
  * A request function that sends the token. A 401 from the API means the token
  * is no longer accepted: sign out and go to sign-in, coming back afterwards.
