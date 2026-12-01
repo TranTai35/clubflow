@@ -1,55 +1,13 @@
-import { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
-import { Navigate, Outlet, useLocation, useNavigate, Link } from 'react-router-dom';
+import { createContext, useCallback, useContext, useRef } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { apiFetch, ApiError } from './lib/api.js';
-import { useTitle } from './lib/hooks.js';
 
-// The signed-in user and the token live here, and only here. Components read
-// them with useAuth(). They are kept in localStorage so a route opened
-// directly, or reloaded, still knows who is signed in.
+// The signed-in user and the token live in this one context, filled by
+// <AuthProvider> (components/AuthProvider.jsx). Components read them with
+// useAuth(). This file exports no component, so Vite fast refresh keeps working
+// for the files that do.
 
-const STORAGE_KEY = 'clubflow.auth';
-const AuthContext = createContext(null);
-
-function readStored() {
-  try {
-    const v = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    if (v && typeof v.token === 'string' && v.user && v.user.role) return v;
-  } catch {
-    /* nothing stored, or storage unavailable */
-  }
-  return null;
-}
-
-export function AuthProvider({ children }) {
-  const [auth, setAuth] = useState(readStored);
-
-  const signIn = useCallback(async (email, password) => {
-    const data = await apiFetch('/api/auth/login', { method: 'POST', body: { email, password } });
-    const next = { token: data.token, user: data.user };
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-    } catch {
-      /* the session still works until the tab closes */
-    }
-    setAuth(next);
-    return data.user;
-  }, []);
-
-  const signOut = useCallback(() => {
-    try {
-      localStorage.removeItem(STORAGE_KEY);
-    } catch {
-      /* ignore */
-    }
-    setAuth(null);
-  }, []);
-
-  const value = useMemo(
-    () => ({ user: auth?.user ?? null, token: auth?.token ?? null, signIn, signOut }),
-    [auth, signIn, signOut],
-  );
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
-}
+export const AuthContext = createContext(null);
 
 export function useAuth() {
   const ctx = useContext(AuthContext);
@@ -108,32 +66,5 @@ export function useRequest() {
       }
     },
     [token, signOut],
-  );
-}
-
-/** Layout route: signed out → sign-in (and back); another role → turned away. */
-export function RequireRole({ role }) {
-  const { user } = useAuth();
-  const location = useLocation();
-  if (!user) return <Navigate to="/signin" replace state={{ from: location }} />;
-  if (user.role !== role) return <WrongRole needed={role} user={user} />;
-  return <Outlet />;
-}
-
-function WrongRole({ needed, user }) {
-  useTitle('Not available for your role');
-  return (
-    <section className="page narrow">
-      <h1>Not available for your role</h1>
-      <p className="lead">
-        This page is for the {ROLE_LABEL[needed]}. You are signed in as {user.name} (
-        {ROLE_LABEL[user.role]}).
-      </p>
-      <p>
-        <Link className="button-link" to={homeFor(user.role)}>
-          Go to your home page
-        </Link>
-      </p>
-    </section>
   );
 }
