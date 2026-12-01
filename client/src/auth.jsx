@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useRef } from 'react';
+import { createContext, useCallback, useContext, useLayoutEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { apiFetch, ApiError } from './lib/api.js';
 
@@ -47,8 +47,12 @@ export function useRequest() {
   const location = useLocation();
   const navRef = useRef(navigate);
   const locRef = useRef(location);
-  navRef.current = navigate;
-  locRef.current = location;
+  // Kept up to date after each render, so the request function itself does not
+  // change on every navigation (that would refetch every screen).
+  useLayoutEffect(() => {
+    navRef.current = navigate;
+    locRef.current = location;
+  });
 
   return useCallback(
     async (path, opts = {}) => {
