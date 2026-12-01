@@ -6,7 +6,7 @@ on:
 
 jobs:
   client:
-    name: Client gates (Prettier, build)
+    name: Client gates (Prettier, ESLint, build)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -25,6 +25,9 @@ jobs:
 
       - name: Prettier
         run: npm run format:check
+
+      - name: ESLint
+        run: npm run lint
 
       - name: Build
         run: npm run build
