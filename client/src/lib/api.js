@@ -42,7 +42,7 @@ export async function apiFetch(path, { method = 'GET', body, token, signal, raw 
   if (raw && res.ok) return res.blob();
 
   const text = await res.text();
-  let data = null;
+  let data;
   try {
     data = text ? JSON.parse(text) : null;
   } catch {

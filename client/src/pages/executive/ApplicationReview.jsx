@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useRequest } from '../../auth.jsx';
 import { useAction, useDebounced, useResource, useTitle } from '../../lib/hooks.js';
-import { formatDate, formatMoment, plural, STATUS_LABEL } from '../../lib/format.js';
+import { formatDate, formatMoment, STATUS_LABEL } from '../../lib/format.js';
 import { downloadText, toCsv } from '../../lib/csv.js';
 import { Field, FormMessage } from '../../components/Field.jsx';
 import { Badge, Empty, Loadable } from '../../components/State.jsx';
