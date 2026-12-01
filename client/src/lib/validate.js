@@ -6,7 +6,8 @@ import { countWords } from './format.js';
 export const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 export const toMin = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
-export const toTime = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+export const toTime = (m) =>
+  `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 export const MAX_CV_BYTES = 5 * 1024 * 1024;
 
 const blank = (v) => typeof v !== 'string' || !v.trim();
@@ -35,7 +36,8 @@ export function validateApplication(v) {
   else if (n > 300) e.statement = `Keep the statement to 300 words or fewer (it has ${n}).`;
   if (v.availability.length === 0) e.availability = 'Choose at least one time you are available.';
   if (!v.cv) e.cv = 'Attach your CV as a PDF.';
-  else if (!(v.cv.type === 'application/pdf' || /\.pdf$/i.test(v.cv.name))) e.cv = 'The CV must be a PDF file.';
+  else if (!(v.cv.type === 'application/pdf' || /\.pdf$/i.test(v.cv.name)))
+    e.cv = 'The CV must be a PDF file.';
   else if (v.cv.size > MAX_CV_BYTES) e.cv = 'The CV must be at most 5 MB.';
   return e;
 }
@@ -52,7 +54,8 @@ export function quotaValue(raw) {
 /** docs/api/04-campaign.md — the limits checked on Save as Draft. */
 export function validateCampaignDraft(v) {
   const e = {};
-  for (const [k, max] of Object.entries(TEXT_LIMITS)) if (v[k].length > max) e[k] = `At most ${max} characters.`;
+  for (const [k, max] of Object.entries(TEXT_LIMITS))
+    if (v[k].length > max) e[k] = `At most ${max} characters.`;
   v.departments.forEach((d, i) => {
     if (d.name.length > 80) e[`departments[${i}].name`] = 'At most 80 characters.';
     d.positions.forEach((p, j) => {
@@ -79,8 +82,10 @@ export function validateCampaignPublish(v) {
     instructions: 'Enter the application instructions.',
   };
   for (const [k, msg] of Object.entries(need)) if (!e[k] && blank(v[k])) e[k] = msg;
-  if (!e.opensOn && !e.closesOn && v.closesOn <= v.opensOn) e.closesOn = 'The closing date must be after the opening date.';
-  if (!e.closesOn && !e.interviewDate && v.interviewDate <= v.closesOn) e.interviewDate = 'The interview date must be after the closing date.';
+  if (!e.opensOn && !e.closesOn && v.closesOn <= v.opensOn)
+    e.closesOn = 'The closing date must be after the opening date.';
+  if (!e.closesOn && !e.interviewDate && v.interviewDate <= v.closesOn)
+    e.interviewDate = 'The interview date must be after the closing date.';
   if (v.departments.length === 0) e.departments = 'Add at least one department.';
   v.departments.forEach((d, i) => {
     const at = `departments[${i}]`;
@@ -89,9 +94,12 @@ export function validateCampaignPublish(v) {
     d.positions.forEach((p, j) => {
       const pat = `${at}.positions[${j}]`;
       if (!e[`${pat}.title`] && blank(p.title)) e[`${pat}.title`] = 'Enter the position title.';
-      if (!e[`${pat}.quota`] && quotaValue(p.quota) === null) e[`${pat}.quota`] = 'Enter a quota from 1 to 50.';
-      if (!e[`${pat}.description`] && blank(p.description)) e[`${pat}.description`] = 'Enter the position description.';
-      if (!e[`${pat}.requirements`] && blank(p.requirements)) e[`${pat}.requirements`] = 'Enter the requirements.';
+      if (!e[`${pat}.quota`] && quotaValue(p.quota) === null)
+        e[`${pat}.quota`] = 'Enter a quota from 1 to 50.';
+      if (!e[`${pat}.description`] && blank(p.description))
+        e[`${pat}.description`] = 'Enter the position description.';
+      if (!e[`${pat}.requirements`] && blank(p.requirements))
+        e[`${pat}.requirements`] = 'Enter the requirements.';
     });
   });
   return e;

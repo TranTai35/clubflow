@@ -57,7 +57,11 @@ export function useAuth() {
   return ctx;
 }
 
-export const ROLE_LABEL = { executive: 'Executive', applicant: 'Applicant', interviewer: 'Interviewer' };
+export const ROLE_LABEL = {
+  executive: 'Executive',
+  applicant: 'Applicant',
+  interviewer: 'Interviewer',
+};
 
 export function homeFor(role) {
   if (role === 'executive') return '/executive';
@@ -70,7 +74,8 @@ export function homeFor(role) {
 export function roleOfPath(pathname) {
   if (pathname === '/executive' || pathname.startsWith('/executive/')) return 'executive';
   if (pathname === '/interviewer' || pathname.startsWith('/interviewer/')) return 'interviewer';
-  if (/^\/(apply|applications|my-applications|notifications)(\/|$)/.test(pathname)) return 'applicant';
+  if (/^\/(apply|applications|my-applications|notifications)(\/|$)/.test(pathname))
+    return 'applicant';
   return null;
 }
 
@@ -94,7 +99,10 @@ export function useRequest() {
       } catch (e) {
         if (e instanceof ApiError && e.status === 401 && token) {
           signOut();
-          navRef.current('/signin', { replace: true, state: { from: locRef.current, expired: true } });
+          navRef.current('/signin', {
+            replace: true,
+            state: { from: locRef.current, expired: true },
+          });
         }
         throw e;
       }
@@ -118,10 +126,13 @@ function WrongRole({ needed, user }) {
     <section className="page narrow">
       <h1>Not available for your role</h1>
       <p className="lead">
-        This page is for the {ROLE_LABEL[needed]}. You are signed in as {user.name} ({ROLE_LABEL[user.role]}).
+        This page is for the {ROLE_LABEL[needed]}. You are signed in as {user.name} (
+        {ROLE_LABEL[user.role]}).
       </p>
       <p>
-        <Link className="button-link" to={homeFor(user.role)}>Go to your home page</Link>
+        <Link className="button-link" to={homeFor(user.role)}>
+          Go to your home page
+        </Link>
       </p>
     </section>
   );

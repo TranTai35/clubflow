@@ -13,7 +13,10 @@ export default function ExecHome() {
       <header className="page-head">
         <p className="eyebrow">Executive</p>
         <h1>Recruitment overview</h1>
-        <p className="lead">Run the campaign step by step: publish it, prepare interviews, screen applications, confirm the schedule, publish results.</p>
+        <p className="lead">
+          Run the campaign step by step: publish it, prepare interviews, screen applications,
+          confirm the schedule, publish results.
+        </p>
       </header>
       <Loadable res={res} what="the campaign">
         {({ campaign: c }) => (
@@ -38,7 +41,9 @@ export default function ExecHome() {
                 <dd>{formatMoment(c.publishedAt)}</dd>
               </div>
             </dl>
-            {c.hasUnpublishedChanges ? <p className="notice">The draft has changes that are not published yet.</p> : null}
+            {c.hasUnpublishedChanges ? (
+              <p className="notice">The draft has changes that are not published yet.</p>
+            ) : null}
           </section>
         )}
       </Loadable>
@@ -46,19 +51,24 @@ export default function ExecHome() {
         <h2 id="steps-title">Steps</h2>
         <ol className="step-links">
           <li>
-            <Link to="/executive/campaign">Campaign setup</Link> — details, dates, departments and positions; save, preview, publish; close applications.
+            <Link to="/executive/campaign">Campaign setup</Link> — details, dates, departments and
+            positions; save, preview, publish; close applications.
           </li>
           <li>
-            <Link to="/executive/setup">Interview setup</Link> — interviewers and their positions, available times, rooms, slot duration.
+            <Link to="/executive/setup">Interview setup</Link> — interviewers and their positions,
+            available times, rooms, slot duration.
           </li>
           <li>
-            <Link to="/executive/applications">Application review</Link> — screen CVs, shortlist or reject, internal notes.
+            <Link to="/executive/applications">Application review</Link> — screen CVs, shortlist or
+            reject, internal notes.
           </li>
           <li>
-            <Link to="/executive/schedule">Interview scheduling</Link> — generate, adjust and confirm the schedule.
+            <Link to="/executive/schedule">Interview scheduling</Link> — generate, adjust and
+            confirm the schedule.
           </li>
           <li>
-            <Link to="/executive/results">Interview results</Link> — record and publish Pass or Fail.
+            <Link to="/executive/results">Interview results</Link> — record and publish Pass or
+            Fail.
           </li>
         </ol>
       </section>

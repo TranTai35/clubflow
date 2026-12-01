@@ -21,7 +21,9 @@ export default function CampaignView({ campaign, level = 2, showApply = false })
         <H level={level} id="campaign-name" className="campaign-title">
           {campaign.name || 'Untitled campaign'}
         </H>
-        {campaign.phase ? <p className={`phase phase-${campaign.phase}`}>{PHASE_LABEL[campaign.phase]}</p> : null}
+        {campaign.phase ? (
+          <p className={`phase phase-${campaign.phase}`}>{PHASE_LABEL[campaign.phase]}</p>
+        ) : null}
         <p className="description">{campaign.description || 'No description yet.'}</p>
         <dl className="facts">
           <div>

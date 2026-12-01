@@ -22,10 +22,15 @@ export default function ApplicationDetail() {
         <h1>Application {id}</h1>
       </header>
       {state?.notice === 'submitted' ? (
-        <FormMessage kind="success">Your application was submitted. You can follow it here and on My applications.</FormMessage>
+        <FormMessage kind="success">
+          Your application was submitted. You can follow it here and on My applications.
+        </FormMessage>
       ) : null}
       {state?.notice === 'duplicate' ? (
-        <FormMessage kind="info">You already applied for this position, so nothing new was sent. This is your existing application.</FormMessage>
+        <FormMessage kind="info">
+          You already applied for this position, so nothing new was sent. This is your existing
+          application.
+        </FormMessage>
       ) : null}
       <Loadable res={res} what={`application ${id}`}>
         {({ application: a }) => (
@@ -39,7 +44,8 @@ export default function ApplicationDetail() {
                   <strong>Submitted</strong> {formatMoment(a.submittedAt)}
                 </li>
                 <li className={a.status === 'submitted' ? 'current' : 'done'}>
-                  <strong>CV screening</strong> <Badge status={a.status}>{STATUS_LABEL[a.status]}</Badge>
+                  <strong>CV screening</strong>{' '}
+                  <Badge status={a.status}>{STATUS_LABEL[a.status]}</Badge>
                   <span className="block">{screeningText(a.status, a.interview)}</span>
                 </li>
                 {a.status !== 'rejected' ? (
@@ -83,7 +89,11 @@ export default function ApplicationDetail() {
                 </div>
                 <div>
                   <dt>Available</dt>
-                  <dd>{a.availability.length ? a.availability.map((s) => `${s.start}–${s.end}`).join(', ') : 'No slot chosen.'}</dd>
+                  <dd>
+                    {a.availability.length
+                      ? a.availability.map((s) => `${s.start}–${s.end}`).join(', ')
+                      : 'No slot chosen.'}
+                  </dd>
                 </div>
               </dl>
               <h3>Motivation statement</h3>

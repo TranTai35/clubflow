@@ -14,7 +14,11 @@ export function useTitle(title) {
  */
 export function useResource(path) {
   const request = useRequest();
-  const [state, setState] = useState({ status: path ? 'loading' : 'idle', data: null, error: null });
+  const [state, setState] = useState({
+    status: path ? 'loading' : 'idle',
+    data: null,
+    error: null,
+  });
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {

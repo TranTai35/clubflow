@@ -22,7 +22,9 @@ export default function PublicCampaign() {
             : 'This is the campaign as students see it.'}
         </p>
         {!user ? (
-          <p className="note">You can read the campaign without an account. Applying asks you to sign in.</p>
+          <p className="note">
+            You can read the campaign without an account. Applying asks you to sign in.
+          </p>
         ) : null}
         {user && !canApply ? (
           <p>

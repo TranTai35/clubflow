@@ -15,7 +15,10 @@ export default function CvViewer({ applicationId, fileName, embed = true }) {
     const ctl = new AbortController();
     let url = null;
     setState({ status: 'loading', url: null, error: null });
-    request(`/api/applications/${encodeURIComponent(applicationId)}/cv`, { raw: true, signal: ctl.signal })
+    request(`/api/applications/${encodeURIComponent(applicationId)}/cv`, {
+      raw: true,
+      signal: ctl.signal,
+    })
       .then((blob) => {
         url = URL.createObjectURL(blob);
         setState({ status: 'ready', url, error: null });
@@ -30,12 +33,19 @@ export default function CvViewer({ applicationId, fileName, embed = true }) {
   }, [applicationId, attempt, request]);
 
   if (state.status === 'loading') return <Loading what="the CV" />;
-  if (state.status === 'error') return <ErrorBox what="the CV" error={state.error} onRetry={() => setAttempt((n) => n + 1)} />;
+  if (state.status === 'error')
+    return <ErrorBox what="the CV" error={state.error} onRetry={() => setAttempt((n) => n + 1)} />;
   return (
     <div className="cv">
-      {embed ? <iframe className="cv-frame" src={state.url} title={`CV of application ${applicationId}`} /> : null}
+      {embed ? (
+        <iframe className="cv-frame" src={state.url} title={`CV of application ${applicationId}`} />
+      ) : null}
       <p>
-        <a className="button-link secondary" href={state.url} download={fileName || `${applicationId}-cv.pdf`}>
+        <a
+          className="button-link secondary"
+          href={state.url}
+          download={fileName || `${applicationId}-cv.pdf`}
+        >
           Download CV ({fileName})
         </a>
       </p>

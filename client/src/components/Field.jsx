@@ -16,7 +16,17 @@ export function FieldError({ id, error }) {
 }
 
 /** <input> (or as="textarea" / as="select") with its label, hint and error. */
-export function Field({ id, name, label, hint, error, as: Tag = 'input', className = '', children, ...rest }) {
+export function Field({
+  id,
+  name,
+  label,
+  hint,
+  error,
+  as: Tag = 'input',
+  className = '',
+  children,
+  ...rest
+}) {
   return (
     <div className={`field ${error ? 'has-error' : ''} ${className}`.trim()}>
       <label htmlFor={id}>{label}</label>
@@ -41,14 +51,29 @@ export function Field({ id, name, label, hint, error, as: Tag = 'input', classNa
 }
 
 /** A group of checkboxes or radios in a <fieldset> with its legend and error. */
-export function ChoiceGroup({ id, name, legend, hint, error, type = 'checkbox', options, value, onChange, disabled, inline = false }) {
+export function ChoiceGroup({
+  id,
+  name,
+  legend,
+  hint,
+  error,
+  type = 'checkbox',
+  options,
+  value,
+  onChange,
+  disabled,
+  inline = false,
+}) {
   const selected = type === 'checkbox' ? value : [value];
   const toggle = (v, checked) => {
     if (type === 'radio') onChange(v);
     else onChange(checked ? [...value, v] : value.filter((x) => x !== v));
   };
   return (
-    <fieldset className={`choices ${inline ? 'inline' : ''} ${error ? 'has-error' : ''}`.trim()} disabled={disabled}>
+    <fieldset
+      className={`choices ${inline ? 'inline' : ''} ${error ? 'has-error' : ''}`.trim()}
+      disabled={disabled}
+    >
       <legend>{legend}</legend>
       {hint ? (
         <p className="hint" id={`${id}-hint`}>
