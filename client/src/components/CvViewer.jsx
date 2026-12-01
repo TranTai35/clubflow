@@ -8,29 +8,32 @@ import { Loading, ErrorBox } from './State.jsx';
  */
 export default function CvViewer({ applicationId, fileName, embed = true }) {
   const request = useRequest();
-  const [state, setState] = useState({ status: 'loading', url: null, error: null });
   const [attempt, setAttempt] = useState(0);
+  // The answer is stored with the request it answers; a different key means
+  // the current request is still out (see useResource in lib/hooks.js).
+  const key = `${attempt}:${applicationId}`;
+  const [answer, setAnswer] = useState({ key: null, status: 'loading', url: null, error: null });
+  const state = answer.key === key ? answer : { status: 'loading', url: null, error: null };
 
   useEffect(() => {
     const ctl = new AbortController();
     let url = null;
-    setState({ status: 'loading', url: null, error: null });
     request(`/api/applications/${encodeURIComponent(applicationId)}/cv`, {
       raw: true,
       signal: ctl.signal,
     })
       .then((blob) => {
         url = URL.createObjectURL(blob);
-        setState({ status: 'ready', url, error: null });
+        setAnswer({ key, status: 'ready', url, error: null });
       })
       .catch((error) => {
-        if (error.name !== 'AbortError') setState({ status: 'error', url: null, error });
+        if (error.name !== 'AbortError') setAnswer({ key, status: 'error', url: null, error });
       });
     return () => {
       ctl.abort();
       if (url) URL.revokeObjectURL(url);
     };
-  }, [applicationId, attempt, request]);
+  }, [key, applicationId, request]);
 
   if (state.status === 'loading') return <Loading what="the CV" />;
   if (state.status === 'error')
