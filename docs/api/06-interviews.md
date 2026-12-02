@@ -8,6 +8,134 @@ the internal screening note. They submit one assessment per interview.
 The interview id is the application id (`A01`), because an application has at
 most one interview.
 
+## Before you start
+
+An interview exists only once the schedule is confirmed, and the seed has no schedule. So this file builds it first, with the same requests as in `03-applications.md`, `04-campaign.md` and `05-schedule.md` (answers shortened to `…`). Each file then runs on its own, on a fresh seed.
+
+### Example — shortlist A01
+
+```http
+PATCH /api/applications/A01/status
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{"status": "shortlisted"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"application": {"id": "A01", "status": "shortlisted", …}}
+```
+
+### Example — shortlist A02
+
+```http
+PATCH /api/applications/A02/status
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{"status": "shortlisted"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"application": {"id": "A02", "status": "shortlisted", …}}
+```
+
+### Example — close the campaign
+
+```http
+POST /api/campaign/close
+Authorization: Bearer {{token:exec}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"campaign": {"id": "cmp-2026", "phase": "closed", …}}
+```
+
+### Example — generate the draft
+
+```http
+POST /api/schedule/generate
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{"date": "2026-12-09", "windowStart": "09:00", "windowEnd": "11:00", "duration": 20}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"schedule": {…}}
+```
+
+### Example — resolve the conflict of A02
+
+```http
+POST /api/schedule/rows/A02/resolve
+Authorization: Bearer {{token:exec}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"schedule": {…}}
+```
+
+### Example — assign a slot to A05
+
+```http
+PUT /api/schedule/rows/A05
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{"start": "09:00", "interviewerId": "u-int-events", "roomId": "room-b"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"schedule": {…}}
+```
+
+### Example — save the draft
+
+```http
+POST /api/schedule/save
+Authorization: Bearer {{token:exec}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"schedule": {…}}
+```
+
+### Example — confirm the schedule
+
+```http
+POST /api/schedule/confirm
+Authorization: Bearer {{token:exec}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"schedule": {…}}
+```
+
 ## The interview object
 
 | Field | Type | Meaning |
@@ -243,3 +371,4 @@ A04, A02: by start time, then by id.
 
 - 2026-11-30 — first version, before any front-end code.
 - 2026-11-30 — the human-readable values are English again (prompt 5 in `brief.md`: the team wants one language, the documents' language). Commit `bf15e79` had made them Vietnamese (prompt 4); this reverts its values. Field names, `code` values, status values and paths never changed.
+- 2026-12-02 — added the section 'Before you start': the file shortlists A01 and A02, closes the campaign and confirms a schedule first, so it runs on its own on a fresh seed (rubric, criterion 1). No value of the contract changed.
