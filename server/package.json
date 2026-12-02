@@ -1,0 +1,22 @@
+{
+  "name": "clubflow-server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ClubFlow PA#4 API: Express + PostgreSQL, serving the contract in docs/api/.",
+  "type": "module",
+  "main": "src/index.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "seed": "node scripts/seed.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^2.0.2",
+    "pg": "^8.16.3"
+  }
+}
