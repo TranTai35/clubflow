@@ -709,8 +709,7 @@ route('POST', '/api/campaign/publish', async (req) => {
 
 route('POST', '/api/campaign/close', async (req) => {
   need(req, 'executive');
-  if (state.phase !== 'open') fail(409, 'ALREADY_CLOSED', 'Applications are already closed.');
-  state.phase = 'closed';
+  state.phase = 'closed'; // idempotent: closing a closed campaign answers 200 with the same campaign
   return [200, { campaign: publicCampaign() }];
 });
 
