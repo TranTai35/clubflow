@@ -1,0 +1,9 @@
+# Dependencies
+node_modules/
+
+# Secrets: only server/.env.example is committed
+.env
+server/.env
+
+# CVs uploaded to the server (UPLOAD_DIR)
+server/uploads/
