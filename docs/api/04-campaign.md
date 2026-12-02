@@ -261,7 +261,7 @@ Content-Type: application/json
 {"campaign": {"id": "cmp-2026", "name": "SAB Recruitment 2026", "hostClub": "Student Activities Board (SAB)", "description": "…", "opensOn": "2026-11-23", "closesOn": "2026-12-04", "interviewDate": "2026-12-09", "instructions": "…", "phase": "closed", "departments": […]}}
 ```
 
-### Example — closing twice
+### Example — closing again changes nothing
 
 ```http
 POST /api/campaign/close
@@ -269,10 +269,10 @@ Authorization: Bearer {{token:exec}}
 ```
 
 ```http
-HTTP/1.1 409 Conflict
+HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"error": {"code": "ALREADY_CLOSED", "message": "Applications are already closed.", "details": {}}}
+{"campaign": {"id": "cmp-2026", "name": "SAB Recruitment 2026", "hostClub": "Student Activities Board (SAB)", "description": "…", "opensOn": "2026-11-23", "closesOn": "2026-12-04", "interviewDate": "2026-12-09", "instructions": "…", "phase": "closed", "departments": […]}}
 ```
 
 ### Example — applying after the campaign is closed
@@ -306,3 +306,4 @@ Content-Type: application/json
 
 - 2026-11-30 — first version, before any front-end code.
 - 2026-11-30 — the human-readable values are English again (prompt 5 in `brief.md`: the team wants one language, the documents' language). Commit `bf15e79` had made them Vietnamese (prompt 4); this reverts its values. Field names, `code` values, status values and paths never changed.
+- 2026-12-02 — closing an already closed campaign answers `200` with the campaign (was `409 ALREADY_CLOSED`), so the close step can run in every file and in the full sequence. Same campaign object as the first close.
