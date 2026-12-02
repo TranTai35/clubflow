@@ -95,7 +95,7 @@ Authorization: Bearer {{token:exec}}
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"application": {"id": "A01", "applicant": {"id": "u-studenta", "name": "Student A", "studentId": "24120001", "email": "studenta@clubflow.test"}, "position": {"id": "pos-content", "title": "Content", "department": "Media & Communications"}, "submittedAt": "2026-11-24T09:12:00+07:00", "status": "submitted", "interview": null, "result": null, "phone": "0901000001", "faculty": "Information Technology", "statement": "…", "availability": [{"id": "slot-0900", "start": "09:00", "end": "10:00"}], "cv": {"fileName": "student-a-cv.pdf", "size": 182340}, "note": ""}}
+{"application": {"id": "A01", "applicant": {"id": "u-studenta", "name": "Student A", "studentId": "24120001", "email": "studenta@clubflow.test"}, "position": {"id": "pos-content", "title": "Content", "department": "Media & Communications"}, "submittedAt": "2026-11-24T09:12:00+07:00", "status": "submitted", "interview": null, "result": null, "phone": "0901000001", "faculty": "Information Technology", "statement": "…", "availability": [{"id": "slot-0900", "start": "09:00", "end": "10:00"}], "cv": {"fileName": "student-a-cv.pdf", "size": 182340}, "note": "Strong writing sample. Ask about deadlines in the interview."}}
 ```
 
 ### Example — Student A cannot open someone else's application
@@ -318,7 +318,7 @@ Content-Type: application/json
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"application": {"id": "A01", "applicant": {…}, "position": {…}, "submittedAt": "2026-11-24T09:12:00+07:00", "status": "shortlisted", "interview": null, "result": null, "phone": "0901000001", "faculty": "Information Technology", "statement": "…", "availability": […], "cv": {…}, "note": ""}}
+{"application": {"id": "A01", "applicant": {…}, "position": {…}, "submittedAt": "2026-11-24T09:12:00+07:00", "status": "shortlisted", "interview": null, "result": null, "phone": "0901000001", "faculty": "Information Technology", "statement": "…", "availability": […], "cv": {…}, "note": "Strong writing sample. Ask about deadlines in the interview."}}
 ```
 
 ### Example — shortlist A02 (A01 is not touched)
@@ -442,3 +442,5 @@ Content-Type: application/json
 
 - 2026-11-30 — first version, before any front-end code.
 - 2026-11-30 — the human-readable values are English again (prompt 5 in `brief.md`: the team wants one language, the documents' language). Commit `bf15e79` had made them Vietnamese (prompt 4); this reverts its values. Field names, `code` values, status values and paths never changed.
+- 2026-12-02 — the seed puts an internal note on A01: `Strong writing sample. Ask about deadlines in the interview.` (decision in `docs/decisions.md`). The Executive examples that show A01 (`GET /api/applications/A01` and shortlisting A01) now show this note instead of an empty one. The applicant and the interviewer never see it.
+- 2026-12-02 — checked the ids against the seed for the rubric's note that ids move when studentB already has an application: studentB owns A03 and A08 in the seed, and the next new application is A09, as in every example. No id changed.
