@@ -32,13 +32,17 @@ export async function apiFetch(path, { method = 'GET', body, token, signal, raw 
     res = await fetch(path, { method, headers, body: payload, signal });
   } catch (e) {
     if (e.name === 'AbortError') throw e;
-    throw new ApiError(0, 'NETWORK', 'The server cannot be reached. Check that the API is running.');
+    throw new ApiError(
+      0,
+      'NETWORK',
+      'The server cannot be reached. Check that the API is running.',
+    );
   }
 
   if (raw && res.ok) return res.blob();
 
   const text = await res.text();
-  let data = null;
+  let data;
   try {
     data = text ? JSON.parse(text) : null;
   } catch {

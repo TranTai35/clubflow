@@ -41,9 +41,10 @@ export default function SignIn() {
         // back to the page that asked for sign-in, unless it belongs to another role
         // (e.g. the page someone else was on when they signed out)
         const fromRole = from ? roleOfPath(from.pathname) : null;
-        const back = from && (fromRole === null || fromRole === u.role) && from.pathname !== '/signin'
-          ? `${from.pathname}${from.search || ''}`
-          : homeFor(u.role);
+        const back =
+          from && (fromRole === null || fromRole === u.role) && from.pathname !== '/signin'
+            ? `${from.pathname}${from.search || ''}`
+            : homeFor(u.role);
         navigate(back, { replace: true });
       } catch (err) {
         if (err.status === 400) {
@@ -73,7 +74,9 @@ export default function SignIn() {
   return (
     <section className="page narrow">
       <h1>Sign in</h1>
-      <p className="lead">Accounts are created by the club in advance. Use the e-mail and password you were given.</p>
+      <p className="lead">
+        Accounts are created by the club in advance. Use the e-mail and password you were given.
+      </p>
       {location.state?.expired ? (
         <FormMessage kind="info">Your session ended. Sign in again to continue.</FormMessage>
       ) : null}

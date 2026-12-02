@@ -35,7 +35,9 @@ export default function Notifications() {
       <header className="page-head">
         <p className="eyebrow">Applicant</p>
         <h1>Notifications</h1>
-        <p className="lead">ClubFlow tells you here when an interview is confirmed and when a result is published.</p>
+        <p className="lead">
+          ClubFlow tells you here when an interview is confirmed and when a result is published.
+        </p>
       </header>
       <FormMessage>{error}</FormMessage>
       <Loadable res={res} what="your notifications">
@@ -53,15 +55,23 @@ export default function Notifications() {
                 {items.map((n) => (
                   <li key={n.id} className={`panel notification ${n.read ? 'read' : 'unread'}`}>
                     <p className="muted">
-                      {n.kind === 'result' ? 'Result' : 'Interview'} · {formatMoment(n.createdAt)} · {n.read ? 'Read' : 'Unread'}
+                      {n.kind === 'result' ? 'Result' : 'Interview'} · {formatMoment(n.createdAt)} ·{' '}
+                      {n.read ? 'Read' : 'Unread'}
                     </p>
                     <p>{n.message}</p>
                     <div className="actions">
-                      <Link className="button-link secondary" to={`/applications/${n.applicationId}`}>
+                      <Link
+                        className="button-link secondary"
+                        to={`/applications/${n.applicationId}`}
+                      >
                         Open application {n.applicationId}
                       </Link>
                       {!n.read ? (
-                        <button type="button" onClick={() => markRead(n.id)} disabled={pending === n.id}>
+                        <button
+                          type="button"
+                          onClick={() => markRead(n.id)}
+                          disabled={pending === n.id}
+                        >
                           {pending === n.id ? 'Saving…' : 'Mark as read'}
                         </button>
                       ) : null}

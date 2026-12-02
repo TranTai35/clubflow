@@ -14,7 +14,9 @@ export default function MyApplications() {
       <header className="page-head">
         <p className="eyebrow">Applicant</p>
         <h1>My applications</h1>
-        <p className="lead">Each application is for one position and moves on its own: screening, interview, result.</p>
+        <p className="lead">
+          Each application is for one position and moves on its own: screening, interview, result.
+        </p>
         <p>
           <Link className="button-link secondary" to="/">
             Apply for another position
@@ -51,7 +53,8 @@ export default function MyApplications() {
                       <div>
                         <dt>CV screening</dt>
                         <dd>
-                          <Badge status={a.status}>{STATUS_LABEL[a.status]}</Badge> {screeningText(a.status, a.interview)}
+                          <Badge status={a.status}>{STATUS_LABEL[a.status]}</Badge>{' '}
+                          {screeningText(a.status, a.interview)}
                         </dd>
                       </div>
                       <div>
@@ -66,7 +69,13 @@ export default function MyApplications() {
                       </div>
                       <div>
                         <dt>Result</dt>
-                        <dd>{a.result ? <strong>{resultText(a.result)}</strong> : 'Not published yet.'}</dd>
+                        <dd>
+                          {a.result ? (
+                            <strong>{resultText(a.result)}</strong>
+                          ) : (
+                            'Not published yet.'
+                          )}
+                        </dd>
                       </div>
                     </dl>
                     <p>

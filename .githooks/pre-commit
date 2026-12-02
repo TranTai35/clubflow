@@ -1,0 +1,24 @@
+#!/bin/sh
+# Pre-commit gate: the same Prettier and ESLint commands as CI, for client/.
+# Turn it on once per clone:   git config core.hooksPath .githooks
+# Needs client/node_modules:   npm ci --ignore-scripts   (in client/)
+
+# Only when the commit touches client/.
+if ! git diff --cached --name-only --diff-filter=ACMR | grep -q '^client/'; then
+  exit 0
+fi
+
+if [ ! -d client/node_modules ]; then
+  echo "pre-commit: client/node_modules is missing. Run: (cd client && npm ci --ignore-scripts)" >&2
+  exit 1
+fi
+
+npm --prefix client run --silent format:check || {
+  echo "pre-commit: Prettier failed. Fix with: npm --prefix client run format" >&2
+  exit 1
+}
+
+npm --prefix client run --silent lint || {
+  echo "pre-commit: ESLint failed. Fix the errors above (do not disable rules)." >&2
+  exit 1
+}

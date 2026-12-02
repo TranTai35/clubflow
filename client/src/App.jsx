@@ -1,5 +1,5 @@
 import { Route, Routes } from 'react-router-dom';
-import { RequireRole } from './auth.jsx';
+import RequireRole from './components/RequireRole.jsx';
 import Layout from './components/Layout.jsx';
 import PublicCampaign from './pages/PublicCampaign.jsx';
 import SignIn from './pages/SignIn.jsx';

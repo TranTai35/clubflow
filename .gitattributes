@@ -1,0 +1,2 @@
+# Hook scripts run under sh, also on Windows clones: keep them LF.
+.githooks/* text eol=lf

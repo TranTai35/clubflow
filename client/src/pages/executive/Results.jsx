@@ -16,19 +16,25 @@ export default function Results() {
       <header className="page-head">
         <p className="eyebrow">Executive · Step 5</p>
         <h1>Interview results</h1>
-        <p className="lead">Each application gets its own result. Recording keeps it private; publishing shows it to the applicant and sends a notification.</p>
+        <p className="lead">
+          Each application gets its own result. Recording keeps it private; publishing shows it to
+          the applicant and sends a notification.
+        </p>
       </header>
       <Loadable res={res} what="the interviews">
         {({ items }) =>
           items.length === 0 ? (
             <Empty>
               <p>No interviews yet. Results are recorded after the schedule is confirmed.</p>
-              <p><Link to="/executive/schedule">Go to interview scheduling</Link></p>
+              <p>
+                <Link to="/executive/schedule">Go to interview scheduling</Link>
+              </p>
             </Empty>
           ) : (
             <section aria-labelledby="results-title">
               <h2 id="results-title">
-                {plural(items.length, 'interview')} · {items.filter((i) => i.result?.publishedAt).length} published ·{' '}
+                {plural(items.length, 'interview')} ·{' '}
+                {items.filter((i) => i.result?.publishedAt).length} published ·{' '}
                 {items.filter((i) => i.assessment).length} assessed
               </h2>
               <ul className="card-list">
@@ -36,7 +42,14 @@ export default function Results() {
                   <ResultCard
                     key={i.applicationId}
                     interview={i}
-                    onChanged={(result) => res.setData((d) => ({ ...d, items: d.items.map((x) => (x.applicationId === i.applicationId ? { ...x, result } : x)) }))}
+                    onChanged={(result) =>
+                      res.setData((d) => ({
+                        ...d,
+                        items: d.items.map((x) =>
+                          x.applicationId === i.applicationId ? { ...x, result } : x,
+                        ),
+                      }))
+                    }
                   />
                 ))}
               </ul>
@@ -69,9 +82,15 @@ function ResultCard({ interview: i, onChanged }) {
     setError('');
     await run(async () => {
       try {
-        const { application } = await request(`/api/applications/${i.applicationId}/result`, { method: 'PUT', body: { decision } });
+        const { application } = await request(`/api/applications/${i.applicationId}/result`, {
+          method: 'PUT',
+          body: { decision },
+        });
         onChanged(application.result);
-        setMessage({ kind: 'success', text: `Recorded ${application.result.decision === 'pass' ? 'Pass' : 'Fail'} for ${i.applicationId}. Not published yet.` });
+        setMessage({
+          kind: 'success',
+          text: `Recorded ${application.result.decision === 'pass' ? 'Pass' : 'Fail'} for ${i.applicationId}. Not published yet.`,
+        });
       } catch (ex) {
         if (ex.status === 400) setError(ex.details.decision || ex.message);
         else setMessage({ kind: 'error', text: ex.message });
@@ -84,9 +103,15 @@ function ResultCard({ interview: i, onChanged }) {
     setMessage(null);
     await run(async () => {
       try {
-        const { application } = await request(`/api/applications/${i.applicationId}/result/publish`, { method: 'POST' });
+        const { application } = await request(
+          `/api/applications/${i.applicationId}/result/publish`,
+          { method: 'POST' },
+        );
         onChanged(application.result);
-        setMessage({ kind: 'success', text: `Published. ${i.applicant.name} sees the result on ${i.applicationId} and has a notification.` });
+        setMessage({
+          kind: 'success',
+          text: `Published. ${i.applicant.name} sees the result on ${i.applicationId} and has a notification.`,
+        });
       } catch (ex) {
         setMessage({ kind: 'error', text: ex.message });
       }
@@ -111,8 +136,12 @@ function ResultCard({ interview: i, onChanged }) {
         <strong>Result:</strong>{' '}
         {i.result ? (
           <>
-            <Badge status={i.result.decision}>{i.result.decision === 'pass' ? 'Pass' : 'Fail'}</Badge>{' '}
-            {published ? `published ${formatMoment(i.result.publishedAt)}` : 'recorded, not published'}
+            <Badge status={i.result.decision}>
+              {i.result.decision === 'pass' ? 'Pass' : 'Fail'}
+            </Badge>{' '}
+            {published
+              ? `published ${formatMoment(i.result.publishedAt)}`
+              : 'recorded, not published'}
           </>
         ) : (
           'not recorded'
@@ -127,16 +156,27 @@ function ResultCard({ interview: i, onChanged }) {
             legend={`Decision for ${i.applicationId}`}
             type="radio"
             inline
-            options={[{ value: 'pass', label: 'Pass' }, { value: 'fail', label: 'Fail' }]}
+            options={[
+              { value: 'pass', label: 'Pass' },
+              { value: 'fail', label: 'Fail' },
+            ]}
             value={decision}
-            onChange={(v) => { setDecision(v); setError(''); }}
+            onChange={(v) => {
+              setDecision(v);
+              setError('');
+            }}
             error={error}
           />
           <div className="actions">
             <button type="submit" disabled={busy}>
               Record result<span className="visually-hidden"> for {i.applicationId}</span>
             </button>
-            <button type="button" className="primary" onClick={publish} disabled={busy || !i.result}>
+            <button
+              type="button"
+              className="primary"
+              onClick={publish}
+              disabled={busy || !i.result}
+            >
               Publish result<span className="visually-hidden"> for {i.applicationId}</span>
             </button>
           </div>

@@ -19,10 +19,15 @@ export default function ApplyForm() {
       <header className="page-head">
         <p className="eyebrow">Applicant</p>
         <h1>Apply for a position</h1>
-        <p className="lead">One application is for one position. To apply for another position, send another application.</p>
+        <p className="lead">
+          One application is for one position. To apply for another position, send another
+          application.
+        </p>
       </header>
       <Loadable res={[campaign, slots]} what="the application form">
-        {(c, s) => <ApplicationForm campaign={c.campaign} slots={s.items} initialPosition={positionId} />}
+        {(c, s) => (
+          <ApplicationForm campaign={c.campaign} slots={s.items} initialPosition={positionId} />
+        )}
       </Loadable>
     </div>
   );
@@ -33,7 +38,9 @@ function ApplicationForm({ campaign, slots, initialPosition }) {
   const request = useRequest();
   const navigate = useNavigate();
   const { busy, run } = useAction();
-  const positions = campaign.departments.flatMap((d) => d.positions.map((p) => ({ ...p, department: d.name })));
+  const positions = campaign.departments.flatMap((d) =>
+    d.positions.map((p) => ({ ...p, department: d.name })),
+  );
   const [values, setValues] = useState({
     positionId: positions.some((p) => p.id === initialPosition) ? initialPosition : '',
     fullName: user?.name ?? '',
@@ -81,7 +88,8 @@ function ApplicationForm({ campaign, slots, initialPosition }) {
       return;
     }
     const fd = new FormData();
-    for (const k of ['positionId', 'fullName', 'studentId', 'email', 'phone', 'faculty']) fd.append(k, values[k].trim());
+    for (const k of ['positionId', 'fullName', 'studentId', 'email', 'phone', 'faculty'])
+      fd.append(k, values[k].trim());
     fd.append('statement', values.statement.trim());
     for (const id of values.availability) fd.append('availability', id);
     fd.append('cv', values.cv, values.cv.name);
@@ -113,7 +121,15 @@ function ApplicationForm({ campaign, slots, initialPosition }) {
       <FormMessage>{formError}</FormMessage>
 
       <h2>Position</h2>
-      <Field id="apply-position" name="positionId" label="Position" as="select" value={values.positionId} onChange={text('positionId')} error={err('positionId')}>
+      <Field
+        id="apply-position"
+        name="positionId"
+        label="Position"
+        as="select"
+        value={values.positionId}
+        onChange={text('positionId')}
+        error={err('positionId')}
+      >
         <option value="">Choose a position</option>
         {campaign.departments.map((d) => (
           <optgroup key={d.id} label={d.name}>
@@ -128,11 +144,55 @@ function ApplicationForm({ campaign, slots, initialPosition }) {
 
       <h2>Student information</h2>
       <div className="fields">
-        <Field id="apply-name" name="fullName" label="Full name" autoComplete="name" value={values.fullName} onChange={text('fullName')} error={err('fullName')} />
-        <Field id="apply-student-id" name="studentId" label="Student ID" hint="8 digits" inputMode="numeric" value={values.studentId} onChange={text('studentId')} error={err('studentId')} />
-        <Field id="apply-email" name="email" label="E-mail" type="email" autoComplete="email" value={values.email} onChange={text('email')} error={err('email')} />
-        <Field id="apply-phone" name="phone" label="Phone" hint="10 digits, starting with 0" type="tel" autoComplete="tel" value={values.phone} onChange={text('phone')} error={err('phone')} />
-        <Field id="apply-faculty" name="faculty" label="Faculty or major" className="wide" value={values.faculty} onChange={text('faculty')} error={err('faculty')} />
+        <Field
+          id="apply-name"
+          name="fullName"
+          label="Full name"
+          autoComplete="name"
+          value={values.fullName}
+          onChange={text('fullName')}
+          error={err('fullName')}
+        />
+        <Field
+          id="apply-student-id"
+          name="studentId"
+          label="Student ID"
+          hint="8 digits"
+          inputMode="numeric"
+          value={values.studentId}
+          onChange={text('studentId')}
+          error={err('studentId')}
+        />
+        <Field
+          id="apply-email"
+          name="email"
+          label="E-mail"
+          type="email"
+          autoComplete="email"
+          value={values.email}
+          onChange={text('email')}
+          error={err('email')}
+        />
+        <Field
+          id="apply-phone"
+          name="phone"
+          label="Phone"
+          hint="10 digits, starting with 0"
+          type="tel"
+          autoComplete="tel"
+          value={values.phone}
+          onChange={text('phone')}
+          error={err('phone')}
+        />
+        <Field
+          id="apply-faculty"
+          name="faculty"
+          label="Faculty or major"
+          className="wide"
+          value={values.faculty}
+          onChange={text('faculty')}
+          error={err('faculty')}
+        />
       </div>
 
       <h2>Your application</h2>
@@ -140,7 +200,11 @@ function ApplicationForm({ campaign, slots, initialPosition }) {
         id="apply-cv"
         name="cv"
         label="CV (PDF, at most 5 MB)"
-        hint={values.cv ? `Chosen: ${values.cv.name} (${(values.cv.size / 1024 / 1024).toFixed(2)} MB)` : 'Choose a PDF file.'}
+        hint={
+          values.cv
+            ? `Chosen: ${values.cv.name} (${(values.cv.size / 1024 / 1024).toFixed(2)} MB)`
+            : 'Choose a PDF file.'
+        }
         type="file"
         accept="application/pdf,.pdf"
         onChange={(e) => set('cv', e.target.files?.[0] ?? null)}
