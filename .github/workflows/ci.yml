@@ -31,3 +31,54 @@ jobs:
 
       - name: Build
         run: npm run build
+
+  server:
+    name: Server tests (node:test on an empty PostgreSQL)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: clubflow
+          POSTGRES_PASSWORD: clubflow
+          POSTGRES_DB: clubflow
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U clubflow -d clubflow"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+
+      # Node 22: the PA#4 graders run the server in node:22-slim.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+
+      - name: Install
+        run: npm ci --ignore-scripts
+
+      # server/.env from the example: only DATABASE_URL and JWT_SECRET change;
+      # every other variable (PORT, UPLOAD_DIR, APP_TODAY, CORS_ORIGIN) keeps
+      # the example's value. The secret is random on every run.
+      - name: Write server/.env
+        run: |
+          secret="$(openssl rand -hex 32)"
+          sed -e 's|^DATABASE_URL=.*|DATABASE_URL=postgres://clubflow:clubflow@localhost:5432/clubflow|' \
+              -e "s|^JWT_SECRET=.*|JWT_SECRET=${secret}|" \
+              .env.example > .env
+          grep -q '^DATABASE_URL=postgres://clubflow:clubflow@localhost:5432/clubflow$' .env
+          grep -qE '^JWT_SECRET=[0-9a-f]{64}$' .env
+
+      # Run on the EMPTY database, as the PA#4 rubric does: no `npm run seed`
+      # first; the tests seed for themselves (test/helpers.js freshSeed()).
+      - name: Test
+        run: npm test
+        timeout-minutes: 5
