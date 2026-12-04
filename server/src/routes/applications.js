@@ -111,6 +111,8 @@ applicationsRouter.get('/:id', authenticate, requireRole('executive', 'applicant
 // ---------------------------------------------------------------- apply (R2)
 
 const campaignClosed = () => new ApiError(409, 'CAMPAIGN_CLOSED', 'Applications for this campaign are closed.');
+const duplicateApplication = (applicationId) =>
+  new ApiError(409, 'DUPLICATE_APPLICATION', 'You already applied for this position.', { applicationId });
 
 /** One text field of the form: the first value when it was sent more than once. */
 const field = (body, name) => {
@@ -186,6 +188,15 @@ applicationsRouter.post('/', authenticate, requireRole('applicant'), readApplica
       // One new application at a time: the next id is max + 1 (A09 after the seed).
       await db.query('SELECT pg_advisory_xact_lock(4210001)');
       if (!acceptsApplications(await campaignRow(db))) throw campaignClosed();
+
+      // R3 — one application per applicant and position. Checked after the form
+      // (the contract's order) and under the lock, so two requests at once
+      // cannot both pass; the UNIQUE constraint backs it up.
+      const existing = await db.query('SELECT id FROM applications WHERE applicant_id = $1 AND position_id = $2', [
+        user.id,
+        form.positionId,
+      ]);
+      if (existing.rows.length) throw duplicateApplication(existing.rows[0].id);
 
       const { rows } = await db.query(
         "SELECT 'A' || lpad((coalesce(max(substring(id FROM 2)::int), 0) + 1)::text, 2, '0') AS id FROM applications",
