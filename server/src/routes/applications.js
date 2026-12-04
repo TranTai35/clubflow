@@ -2,6 +2,8 @@
 //   GET  /api/applications       executive: all; applicant: their own only
 //   POST /api/applications       applicant: apply with the form and a CV (R2, S5)
 //   GET  /api/applications/:id   executive; the applicant who owns it
+//   PATCH /api/applications/:id/status   executive: shortlist or reject (R4)
+//   PUT   /api/applications/:id/note     executive: the internal note (R4)
 //
 // S4: an applicant only ever reads their own applications (the WHERE clause, not
 // a filter after the query), and `note`, the Executive's internal screening note,
@@ -9,7 +11,7 @@
 
 import express from 'express';
 import { authenticate, requireRole } from '../auth.js';
-import { acceptsApplications, campaignRow, campaignSlots } from '../campaign-data.js';
+import { acceptsApplications, campaignLocked, campaignRow, campaignSlots } from '../campaign-data.js';
 import { pool, withTransaction } from '../db.js';
 import { ApiError, forbidden, validationError } from '../errors.js';
 import { toMoment } from '../format.js';
@@ -225,3 +227,48 @@ applicationsRouter.post('/', authenticate, requireRole('applicant'), readApplica
     throw err;
   }
 });
+
+// ---------------------------------------------------------------- decisions (R4)
+
+/**
+ * R4 — a decision or a note changes one application: every UPDATE has
+ * WHERE id = $1 with that one id, never the applicant or the position.
+ * Order: 401, 403 (executive only), 404, 409 CAMPAIGN_LOCKED once the schedule
+ * is confirmed, then 400 for the body.
+ */
+async function changeOne(req, res, check, update) {
+  const { id } = req.params;
+  const answer = await withTransaction(async (db) => {
+    const exists = isApplicationId(id) && (await db.query('SELECT id FROM applications WHERE id = $1 FOR UPDATE', [id])).rows.length;
+    if (!exists) throw applicationNotFound(id);
+    if ((await campaignRow(db)).phase === 'confirmed') throw campaignLocked();
+    const body = req.body && typeof req.body === 'object' && !Array.isArray(req.body) ? req.body : {};
+    const problems = check(body);
+    if (problems) throw validationError(problems);
+    await update(db, id, body);
+    return (await applicationDetail(db, id, req.user)).application;
+  });
+  res.json({ application: answer });
+}
+
+applicationsRouter.patch('/:id/status', authenticate, requireRole('executive'), (req, res) =>
+  changeOne(
+    req,
+    res,
+    (b) => (['shortlisted', 'rejected'].includes(b.status) ? null : { status: 'Choose shortlisted or rejected.' }),
+    async (db, id, b) => {
+      await db.query('UPDATE applications SET status = $1 WHERE id = $2', [b.status, id]);
+      // A draft schedule no longer matches the shortlist (docs/api/05-schedule.md).
+      await db.query("UPDATE schedules SET has_unsaved_changes = TRUE WHERE status = 'draft'");
+    },
+  ),
+);
+
+applicationsRouter.put('/:id/note', authenticate, requireRole('executive'), (req, res) =>
+  changeOne(
+    req,
+    res,
+    (b) => (typeof b.note === 'string' && b.note.length <= 1000 ? null : { note: 'The note must be text of at most 1000 characters.' }),
+    (db, id, b) => db.query('UPDATE applications SET note = $1 WHERE id = $2', [b.note, id]),
+  ),
+);
