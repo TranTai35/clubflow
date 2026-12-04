@@ -6,6 +6,7 @@ import { config } from './config.js';
 import { errorHandler, forbidden, notFound } from './errors.js';
 import { applicationsRouter } from './routes/applications.js';
 import { authRouter } from './routes/auth.js';
+import { campaignRouter } from './routes/campaign.js';
 
 /**
  * S3: CORS for one origin only, CORS_ORIGIN. No cors() package with its open
@@ -54,6 +55,7 @@ export function createApp() {
   const api = express.Router();
   api.use('/auth', authRouter);
   api.use('/applications', applicationsRouter);
+  api.use('/campaign', campaignRouter);
   app.use('/api', api);
 
   app.use(notFound);
