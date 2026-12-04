@@ -1,6 +1,7 @@
-// Reading applications (docs/api/03-applications.md):
-//   GET /api/applications       executive: all; applicant: their own only
-//   GET /api/applications/:id   executive; the applicant who owns it
+// Applications (docs/api/03-applications.md):
+//   GET  /api/applications       executive: all; applicant: their own only
+//   POST /api/applications       applicant: apply with the form and a CV (R2, S5)
+//   GET  /api/applications/:id   executive; the applicant who owns it
 //
 // S4: an applicant only ever reads their own applications (the WHERE clause, not
 // a filter after the query), and `note`, the Executive's internal screening note,
@@ -8,10 +9,12 @@
 
 import express from 'express';
 import { authenticate, requireRole } from '../auth.js';
-import { pool } from '../db.js';
-import { ApiError, forbidden } from '../errors.js';
+import { acceptsApplications, campaignRow, campaignSlots } from '../campaign-data.js';
+import { pool, withTransaction } from '../db.js';
+import { ApiError, forbidden, validationError } from '../errors.js';
 import { toMoment } from '../format.js';
-import { isApplicationId } from '../validate.js';
+import { cvDisplayName, cvProblem, readApplicationForm, removeCv, storeCv } from '../uploads.js';
+import { isApplicationId, isEmail } from '../validate.js';
 
 export const applicationsRouter = express.Router();
 
@@ -57,24 +60,24 @@ applicationsRouter.get('/', authenticate, requireRole('executive', 'applicant'),
   res.json({ items: rows.map((row) => summary(row, user)) });
 });
 
-applicationsRouter.get('/:id', authenticate, requireRole('executive', 'applicant'), async (req, res) => {
-  const user = req.user;
-  const { id } = req.params;
-  const notFound = () => new ApiError(404, 'NOT_FOUND', `There is no application ${id}.`);
-  if (!isApplicationId(id)) throw notFound();
+const applicationNotFound = (id) => new ApiError(404, 'NOT_FOUND', `There is no application ${id}.`);
 
+/**
+ * One application's detail as `user` may see it: { ownerId, application }, or
+ * null when there is no such application. The caller checks ownership with
+ * ownerId; the note is only read for the Executive.
+ */
+async function applicationDetail(db, id, user) {
+  if (!isApplicationId(id)) return null;
   const isExecutive = user.role === 'executive';
-  const { rows } = await pool.query(
+  const { rows } = await db.query(
     `${selectApplications(isExecutive ? DETAIL_COLUMNS_EXECUTIVE : DETAIL_COLUMNS)} WHERE a.id = $1`,
     [id],
   );
   const row = rows[0];
-  // As the contract says: 404 when there is no such application, 403 when it is
-  // another applicant's.
-  if (!row) throw notFound();
-  if (!isExecutive && row.applicant_id !== user.id) throw forbidden();
+  if (!row) return null;
 
-  const availability = await pool.query(
+  const availability = await db.query(
     `SELECT sl.id, sl.start_time, sl.end_time
        FROM application_availability aa JOIN slots sl ON sl.id = aa.slot_id
       WHERE aa.application_id = $1
@@ -91,5 +94,123 @@ applicationsRouter.get('/:id', authenticate, requireRole('executive', 'applicant
     cv: { fileName: row.cv_file_name, size: row.cv_size },
   };
   if (isExecutive) application.note = row.note;
-  res.json({ application });
+  return { ownerId: row.applicant_id, application };
+}
+
+applicationsRouter.get('/:id', authenticate, requireRole('executive', 'applicant'), async (req, res) => {
+  const user = req.user;
+  const { id } = req.params;
+  const found = await applicationDetail(pool, id, user);
+  // As the contract says: 404 when there is no such application, 403 when it is
+  // another applicant's.
+  if (!found) throw applicationNotFound(id);
+  if (user.role !== 'executive' && found.ownerId !== user.id) throw forbidden();
+  res.json({ application: found.application });
+});
+
+// ---------------------------------------------------------------- apply (R2)
+
+const campaignClosed = () => new ApiError(409, 'CAMPAIGN_CLOSED', 'Applications for this campaign are closed.');
+
+/** One text field of the form: the first value when it was sent more than once. */
+const field = (body, name) => {
+  const v = Array.isArray(body[name]) ? body[name][0] : body[name];
+  return typeof v === 'string' ? v : '';
+};
+const wordCount = (s) => s.trim().split(/\s+/).filter(Boolean).length;
+
+/**
+ * R2 — every check of the form, with one message per field. Nothing is stored
+ * before all of them pass. Returns the cleaned values.
+ */
+async function checkApplicationForm(db, body, file, uploadError) {
+  const details = {};
+  const f = (name) => field(body, name).trim();
+
+  const positionId = f('positionId');
+  const { rows: positions } = await db.query(
+    `SELECT p.id FROM positions p JOIN departments d ON d.id = p.department_id
+       JOIN campaigns c ON c.id = d.campaign_id
+      WHERE p.id = $1`,
+    [positionId],
+  );
+  if (!positions.length) details.positionId = 'Choose a position of this campaign.';
+  if (f('fullName').length < 2 || f('fullName').length > 100) details.fullName = 'Enter your full name.';
+  if (!/^\d{8}$/.test(f('studentId'))) details.studentId = 'Enter your 8-digit student ID.';
+  if (!isEmail(f('email'))) details.email = 'Enter an e-mail address.';
+  if (!/^0\d{9}$/.test(f('phone'))) details.phone = 'Enter a 10-digit phone number starting with 0.';
+  if (f('faculty').length < 2 || f('faculty').length > 100) details.faculty = 'Enter your faculty or major.';
+
+  const statement = f('statement');
+  const words = wordCount(statement);
+  if (words === 0) details.statement = 'Write your motivation statement.';
+  else if (words > 300) details.statement = `Keep the statement to 300 words or fewer (it has ${words}).`;
+
+  // Availability: only the club's slots, each once.
+  const sent = [body.availability ?? []].flat().filter((v) => typeof v === 'string');
+  const availability = [...new Set(sent.flatMap((v) => v.split(',')).map((v) => v.trim()).filter(Boolean))];
+  const slotIds = new Set((await campaignSlots(db)).map((s) => s.id));
+  if (availability.length === 0) details.availability = 'Choose at least one time you are available.';
+  else if (availability.some((id) => !slotIds.has(id))) details.availability = "Choose times from the club's slots.";
+
+  if (uploadError) details[uploadError.field] = uploadError.message;
+  else {
+    const problem = cvProblem(file);
+    if (problem) details.cv = problem;
+  }
+
+  if (Object.keys(details).length) throw validationError(details);
+  return {
+    positionId,
+    fullName: f('fullName'),
+    studentId: f('studentId'),
+    email: f('email'),
+    phone: f('phone'),
+    faculty: f('faculty'),
+    statement,
+    availability,
+  };
+}
+
+applicationsRouter.post('/', authenticate, requireRole('applicant'), readApplicationForm, async (req, res) => {
+  const user = req.user;
+  const body = req.body && typeof req.body === 'object' ? req.body : {};
+
+  // The contract's order: 409 CAMPAIGN_CLOSED, then 400 for the form.
+  if (!acceptsApplications(await campaignRow())) throw campaignClosed();
+  const form = await checkApplicationForm(pool, body, req.file, req.uploadError);
+
+  let storedName = null;
+  try {
+    const application = await withTransaction(async (db) => {
+      // One new application at a time: the next id is max + 1 (A09 after the seed).
+      await db.query('SELECT pg_advisory_xact_lock(4210001)');
+      if (!acceptsApplications(await campaignRow(db))) throw campaignClosed();
+
+      const { rows } = await db.query(
+        "SELECT 'A' || lpad((coalesce(max(substring(id FROM 2)::int), 0) + 1)::text, 2, '0') AS id FROM applications",
+      );
+      const id = rows[0].id;
+      storedName = storeCv(req.file.buffer);
+      await db.query(
+        `INSERT INTO applications
+           (id, applicant_id, position_id, full_name, student_id, email, phone, faculty, statement,
+            cv_file_name, cv_size, cv_stored_name, note, status, submitted_at)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, '', 'submitted', now())`,
+        [
+          id, user.id, form.positionId, form.fullName, form.studentId, form.email, form.phone, form.faculty,
+          form.statement, cvDisplayName(req.file.originalname), req.file.buffer.length, storedName,
+        ],
+      );
+      for (const slotId of form.availability) {
+        await db.query('INSERT INTO application_availability (application_id, slot_id) VALUES ($1, $2)', [id, slotId]);
+      }
+      return (await applicationDetail(db, id, user)).application;
+    });
+    res.status(201).json({ application });
+  } catch (err) {
+    // The database refused it: the file written for it does not stay.
+    if (storedName) removeCv(storedName);
+    throw err;
+  }
 });
