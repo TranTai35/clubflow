@@ -2,6 +2,7 @@
 //   GET  /api/applications       executive: all; applicant: their own only
 //   POST /api/applications       applicant: apply with the form and a CV (R2, S5)
 //   GET  /api/applications/:id   executive; the applicant who owns it
+//   GET  /api/applications/:id/cv   executive; the owner; the interviewer assigned in the confirmed schedule (S5)
 //   PATCH /api/applications/:id/status   executive: shortlist or reject (R4)
 //   PUT   /api/applications/:id/note     executive: the internal note (R4)
 //
@@ -9,13 +10,14 @@
 // a filter after the query), and `note`, the Executive's internal screening note,
 // is only selected when the caller is the Executive.
 
+import fs from 'node:fs';
 import express from 'express';
 import { authenticate, requireRole } from '../auth.js';
 import { acceptsApplications, campaignLocked, campaignRow, campaignSlots } from '../campaign-data.js';
 import { pool, withTransaction } from '../db.js';
 import { ApiError, forbidden, validationError } from '../errors.js';
 import { toMoment } from '../format.js';
-import { cvDisplayName, cvProblem, readApplicationForm, removeCv, storeCv } from '../uploads.js';
+import { cvDisplayName, cvPath, cvProblem, isPdf, readApplicationForm, removeCv, storeCv } from '../uploads.js';
 import { isApplicationId, isEmail } from '../validate.js';
 
 export const applicationsRouter = express.Router();
@@ -272,3 +274,48 @@ applicationsRouter.put('/:id/note', authenticate, requireRole('executive'), (req
     (db, id, b) => db.query('UPDATE applications SET note = $1 WHERE id = $2', [b.note, id]),
   ),
 );
+
+// ---------------------------------------------------------------- the CV file (S5)
+
+/** True when `interviewerId` holds the interview of this application in the confirmed schedule. */
+async function assignedInConfirmedSchedule(applicationId, interviewerId) {
+  const { rows } = await pool.query(
+    `SELECT 1
+       FROM schedule_rows r
+       JOIN applications a ON a.id = r.application_id
+       JOIN positions p ON p.id = a.position_id
+       JOIN departments d ON d.id = p.department_id
+       JOIN schedules s ON s.campaign_id = d.campaign_id AND s.status = 'confirmed'
+      WHERE r.application_id = $1 AND r.interviewer_id = $2 AND r.start_time IS NOT NULL`,
+    [applicationId, interviewerId],
+  );
+  return rows.length > 0;
+}
+
+applicationsRouter.get('/:id/cv', authenticate, requireRole('executive', 'applicant', 'interviewer'), async (req, res) => {
+  const user = req.user;
+  const { id } = req.params;
+  const { rows } = isApplicationId(id)
+    ? await pool.query('SELECT applicant_id, cv_file_name, cv_stored_name FROM applications WHERE id = $1', [id])
+    : { rows: [] };
+  const row = rows[0];
+  if (!row) throw applicationNotFound(id);
+  if (user.role === 'applicant' && row.applicant_id !== user.id) throw forbidden();
+  if (user.role === 'interviewer' && !(await assignedInConfirmedSchedule(id, user.id))) throw forbidden();
+
+  let bytes;
+  try {
+    bytes = fs.readFileSync(cvPath(row.cv_stored_name));
+  } catch {
+    throw new ApiError(404, 'NOT_FOUND', `The CV of application ${id} is missing.`);
+  }
+  // Only a PDF ever leaves as a PDF; the browser must not guess another type.
+  if (!isPdf(bytes)) throw new ApiError(404, 'NOT_FOUND', `The CV of application ${id} is missing.`);
+  res.set({
+    'Content-Type': 'application/pdf',
+    'X-Content-Type-Options': 'nosniff',
+    'Content-Disposition': `inline; filename="cv.pdf"; filename*=UTF-8''${encodeURIComponent(row.cv_file_name)}`,
+    'Cache-Control': 'private, no-store',
+  });
+  res.send(bytes);
+});
