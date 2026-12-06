@@ -12,21 +12,61 @@ Draft skeleton. Every `TODO` must be filled in or removed before the hand-in.
 
 ## 2. How to run it
 
-Database: PostgreSQL 17 (developed on 17.12; CI uses the `postgres:17` image). Node 20.12 or newer
-(`process.loadEnvFile`).
+Needed on each machine: Node 20.12 or newer (`process.loadEnvFile`) and PostgreSQL 17 (developed on 17.12;
+CI uses the `postgres:17` image) with an empty database named `clubflow`.
 
-In `server/`:
+**From a clean machine, step by step** (Windows PowerShell; on Linux or macOS use `cp` for `Copy-Item`):
 
-```
-npm ci --ignore-scripts
-cp .env.example .env        # then fill DATABASE_URL and JWT_SECRET
-npm run seed
-npm start
-npm test
-```
+1. Create the database, with your own PostgreSQL user and password:
 
-On Windows PowerShell use `Copy-Item .env.example .env`. Create an empty database first
-(`CREATE DATABASE clubflow;`).
+   ```
+   psql -U postgres -c "CREATE DATABASE clubflow;"
+   ```
+
+   Without PostgreSQL installed, Docker gives the same thing in one command:
+
+   ```
+   docker run -d --name clubflow-pg -e POSTGRES_PASSWORD=dev -e POSTGRES_DB=clubflow -p 5432:5432 postgres:17
+   ```
+
+   (then `DATABASE_URL` is `postgresql://postgres:dev@localhost:5432/clubflow`).
+2. In `server/`, copy the example settings. Copy the file; do not write `.env` from scratch: it carries
+   `APP_TODAY=2026-11-30`, which keeps the seeded campaign open. Without `APP_TODAY` the server uses
+   the real date and, after 4 December 2026, answers `409 CAMPAIGN_CLOSED` to every application, so the
+   R2, R3 and S5 tests fail.
+
+   ```
+   cd server
+   Copy-Item .env.example .env
+   ```
+
+   Then set only `DATABASE_URL` and `JWT_SECRET` in `.env`. Save it as UTF-8 without a byte-order mark
+   (Windows PowerShell 5.1: `Set-Content -Encoding utf8` adds one and the first variable is not read).
+3. Install exactly what the lock file says, without running package scripts:
+
+   ```
+   npm ci --ignore-scripts
+   ```
+4. Load the demo data. It can be run again at any time; the result is the same:
+
+   ```
+   npm run seed
+   ```
+5. Start the API on port 3001, or run the tests (`npm test` seeds the database itself, one file at a
+   time):
+
+   ```
+   npm start
+   npm test
+   ```
+6. Once per clone, so `git commit` runs the pre-commit hook (Prettier and ESLint for `client/`):
+
+   ```
+   git config core.hooksPath .githooks
+   ```
+
+`.env` is ignored by git; never commit it. The only file that is committed is `.env.example`, which holds
+placeholders.
 
 | Variable | What it is |
 |---|---|
