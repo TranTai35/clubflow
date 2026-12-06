@@ -1,15 +1,16 @@
-# ClubFlow project rules (PA#3 — React front end on a written API contract)
+# ClubFlow project rules (PA#3 React front end, PA#4 Express server)
 
-Read this file, `brief.md` and `docs/api/README.md` before writing code.
+Read this file, `brief.md` and `docs/api/README.md` before writing code. The rules for the front end are in
+*Stack*, *Never* and *Screens*; the rules for the server are in *Server* and *Server: never* below.
 
 ## Stack
 
 - Front end: React with Vite in `client/`, React Router (`BrowserRouter`), plain CSS in
   `client/src/styles.css` (bundled by Vite). No form library, no CSS framework, no other
   JavaScript framework (no Next.js, no Remix framework mode).
-- API: the contract in `docs/api/` is the source of truth. In PA#3 it is served by the mock
-  `mock/server.mjs` (Node built-in modules only, data in `mock/data/`); in PA#4 an Express server
-  replaces it on the same port (3001) without changing the front end.
+- API: the contract in `docs/api/` is the source of truth. The mock `mock/server.mjs` (Node built-in
+  modules only, data in `mock/data/`) served it in PA#3; the Express server in `server/` serves it now,
+  on the same port (3001), without changing the front end.
 - The front end calls relative paths only (`/api/...`). `client/vite.config.js` forwards `/api`
   to `http://localhost:3001` in both `server.proxy` and `preview.proxy`.
 - Signed-in user and token: one React context (`client/src/auth.jsx`), read with `useAuth()`.
@@ -32,6 +33,41 @@ Read this file, `brief.md` and `docs/api/README.md` before writing code.
 - Never write "verified", template footers ("©", Privacy Policy, Terms…) or sample people who are
   both an applicant and an interviewer.
 
+## Server (PA#4)
+
+- Node.js with Express in `server/`, PostgreSQL 17, one `pg` pool in `server/src/db.js`. Libraries:
+  `express`, `pg`, `jsonwebtoken`, `bcryptjs`, `multer`, nothing else, and never a package with an
+  install script (`npm ci --ignore-scripts` must install everything).
+- Settings come only from the variables of `server/.env.example`, read in `server/src/config.js`.
+- Routes live in `server/src/routes/`; the rules of the brief (R1-R8) and their data access are in
+  separate modules (`schedule-rules.js`, `schedule-data.js`, `campaign-data.js`, `setup-check.js`), so a
+  route stays short. Every refusal uses the contract's error shape.
+- Order of the checks on every request: token (401), role (403), the thing exists (404), the state
+  allows it (409), the values are valid (400).
+- Tests: `node:test` in `server/test/`, real HTTP requests, `npm test` (it runs one file at a time and
+  each file reseeds the database). A test name starts with its rule id (`R7 ...`).
+- Work one rule at a time: the test first, run it and see it fail for the right reason, commit it
+  as "(red)", then the code that makes it pass, committed after the test.
+
+## Server: never
+
+- Never change a test, `docs/api/` or the seed (`mock/data/`, `server/scripts/seed.js`) to make something
+  pass. When one of them looks wrong, stop and say so; the team decides, and a change is written in that
+  file's `## Changes` and in `AI-LOG.md` before the code.
+- Never build a query from strings: every value from a request goes in as a parameter, and a sort or
+  filter field is checked against a list.
+- Never put a secret in the code, and never `process.env.JWT_SECRET || '...'`: the server stops with a
+  message when `JWT_SECRET` is missing.
+- Never call `cors()` without options; only `CORS_ORIGIN` is allowed.
+- Never let an applicant see another applicant's application, an interviewer an interview that is not
+  theirs, or anyone but the Executive the internal note.
+- Never accept an upload that is not a PDF (first bytes `%PDF-`) or is over 5 MB; store it under
+  `UPLOAD_DIR` (outside `server/src/`) with a name the server chooses.
+- Never store a field the contract does not have, and never add a status code, field or error shape to an
+  answer that the contract does not show.
+- Never use `.skip`, `.only` or `todo` in a test.
+- Never commit `.env`, a connection string with a password, or a key.
+
 ## Screens
 
 - Landmarks (`header`, `nav`, `main`), a skip link, exactly one `<h1>` per screen and no skipped
@@ -52,3 +88,7 @@ Read this file, `brief.md` and `docs/api/README.md` before writing code.
 3. In the browser, with the mock in `normal`, `slow`, `error` and `empty` modes: each data screen
    shows loading, error + Retry, and empty states; routes open directly and after a reload.
 4. `npm run build` in `client/`; the built `client/dist/` is what is marked.
+5. For the server, in `server/`: `npm run seed`, then `npm test`; then with a fresh seed and the server
+   running, `node tools/contract-check.mjs --only <file>` for each file of `docs/api/` (each file runs on
+   its own, on a fresh seed). `git diff -- server/test docs/api mock` shows no change the team did not ask
+   for.
