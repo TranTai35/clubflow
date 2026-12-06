@@ -36,7 +36,8 @@ function corsForOneOrigin(allowed) {
   };
 }
 
-export function createApp() {
+/** `corsOrigin` defaults to CORS_ORIGIN; tests pass their own to check S3. */
+export function createApp({ corsOrigin = config.corsOrigin } = {}) {
   const app = express();
   app.disable('x-powered-by');
 
@@ -46,7 +47,7 @@ export function createApp() {
     next();
   });
 
-  app.use(corsForOneOrigin(config.corsOrigin));
+  app.use(corsForOneOrigin(corsOrigin));
   app.use(express.json({ limit: '1mb' }));
 
   // The endpoints of docs/api/README.md, under /api. Each router puts
