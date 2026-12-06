@@ -13,6 +13,7 @@ import express from 'express';
 import { authenticate, requireRole } from '../auth.js';
 import { campaignRow } from '../campaign-data.js';
 import { withTransaction } from '../db.js';
+import { notify } from '../notifications.js';
 import { ApiError, validationError } from '../errors.js';
 import {
   interviewSetup,
@@ -269,7 +270,18 @@ scheduleRouter.post('/confirm', authenticate, requireRole('executive'), async (r
       [campaign.id],
     );
     await db.query("UPDATE campaigns SET phase = 'confirmed' WHERE id = $1", [campaign.id]);
-    return readSchedule(db);
+
+    // Each applicant is told the date, time and room of every interview (08-notifications.md).
+    const confirmed = await readSchedule(db);
+    for (const row of confirmed.rows) {
+      await notify(db, {
+        userId: row.applicant.id,
+        applicationId: row.applicationId,
+        kind: 'interview',
+        message: `Your interview for ${row.position.title} (${row.applicationId}) is on ${confirmed.parameters.date} at ${row.start}–${row.end}, ${row.room.name}.`,
+      });
+    }
+    return confirmed;
   });
   res.json({ schedule });
 });

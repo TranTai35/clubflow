@@ -7,6 +7,8 @@ import { errorHandler, forbidden, notFound } from './errors.js';
 import { applicationsRouter } from './routes/applications.js';
 import { authRouter } from './routes/auth.js';
 import { campaignRouter } from './routes/campaign.js';
+import { interviewsRouter } from './routes/interviews.js';
+import { notificationsRouter } from './routes/notifications.js';
 import { scheduleRouter } from './routes/schedule.js';
 import { roomsRouter, setupRouter } from './routes/setup.js';
 
@@ -62,6 +64,8 @@ export function createApp({ corsOrigin = config.corsOrigin } = {}) {
   api.use('/rooms', roomsRouter);
   api.use('/interview-setup', setupRouter);
   api.use('/schedule', scheduleRouter);
+  api.use('/interviews', interviewsRouter);
+  api.use('/notifications', notificationsRouter);
   app.use('/api', api);
 
   app.use(notFound);
