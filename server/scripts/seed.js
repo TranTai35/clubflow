@@ -4,9 +4,12 @@
 // It drops the ClubFlow tables first, so it works on an empty database and on a
 // seeded one, and running it twice gives the same state. Everything happens in
 // one transaction: if a step fails, the database is left as it was.
+//
+// `npm run seed` runs this file; tests import `seed()` and call it before they start.
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import bcrypt from 'bcryptjs';
 import { config } from '../src/config.js';
 import { pool, withTransaction } from '../src/db.js';
@@ -51,7 +54,8 @@ function resetUploads() {
   for (const a of applications) fs.writeFileSync(path.join(config.uploadDir, `${a.id}.pdf`), sampleCv);
 }
 
-async function seed() {
+/** Rebuilds the tables and loads the seed. Uses the shared pool and leaves it open. */
+export async function seed() {
   // Hash before the transaction: bcrypt is slow on purpose.
   const hashes = new Map();
   for (const u of users) hashes.set(u.id, await bcrypt.hash(u.password, 10));
@@ -139,20 +143,25 @@ async function seed() {
   resetUploads();
 }
 
-try {
-  await seed();
-  const { rows } = await pool.query(`
-    SELECT (SELECT count(*) FROM users)::int AS users,
-           (SELECT count(*) FROM applications)::int AS applications,
-           (SELECT count(*) FROM rooms)::int AS rooms,
-           (SELECT 'A' || lpad((max(substring(id FROM 2)::int) + 1)::text, 2, '0') FROM applications) AS next_id`);
-  const c = rows[0];
-  console.log(`Seeded: ${c.users} users, ${c.applications} applications, ${c.rooms} rooms, campaign ${campaign.id} (open). Next application id: ${c.next_id}.`);
-  console.log(`CVs in ${config.uploadDir}`);
-} catch (err) {
-  console.error('Seed failed.');
-  console.error(`  ${err.message}`);
-  process.exitCode = 1;
-} finally {
-  await pool.end();
+async function main() {
+  try {
+    await seed();
+    const { rows } = await pool.query(`
+      SELECT (SELECT count(*) FROM users)::int AS users,
+             (SELECT count(*) FROM applications)::int AS applications,
+             (SELECT count(*) FROM rooms)::int AS rooms,
+             (SELECT 'A' || lpad((max(substring(id FROM 2)::int) + 1)::text, 2, '0') FROM applications) AS next_id`);
+    const c = rows[0];
+    console.log(`Seeded: ${c.users} users, ${c.applications} applications, ${c.rooms} rooms, campaign ${campaign.id} (open). Next application id: ${c.next_id}.`);
+    console.log(`CVs in ${config.uploadDir}`);
+  } catch (err) {
+    console.error('Seed failed.');
+    console.error(`  ${err.message}`);
+    process.exitCode = 1;
+  } finally {
+    await pool.end();
+  }
 }
+
+// Only when run as `node scripts/seed.js`, not when a test imports seed().
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) await main();
