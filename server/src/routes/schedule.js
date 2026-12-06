@@ -3,6 +3,8 @@
 //   POST /api/schedule/generate   R5: a new draft that follows the brief
 //   PUT  /api/schedule/rows/:applicationId           R6: edit a row; the draft is checked again
 //   POST /api/schedule/rows/:applicationId/resolve   R6: move a Conflict row to a free time
+//   POST /api/schedule/save      Save Changes: the draft stays a draft
+//   POST /api/schedule/confirm   R7: Approve & Confirm, only when the schedule is ready
 //
 // Checks in the contract's order: token (401), role (403), the schedule already
 // confirmed (409), no draft (409), the row (404), then the body (400).
@@ -206,6 +208,67 @@ scheduleRouter.post('/rows/:applicationId/resolve', authenticate, requireRole('e
 
     await moveRow(db, row.application_id, free);
     await markChanged(db, campaign.id);
+    return readSchedule(db);
+  });
+  res.json({ schedule });
+});
+
+// Save Changes: stores the draft; it is still a draft.
+scheduleRouter.post('/save', authenticate, requireRole('executive'), async (req, res) => {
+  const schedule = await withTransaction(async (db) => {
+    const campaign = await campaignRow(db, { lock: true });
+    const head = await scheduleHeader(db, campaign.id, { lock: true });
+    if (head.status === 'confirmed') throw scheduleConfirmed();
+    if (head.status !== 'draft') throw noDraft();
+    await db.query('UPDATE schedules SET saved_at = now(), has_unsaved_changes = FALSE WHERE campaign_id = $1', [campaign.id]);
+    return readSchedule(db);
+  });
+  res.json({ schedule });
+});
+
+/** R7: what stops the confirmation, one message per key (`campaign`, or an application id). */
+async function notReady(db, campaign, schedule) {
+  const blocks = {};
+  if (campaign.phase === 'open') blocks.campaign = 'Applications are still open. Close them first.';
+
+  const { rows: submitted } = await db.query("SELECT id FROM applications WHERE status = 'submitted' ORDER BY id");
+  for (const a of submitted) blocks[a.id] = 'Submitted: the application has not been reviewed yet.';
+
+  const { rows: shortlisted } = await db.query("SELECT id FROM applications WHERE status = 'shortlisted' ORDER BY id");
+  const inDraft = new Set(schedule.rows.map((r) => r.applicationId));
+  for (const a of shortlisted) {
+    if (!inDraft.has(a.id)) blocks[a.id] = 'Unassigned: the application is not in the draft. Generate the draft again.';
+  }
+  const stillShortlisted = new Set(shortlisted.map((a) => a.id));
+  for (const row of schedule.rows) {
+    if (!stillShortlisted.has(row.applicationId)) blocks[row.applicationId] = 'Not shortlisted: the application changed after the draft was made. Generate the draft again.';
+    else if (row.status === 'conflict') blocks[row.applicationId] = `Conflict: ${row.reason}`;
+    else if (row.status === 'unassigned') blocks[row.applicationId] = `Unassigned: ${row.reason}`;
+  }
+  return blocks;
+}
+
+// R7 — Approve & Confirm Schedule. Only when applications are closed, none is still
+// submitted, the draft exists and every row is proposed. After it the campaign, the
+// applications and the schedule are read-only (campaign.phase = 'confirmed' is what
+// the other routes check).
+scheduleRouter.post('/confirm', authenticate, requireRole('executive'), async (req, res) => {
+  const schedule = await withTransaction(async (db) => {
+    const campaign = await campaignRow(db, { lock: true });
+    const head = await scheduleHeader(db, campaign.id, { lock: true });
+    if (head.status === 'confirmed') throw scheduleConfirmed();
+    if (head.status !== 'draft') throw noDraft();
+
+    const blocks = await notReady(db, campaign, await readSchedule(db));
+    if (Object.keys(blocks).length) throw new ApiError(409, 'SCHEDULE_NOT_READY', 'The schedule cannot be confirmed yet.', blocks);
+
+    await db.query(
+      `UPDATE schedules
+          SET status = 'confirmed', confirmed_at = now(), saved_at = coalesce(saved_at, now()), has_unsaved_changes = FALSE
+        WHERE campaign_id = $1`,
+      [campaign.id],
+    );
+    await db.query("UPDATE campaigns SET phase = 'confirmed' WHERE id = $1", [campaign.id]);
     return readSchedule(db);
   });
   res.json({ schedule });

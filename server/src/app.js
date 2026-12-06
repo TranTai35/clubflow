@@ -8,6 +8,7 @@ import { applicationsRouter } from './routes/applications.js';
 import { authRouter } from './routes/auth.js';
 import { campaignRouter } from './routes/campaign.js';
 import { scheduleRouter } from './routes/schedule.js';
+import { roomsRouter, setupRouter } from './routes/setup.js';
 
 /**
  * S3: CORS for one origin only, CORS_ORIGIN. No cors() package with its open
@@ -58,6 +59,8 @@ export function createApp({ corsOrigin = config.corsOrigin } = {}) {
   api.use('/auth', authRouter);
   api.use('/applications', applicationsRouter);
   api.use('/campaign', campaignRouter);
+  api.use('/rooms', roomsRouter);
+  api.use('/interview-setup', setupRouter);
   api.use('/schedule', scheduleRouter);
   app.use('/api', api);
 
