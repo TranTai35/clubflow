@@ -1,7 +1,5 @@
 # ClubFlow back end (PA#4)
 
-Draft skeleton. Every `TODO` must be filled in or removed before the hand-in.
-
 ## 1. Team
 
 | Full name | Student ID | GitHub |
@@ -99,12 +97,28 @@ Internal screening note the seed puts on A01: `Strong writing sample. Ask about 
 
 ## 4. Data model
 
-PostgreSQL tables in `server/db/schema.sql`:
+PostgreSQL tables in `server/db/schema.sql` (`npm run seed` drops and recreates them). Field names follow
+`docs/api/` in snake_case; dates are `DATE`, clock times of the interview day are `TEXT 'HH:MM'`, moments are
+`TIMESTAMPTZ`.
 
-TODO: one line per table with its main fields and links. Tables: `users`, `rooms`, `campaigns`,
-`departments`, `positions`, `slots`, `interview_setup`, `setup_rooms`, `interviewer_positions`,
-`interviewer_availability`, `applications`, `application_availability`, `schedules`, `schedule_rows`,
-`assessments`, `notifications`.
+| Table | Main fields | Links |
+|---|---|---|
+| `users` | `id`, `name`, `role` (`executive`, `applicant`, `interviewer`), `email` (unique, lower case), `password_hash` (bcrypt only, no password column) | referenced by `applications`, `interviewer_*`, `schedule_rows`, `assessments`, `notifications` |
+| `rooms` | `id`, `name`, `sort_order` (the club's rooms) | referenced by `setup_rooms`, `schedule_rows` |
+| `campaigns` | `id`, `name`, `host_club`, `description`, `opens_on`, `closes_on`, `interview_date`, `instructions`, `phase` (`open`, `closed`, `confirmed`), `published_at`, `draft` (JSONB), `draft_saved_at` | one row; parent of `departments`, `slots`, `interview_setup`, `setup_rooms`, `schedules` |
+| `departments` | `id`, `campaign_id`, `name`, `sort_order` | `campaign_id` → `campaigns` |
+| `positions` | `id`, `department_id`, `title`, `quota`, `description`, `requirements` | `department_id` → `departments`; an application on it blocks its removal |
+| `slots` | `id`, `campaign_id`, `start_time`, `end_time` (the hours applicants choose from) | `campaign_id` → `campaigns` |
+| `interview_setup` | `campaign_id`, `slot_duration` (15, 20 or 30) | `campaign_id` → `campaigns` |
+| `setup_rooms` | `campaign_id`, `room_id`, `sort_order` (the rooms the campaign uses) | → `campaigns`, `rooms` |
+| `interviewer_positions` | `interviewer_id`, `position_id` | → `users`, `positions` |
+| `interviewer_availability` | `interviewer_id`, `start_time`, `end_time`, `sort_order` | `interviewer_id` → `users` |
+| `applications` | `id` (`A01`, …), `applicant_id`, `position_id`, the form fields, `cv_file_name`, `cv_size`, `cv_stored_name`, `note` (internal), `status` (`submitted`, `shortlisted`, `rejected`), `submitted_at`, `result_decision` (`pass`, `fail`), `result_published_at`; `UNIQUE (applicant_id, position_id)` (R3) | → `users`, `positions` |
+| `application_availability` | `application_id`, `slot_id` | → `applications`, `slots` |
+| `schedules` | `campaign_id`, `status` (`none`, `draft`, `confirmed`), `interview_date`, `window_start`, `window_end`, `duration`, `saved_at`, `confirmed_at`, `has_unsaved_changes` | `campaign_id` → `campaigns` |
+| `schedule_rows` | `application_id`, `start_time`, `end_time`, `interviewer_id`, `room_id`, `unassigned_reason`; a row is placed or unassigned (`CHECK`). There is no status column: `proposed` / `conflict` are worked out from the times at every read (`checkRows`) | → `applications`, `users`, `rooms` |
+| `assessments` | `application_id`, `interviewer_id`, `score` (1–5), `recommendation` (`pass`, `fail`), `comments` (1–1000), `submitted_at`; one per application (primary key) | → `applications`, `users` |
+| `notifications` | `id` (the API shows `n-<id>`), `user_id`, `application_id`, `kind` (`interview`, `result`), `message`, `created_at`, `read` | → `users`, `applications` |
 
 ## 5. Rules and checks
 
@@ -118,10 +132,10 @@ through the API.
 | R2 An application is checked before it is stored | `server/src/routes/applications.js` (`checkApplicationForm`, `POST /`), `server/src/uploads.js`, `server/src/campaign-data.js` (`acceptsApplications`) | `server/test/r2-application-checks.test.js`: `R2 a slot that is not one of the club's, or no slot, returns 400 and nothing is stored`, `R2 applying after the campaign is closed returns 409 CAMPAIGN_CLOSED and nothing is stored`, and 5 more `R2 …` | [R2 checks](#r2-checks) |
 | R3 One application per position | `server/src/routes/applications.js` (`POST /`, duplicate check under the application lock); `UNIQUE (applicant_id, position_id)` in `server/db/schema.sql` | `server/test/r3-one-application-per-position.test.js`: `R3 second application for the same position returns 409 with the id of the first`, and 3 more `R3 …` | [R3 checks](#r3-checks) |
 | R4 A decision changes one application | `server/src/routes/applications.js` (`changeOne`, `PATCH /:id/status`, `PUT /:id/note`) | `server/test/r4-decision-one-application.test.js`: `R4 shortlisting A01 leaves A02 as it was`, `R4 the internal note stays with the application it was written on`, and 5 more `R4 …` | [R4 checks](#r4-checks) |
-| R5 The draft schedule follows the brief | TODO | TODO | TODO |
-| R6 Every edit is checked again | TODO | TODO | TODO |
-| R7 Confirmation has conditions, and then nothing changes | TODO | TODO | TODO |
-| R8 Assessments and results | TODO | TODO | TODO |
+| R5 The draft schedule follows the brief | `server/src/schedule-rules.js` (`planDraft`, `candidateStarts`), `server/src/routes/schedule.js` (`POST /generate`, `generateErrors`), `server/src/schedule-data.js` (`shortlistedApplications`, `interviewSetup`) | `server/test/r5-draft-schedule.test.js`: `R5 only shortlisted applications are scheduled`, `R5 an application that cannot be placed is Unassigned with its reason, not rejected`, `R5 the same student is never in two overlapping interviews`, and 5 more `R5 …` | [R5 checks](#r5-checks) |
+| R6 Every edit is checked again | `server/src/schedule-rules.js` (`checkRows`, `editProblems`, `findFreeTime`), `server/src/routes/schedule.js` (`PUT /rows/:applicationId`, `POST /rows/:applicationId/resolve`), `server/src/schedule-data.js` (`readSchedule` works out every row's status at each read) | `server/test/r6-edits-checked-again.test.js`: `R6 moving A01 and A02 both to 09:00-09:20 makes both Conflict, naming each other`, `R6 giving one interviewer two interviews at once makes both Conflict`, `R6 resolving a conflict moves the row to a time that overlaps nothing`, and 4 more `R6 …` | [R6 checks](#r6-checks) |
+| R7 Confirmation has conditions, and then nothing changes | `server/src/routes/schedule.js` (`POST /confirm`, `notReady`; sets `campaigns.phase = 'confirmed'`), `scheduleConfirmed` in `server/src/schedule-data.js`; the lock after confirmation: `campaignLocked` in `server/src/campaign-data.js`, used in `server/src/routes/campaign.js`, `server/src/routes/setup.js` (`PUT /interview-setup`) and `changeOne` in `server/src/routes/applications.js` | `server/test/r7-confirmation.test.js`: `R7 confirmation is refused with 409 naming every conflict and every unassigned application`, `R7 confirmation is refused with 409 while applications are still open`, `R7 after confirmation editing a row is refused with 409`, `R7 after confirmation changing an application is refused with 409`, and 9 more `R7 …` | [R7 checks](#r7-checks) |
+| R8 Assessments and results | `server/src/routes/interviews.js` (`POST /:applicationId/assessment`, `findInterview`), `server/src/routes/applications.js` (`PUT /:id/result`, `POST /:id/result/publish`), `server/src/routes/notifications.js`, `server/src/notifications.js` (`notify`) | `server/test/r8-assessments-results.test.js`: `R8 only the assigned interviewer submits an assessment`, `R8 an assessment is submitted once and cannot be replaced`, `R8 publishing a result sends the applicant an in-app notification`, `R8 a result is refused until the schedule is confirmed`, and 7 more `R8 …` | [R8 checks](#r8-checks) |
 | S1 No query built from strings | Every `pool.query(sql, [values])` in `server/src/` (`auth.js`, `routes/auth.js`, `routes/applications.js`): values only as `$1`, `$2`; the only SQL built in code is from constants (`selectApplications(DETAIL_COLUMNS…)`) | `server/test/auth.test.js`: *S1: SQL in an id or an e-mail is only data*; *S1: queries never splice a request value into SQL* | [5.1](#51-s1-sql-in-the-input-is-only-data): SQL in the id → `404`, in the e-mail and password → `401` |
 | S2 No secret in the code | `server/src/config.js` (stops without `DATABASE_URL` or `JWT_SECRET`, no fallback); `.gitignore` (`.env`, `server/.env`); only `server/.env.example` with placeholders is committed | `server/test/auth.test.js`: *S2: the server stops with the reason when JWT_SECRET is missing*; *S2: no fallback secret in the source, no .env file in git* | [5.2](#52-s2-no-secret-in-the-history-none-needed-to-start): history search for secrets; start the server without `JWT_SECRET` → exit 1 with the reason |
 | S3 No open CORS | `server/src/app.js` (`corsForOneOrigin`): no `cors` package, no `*`; only `CORS_ORIGIN` gets `Access-Control-Allow-Origin`, a preflight from any other origin gets `403` | `server/test/auth.test.js`: *S3: only CORS_ORIGIN gets Access-Control-Allow-Origin*; *S3: a preflight from another origin is refused, from CORS_ORIGIN accepted*; *S3: without CORS_ORIGIN no origin gets a CORS header*; *S3: no cors package and no wildcard origin in the source* | [5.3](#53-s3-one-origin-only): preflight from `http://evil.example` → `403`, from `CORS_ORIGIN` → `204` with the header |
@@ -362,6 +376,375 @@ Content-Type: application/json
 
 {"application": {"id": "A01", "applicant": {…}, "position": {…}, "submittedAt": "2026-11-24T09:12:00+07:00", "status": "shortlisted", "interview": null, "result": null, "phone": "0901000001", "faculty": "Information Technology", "statement": "…", "availability": […], "cv": {…}, "note": "Strong writing sample. Ask about deadlines in the interview."}}
 ```
+
+### R5 checks
+
+State first: the seed leaves A01 and A02 `submitted`, and only shortlisted applications are scheduled. So
+shortlist them (A03, A04 and A05 are shortlisted in the seed) and close the campaign:
+
+```http
+PATCH /api/applications/A01/status
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{"status": "shortlisted"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"application": {"id": "A01", "status": "shortlisted", …}}
+```
+
+The same request for `A02`, then:
+
+```http
+POST /api/campaign/close
+Authorization: Bearer {{token:exec}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"campaign": {"id": "cmp-2026", "phase": "closed", …}}
+```
+
+A window that cannot work is refused with a message per field:
+
+```http
+POST /api/schedule/generate
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{"date": "2026-12-10", "windowStart": "11:00", "windowEnd": "09:00", "duration": 25}
+```
+
+```http
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+
+{"error": {"code": "VALIDATION_ERROR", "message": "Some fields need attention.", "details": {"date": "Interviews are on the campaign's interview date, 2026-12-09.", "windowEnd": "The end must be later than the start.", "duration": "Choose 15, 20 or 30 minutes."}}}
+```
+
+The draft has one row for each shortlisted application (A01–A05; A06–A08 were rejected and are not in it),
+each with the interviewer of its position, a room, and 20 minutes. A01 and A02 are the same student and both
+fit 09:00, so both are `conflict`, naming each other; A05 has no room at a time its interviewer is free, so
+it is `unassigned` with the reason, and it is still `shortlisted`:
+
+```http
+POST /api/schedule/generate
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{"date": "2026-12-09", "windowStart": "09:00", "windowEnd": "11:00", "duration": 20}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"schedule": {"status": "draft", "parameters": {"date": "2026-12-09", "windowStart": "09:00", "windowEnd": "11:00", "duration": 20}, "rows": [
+  {"applicationId": "A01", "applicant": {"id": "u-studenta", "name": "Student A"}, "position": {"id": "pos-content", "title": "Content"}, "start": "09:00", "end": "09:20", "interviewer": {"id": "u-int-content", "name": "Trần Minh Khoa"}, "room": {"id": "room-a", "name": "Room A (Media Lab)"}, "status": "conflict", "reason": "Student A also has A02 at 09:00–09:20.", "conflictsWith": ["A02"]},
+  {"applicationId": "A02", …, "start": "09:00", "end": "09:20", "interviewer": {"id": "u-int-comms", "name": "Võ Thanh Tâm"}, "room": {"id": "room-b", "name": "Room B (Meeting Room)"}, "status": "conflict", "reason": "Student A also has A01 at 09:00–09:20.", "conflictsWith": ["A01"]},
+  {"applicationId": "A03", …, "start": "09:20", "end": "09:40", …, "status": "proposed", "reason": null, "conflictsWith": []},
+  {"applicationId": "A04", …, "start": "09:20", "end": "09:40", …, "status": "proposed", "reason": null, "conflictsWith": []},
+  {"applicationId": "A05", "applicant": {…}, "position": {"id": "pos-events", "title": "Event Operations"}, "start": null, "end": null, "interviewer": null, "room": null, "status": "unassigned", "reason": "No room is free at a time when the applicant and a Event Operations interviewer are both available.", "conflictsWith": []}
+], "savedAt": null, "confirmedAt": null, "hasUnsavedChanges": true}}
+```
+
+```http
+GET /api/applications/A05
+Authorization: Bearer {{token:exec}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"application": {"id": "A05", …, "status": "shortlisted", …}}
+```
+
+### R6 checks
+
+State: the draft of the R5 checks above. Resolving A02 moves it to the first time that overlaps nothing, so
+A01 is no longer in conflict:
+
+```http
+POST /api/schedule/rows/A02/resolve
+Authorization: Bearer {{token:exec}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"schedule": {"status": "draft", …, "rows": [
+  {"applicationId": "A01", …, "start": "09:00", "end": "09:20", …, "status": "proposed", "reason": null, "conflictsWith": []},
+  {"applicationId": "A02", …, "start": "09:40", "end": "10:00", "interviewer": {"id": "u-int-comms", "name": "Võ Thanh Tâm"}, "room": {"id": "room-a", "name": "Room A (Media Lab)"}, "status": "proposed", "reason": null, "conflictsWith": []},
+  …
+], "savedAt": null, "confirmedAt": null, "hasUnsavedChanges": true}}
+```
+
+A row that is not in conflict cannot be resolved:
+
+```http
+POST /api/schedule/rows/A03/resolve
+Authorization: Bearer {{token:exec}}
+```
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/json
+
+{"error": {"code": "NOT_IN_CONFLICT", "message": "A03 is not in conflict. Use Edit to change it.", "details": {}}}
+```
+
+An edit with values that break the rules is refused, one message per field, and the row does not change:
+
+```http
+PUT /api/schedule/rows/A04
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{"start": "10:00", "interviewerId": "u-int-content", "roomId": "room-c"}
+```
+
+```http
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+
+{"error": {"code": "VALIDATION_ERROR", "message": "Some fields need attention.", "details": {"start": "Phạm Quốc Bảo is available 09:00–10:00 only.", "interviewerId": "Trần Minh Khoa does not interview for Communications.", "roomId": "Room C (Studio) is not one of the campaign's rooms."}}}
+```
+
+An edit that gives the Communications interviewer two interviews at 09:40 is accepted, and the whole draft is
+checked again: A02 and A04 both become `conflict`, naming each other:
+
+```http
+PUT /api/schedule/rows/A04
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{"start": "09:40", "interviewerId": "u-int-comms", "roomId": "room-b"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"schedule": {"status": "draft", …, "rows": [
+  {"applicationId": "A01", …, "status": "proposed", "reason": null, "conflictsWith": []},
+  {"applicationId": "A02", …, "start": "09:40", "end": "10:00", …, "status": "conflict", "reason": "Võ Thanh Tâm also interviews A04 at 09:40–10:00.", "conflictsWith": ["A04"]},
+  {"applicationId": "A03", …, "status": "proposed", "reason": null, "conflictsWith": []},
+  {"applicationId": "A04", …, "start": "09:40", "end": "10:00", …, "status": "conflict", "reason": "Võ Thanh Tâm also interviews A02 at 09:40–10:00.", "conflictsWith": ["A02"]},
+  {"applicationId": "A05", …, "status": "unassigned", …}
+], "savedAt": null, "confirmedAt": null, "hasUnsavedChanges": true}}
+```
+
+Giving the same room (or moving A01 and A02 to the same time again) is checked the same way (tests
+`R6 giving one room two interviews at once makes both Conflict` and `R6 moving A01 and A02 both to 09:00-09:20 …`).
+
+### R7 checks
+
+State: the draft of the R5 checks (A01 and A02 shortlisted, the campaign closed, `generate`). Confirming
+while A01 and A02 are in conflict and A05 is unassigned is refused, naming each one; the schedule stays a draft:
+
+```http
+POST /api/schedule/confirm
+Authorization: Bearer {{token:exec}}
+```
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/json
+
+{"error": {"code": "SCHEDULE_NOT_READY", "message": "The schedule cannot be confirmed yet.", "details": {"A01": "Conflict: Student A also has A02 at 09:00–09:20.", "A02": "Conflict: Student A also has A01 at 09:00–09:20.", "A05": "Unassigned: No room is free at a time when the applicant and a Event Operations interviewer are both available."}}}
+```
+
+Without a draft the answer is `409 NO_DRAFT`; while applications are still open `details` has `campaign`; an
+application still `submitted` is named by its id. Next, fix the draft (`POST /api/schedule/rows/A02/resolve`, then
+`PUT /api/schedule/rows/A05` with `{"start": "09:00", "interviewerId": "u-int-events", "roomId": "room-b"}`) and
+confirm:
+
+```http
+POST /api/schedule/confirm
+Authorization: Bearer {{token:exec}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"schedule": {"status": "confirmed", "parameters": {…}, "rows": […], "savedAt": "…", "confirmedAt": "…", "hasUnsavedChanges": false}}
+```
+
+Confirming again, and every change after confirmation, is refused with `409`. Each of these requests leaves the data as it was:
+
+```http
+POST /api/schedule/confirm
+Authorization: Bearer {{token:exec}}
+```
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/json
+
+{"error": {"code": "SCHEDULE_CONFIRMED", "message": "The schedule is confirmed and can no longer change.", "details": {}}}
+```
+
+`POST /api/schedule/generate`, `PUT /api/schedule/rows/A01` and `POST /api/schedule/save` give the same
+`SCHEDULE_CONFIRMED`. The campaign, the interview setup and the screening decisions give `CAMPAIGN_LOCKED`:
+
+```http
+PATCH /api/applications/A01/status
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{"status": "rejected"}
+```
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/json
+
+{"error": {"code": "CAMPAIGN_LOCKED", "message": "The schedule is confirmed: the campaign is read-only.", "details": {}}}
+```
+
+`POST /api/campaign/publish` and `PUT /api/interview-setup` give the same `CAMPAIGN_LOCKED`. Student A and the
+interviewers are refused the confirmation with `403`.
+
+### R8 checks
+
+State: the confirmed schedule of the R7 checks. Only the assigned interviewer submits an assessment; the
+Communications interviewer is refused on A01, the Executive too:
+
+```http
+POST /api/interviews/A01/assessment
+Authorization: Bearer {{token:int-comms}}
+Content-Type: application/json
+
+{"score": 4, "recommendation": "pass", "comments": "Clear answers."}
+```
+
+```http
+HTTP/1.1 403 Forbidden
+Content-Type: application/json
+
+{"error": {"code": "FORBIDDEN", "message": "Your role cannot do this.", "details": {}}}
+```
+
+```http
+POST /api/interviews/A01/assessment
+Authorization: Bearer {{token:int-content}}
+Content-Type: application/json
+
+{"score": 4, "recommendation": "pass", "comments": "Clear writing samples; answered the deadline questions well."}
+```
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json
+
+{"assessment": {"applicationId": "A01", "interviewer": {"id": "u-int-content", "name": "Trần Minh Khoa"}, "score": 4, "recommendation": "pass", "comments": "Clear writing samples; answered the deadline questions well.", "submittedAt": "…"}}
+```
+
+A second assessment is refused and the first stays:
+
+```http
+POST /api/interviews/A01/assessment
+Authorization: Bearer {{token:int-content}}
+Content-Type: application/json
+
+{"score": 5, "recommendation": "pass", "comments": "Second try."}
+```
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/json
+
+{"error": {"code": "ALREADY_ASSESSED", "message": "A01 already has an assessment.", "details": {}}}
+```
+
+Values outside the limits (`{"score": 7, "recommendation": "maybe", "comments": ""}`) give `400` with a message for
+`score`, `recommendation` and `comments`; before the schedule is confirmed there is no interview and the answer
+is `404`. The Executive records Pass for A01; Student A does not see it yet:
+
+```http
+PUT /api/applications/A01/result
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{"decision": "pass"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"application": {"id": "A01", …, "result": {"decision": "pass", "publishedAt": null}, …, "note": "Strong writing sample. Ask about deadlines in the interview."}}
+```
+
+```http
+GET /api/applications/A01
+Authorization: Bearer {{token:studentA}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"application": {"id": "A01", …, "result": null, …}}
+```
+
+Publishing shows the result on that application and sends Student A an in-app notification; A02 is not touched.
+The notification list is the applicant's own, newest first (`n-1` and `n-2` are the interview notifications
+that confirmation created):
+
+```http
+POST /api/applications/A01/result/publish
+Authorization: Bearer {{token:exec}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"application": {"id": "A01", …, "result": {"decision": "pass", "publishedAt": "…"}, …}}
+```
+
+```http
+GET /api/notifications
+Authorization: Bearer {{token:studentA}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"items": [{"id": "n-6", "applicationId": "A01", "kind": "result", "message": "The result of your application for Content (A01) is published: passed.", "createdAt": "…", "read": false}, {"id": "n-2", "applicationId": "A02", "kind": "interview", "message": "Your interview for Communications (A02) is on 2026-12-09 at 09:40–10:00, Room A (Media Lab).", "createdAt": "…", "read": false}, {"id": "n-1", "applicationId": "A01", "kind": "interview", "message": "Your interview for Content (A01) is on 2026-12-09 at 09:00–09:20, Room A (Media Lab).", "createdAt": "…", "read": false}]}
+```
+
+Once published the result cannot change:
+
+```http
+PUT /api/applications/A01/result
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{"decision": "fail"}
+```
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/json
+
+{"error": {"code": "RESULT_PUBLISHED", "message": "The result of A01 is published and cannot change.", "details": {}}}
+```
+
+An application rejected at CV screening has no interview: `PUT /api/applications/A06/result` gives
+`409 NOT_SCHEDULED`; before the confirmation it is `409 SCHEDULE_NOT_CONFIRMED`; publishing with nothing recorded is
+`409 NO_DECISION`.
 
 ### S5 checks
 
@@ -631,9 +1014,32 @@ CSRF protection as well, which the contract does not describe.
 
 ## 8. Product owner decisions
 
-TODO: a link to each product-owner post the team relies on, and what it decided. Team decisions are in
-`docs/decisions.md`.
+We did not find posts of the product owners under *ClubFlow — questions for the product owners* that answer
+the points below, so we have no link to cite (the same as in `FRONTEND.md`, section 5). These are the team's
+own decisions where the brief and the contract leave room. They are in the code and in `docs/api/`, and any of
+them can change if a product-owner post says otherwise. The seed decisions are in `docs/decisions.md`.
+
+| Decision | Where |
+|---|---|
+| Closing applications is the Executive's action (`POST /api/campaign/close`); closing twice answers `200` and changes nothing. The schedule can be generated while applications are open, but it cannot be confirmed until they are closed. | `docs/api/04-campaign.md`, `docs/api/05-schedule.md`, `server/src/routes/schedule.js` (`notReady`) |
+| The generator places each application on its own (first free time, interviewer and room, in id order) and then checks the whole draft for overlaps of the same applicant, interviewer or room. Resolve moves a conflicting row to the first time that overlaps nothing. | `docs/api/05-schedule.md`, `server/src/schedule-rules.js` |
+| A row's status is not stored: it is worked out from the times at every read, so it can never disagree with them. | `server/src/schedule-data.js` (`readSchedule`) |
+| Confirm needs no *Save Changes* first: it stores the draft itself (`savedAt` is set). | `server/src/routes/schedule.js` (`POST /confirm`) |
+| Confirm is also refused when a shortlisted application has no row in the draft, or a row belongs to an application that is no longer shortlisted (screening changed after the draft was made); the answer names it and says to generate again. | `server/src/routes/schedule.js` (`notReady`) |
+| Confirmation notifies every scheduled applicant of the date, time and room (`kind` `interview`); publishing a result notifies that applicant (`kind` `result`). Only the API creates notifications. | `docs/api/08-notifications.md`, `server/src/routes/schedule.js`, `server/src/routes/applications.js` |
+| A result is recorded first and can change until it is published; each application has its own result. An interviewer never sees it; the Executive sees a recorded decision. | `docs/api/07-results.md`, `server/src/routes/interviews.js` |
+| After confirmation the campaign, the interview setup, the screening decisions and the schedule are read-only (`CAMPAIGN_LOCKED`, `SCHEDULE_CONFIRMED`); one flag, `campaigns.phase = 'confirmed'`, is the lock. | `docs/api/05-schedule.md`, `server/src/campaign-data.js` |
 
 ## 9. Not done
 
-TODO: any endpoint, rule or check that does not work. Write "nothing" only if that is true.
+Every endpoint of `docs/api/README.md` (29) is served, and `npm test` passes on CI (the `Server tests` job, runs
+#45 and #46 of PR #18). These limits are known and are not tested:
+
+- **The draft does not follow the setup.** Changing the interview setup (`PUT /api/interview-setup`) or the
+  screening decision of an application after a draft exists does not change the rows of that draft. The
+  Executive generates the draft again; confirmation refuses a draft that no longer matches the shortlist, but
+  it does not recheck a room that was removed from the setup, or an interviewer whose availability changed.
+- **No sign-out endpoint and no token revocation.** The contract has none; a token stays valid for 7 days
+  (`server/src/auth.js`) unless the account is deleted.
+- **No limit on sign-in attempts.** Not asked for by the brief or the rubric.
+- **The front end's use of the real API** is described in `FRONTEND.md`, not here: this document covers the server.
