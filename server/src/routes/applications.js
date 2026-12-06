@@ -17,6 +17,7 @@ import { acceptsApplications, campaignLocked, campaignRow, campaignSlots } from 
 import { pool, withTransaction } from '../db.js';
 import { ApiError, forbidden, validationError } from '../errors.js';
 import { toMoment } from '../format.js';
+import { notify } from '../notifications.js';
 import { cvDisplayName, cvPath, cvProblem, isPdf, readApplicationForm, removeCv, storeCv } from '../uploads.js';
 import { isApplicationId, isEmail } from '../validate.js';
 
@@ -318,4 +319,69 @@ applicationsRouter.get('/:id/cv', authenticate, requireRole('executive', 'applic
     'Cache-Control': 'private, no-store',
   });
   res.send(bytes);
+});
+
+// ---------------------------------------------------------------- results (R8)
+
+/**
+ * The application row, locked, with its position title; 404 when there is none.
+ * Order of the checks for a result: 401, 403 (executive only), 404, 409, then 400.
+ */
+async function lockedForResult(db, id) {
+  const { rows } = isApplicationId(id)
+    ? await db.query(
+        `SELECT a.id, a.applicant_id, a.result_decision, a.result_published_at, p.title AS position_title
+           FROM applications a JOIN positions p ON p.id = a.position_id
+          WHERE a.id = $1 FOR UPDATE OF a`,
+        [id],
+      )
+    : { rows: [] };
+  if (!rows.length) throw applicationNotFound(id);
+  return rows[0];
+}
+
+const resultPublished = (id) => new ApiError(409, 'RESULT_PUBLISHED', `The result of ${id} is published and cannot change.`);
+
+// R8 — records (or changes) the decision; the applicant does not see it yet. Only
+// an application with an interview in the confirmed schedule has a result.
+applicationsRouter.put('/:id/result', authenticate, requireRole('executive'), async (req, res) => {
+  const { id } = req.params;
+  const application = await withTransaction(async (db) => {
+    const row = await lockedForResult(db, id);
+
+    const { rows: schedule } = await db.query('SELECT status FROM schedules ORDER BY campaign_id LIMIT 1');
+    if (schedule[0]?.status !== 'confirmed') {
+      throw new ApiError(409, 'SCHEDULE_NOT_CONFIRMED', 'The schedule is not confirmed yet.');
+    }
+    const interview = await db.query('SELECT 1 FROM schedule_rows WHERE application_id = $1 AND start_time IS NOT NULL', [id]);
+    if (!interview.rows.length) throw new ApiError(409, 'NOT_SCHEDULED', `${id} has no interview in the confirmed schedule.`);
+    if (row.result_published_at !== null) throw resultPublished(id);
+
+    const decision = req.body?.decision;
+    if (!['pass', 'fail'].includes(decision)) throw validationError({ decision: 'Choose pass or fail.' });
+    await db.query('UPDATE applications SET result_decision = $1 WHERE id = $2', [decision, id]);
+    return (await applicationDetail(db, id, req.user)).application;
+  });
+  res.json({ application });
+});
+
+// R8 — publishes the recorded decision: the applicant sees it on that application
+// and gets an in-app notification.
+applicationsRouter.post('/:id/result/publish', authenticate, requireRole('executive'), async (req, res) => {
+  const { id } = req.params;
+  const application = await withTransaction(async (db) => {
+    const row = await lockedForResult(db, id);
+    if (row.result_decision === null) throw new ApiError(409, 'NO_DECISION', `Record Pass or Fail for ${id} before publishing.`);
+    if (row.result_published_at !== null) throw resultPublished(id);
+
+    await db.query('UPDATE applications SET result_published_at = now() WHERE id = $1', [id]);
+    await notify(db, {
+      userId: row.applicant_id,
+      applicationId: id,
+      kind: 'result',
+      message: `The result of your application for ${row.position_title} (${id}) is published: ${row.result_decision === 'pass' ? 'passed' : 'not selected'}.`,
+    });
+    return (await applicationDetail(db, id, req.user)).application;
+  });
+  res.json({ application });
 });
