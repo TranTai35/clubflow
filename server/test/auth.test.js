@@ -1,9 +1,11 @@
 // Sign-in, the two middlewares, and S1–S4 on the real server and database.
 //
-//   npm run seed && npm test        (needs server/.env: DATABASE_URL, JWT_SECRET)
+//   npm test        (needs server/.env: DATABASE_URL, JWT_SECRET)
 //
-// Node's own test runner (node:test), no extra dependency. These tests only
-// read, so they can run on a database that is seeded once.
+// Node's own test runner (node:test), no extra dependency. The file seeds the
+// database itself before its first test, so it runs on an empty database as well
+// as on a used one. Seeding drops the ClubFlow tables: point DATABASE_URL at a
+// database you can rebuild.
 
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -13,11 +15,13 @@ import jwt from 'jsonwebtoken';
 import { createApp } from '../src/app.js';
 import { config } from '../src/config.js';
 import { pool } from '../src/db.js';
+import { seed } from '../scripts/seed.js';
 
 let server;
 let base;
 
 before(async () => {
+  await seed();
   server = createApp().listen(0);
   await new Promise((resolve) => server.once('listening', resolve));
   base = `http://localhost:${server.address().port}`;
