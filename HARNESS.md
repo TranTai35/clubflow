@@ -1,0 +1,139 @@
+# ClubFlow harness dossier (PA#5)
+
+Every hash, run number and date below was read from the repository (`git log`, `git show`) or from the
+GitHub Actions page of `TranTai35/clubflow`. Where the history has nothing to point at, the text says
+`TODO:` and names what is missing. Actions page: <https://github.com/TranTai35/clubflow/actions>
+
+## 1. Team
+
+| Member | Student ID | GitHub | Parts of ClubFlow |
+| --- | --- | --- | --- |
+| Tran Phuoc Tai | 24127119 | TranTai35 | PA#2 static prototype; PA#3 API contract (`docs/api/`), mock, React screens C1–C11; PA#4 R5–R8 (schedule, setup, interviews, notifications, results), `BACKEND.md`; rules file `AGENTS.md`; `AI-LOG.md` |
+| Nguyen Dang Hoang Khang | 24127410 | ndhkhang2429 | PA#4 server foundation (skeleton, config, schema, seed, issue #6, PR #12); JWT sign-in, roles and S1–S4 (issue #13, PR #16) |
+| Trung Nhan | 24127476 | TrungNhan8386 | PA#5 gates (Prettier, ESLint, pre-commit hook, CI client job, PR #10); PA#4 R1–R4 and S5 test-first (issue #14); CI server job (PR #18) |
+
+## 2. The gates
+
+| Gate | What it checks | Tool | Command | Runs | Added in | Went red |
+| --- | --- | --- | --- | --- | --- | --- |
+| Formatter check | `client/` is formatted | Prettier 3 | `npm run format:check` (in `client/`) | pre-commit hook, CI job `client` | config `c7a07c6`, CI step `51ef822`, hook `7835b71` | CI run #1 on `51ef822` (Prettier step failed: `client/` not yet formatted); green run #2 on `ba47b91` |
+| Linter | no unused code, hooks rules, fast-refresh rule | ESLint 10 (flat config: `@eslint/js` recommended, `react-hooks`, `react-refresh`) | `npm run lint` (in `client/`) | pre-commit hook, CI job `client` | `b613d36` | CI run #3 on `b613d36` (11 errors); runs #4, #5, #6 still red; green run #7 on `e569436` |
+| Build | `client/` builds | Vite | `npm run build` (in `client/`) | CI job `client` | step in `51ef822` | TODO: no red run found; the build step has not failed in the runs read |
+| Server tests | every rule R1–R8 and S1–S5, real HTTP requests on an empty PostgreSQL | `node:test` | `npm test` (in `server/`) | CI job `server`; locally | script `dd51f92` (Khang), CI job `4f1dd00` (Nhân) | CI runs #20 and #22 on `4f1dd00` (Test step failed); green runs #45 and #46 on `a7dadf2`. Red tests before code: `8c9da4b` (R5), then the R6–R8 red commits (see `BACKEND.md` section 5) |
+| Contract check | each file of `docs/api/` against a running server | `tools/contract-check.mjs` (course tool, `1c9e546`) | `node tools/contract-check.mjs --base http://localhost:3001 --only <file>.md` | locally, on a fresh seed, one file at a time; not in CI | `1c9e546` | TODO: no commit records a failing run; the one-stream run with 29 FAIL is described in `AI-LOG.md` PA#4 entry 6 |
+| Pre-commit hook | runs the two client gates before a commit that touches `client/` | `.githooks/pre-commit` (plain sh) | `git config core.hooksPath .githooks` once per clone | on commit | `7835b71` | TODO: no recorded failure |
+
+No gate has `continue-on-error`, `.skip`, `.only` or `todo` (`git grep -nE '\.(skip|only)\(|todo' -- server/test` prints nothing), and no lint rule is turned off.
+The red runs of the client gates were left red on purpose until their fix commits (the messages of `51ef822` and `b613d36` say so).
+
+## 3. How to run them
+
+From a fresh clone (Node 24 for the client, Node 22 for the server, PostgreSQL 17):
+
+```
+git clone https://github.com/TranTai35/clubflow.git
+cd clubflow
+git checkout final
+```
+
+Client (from `client/`):
+
+```
+cd client
+npm ci --ignore-scripts
+npm run format:check
+npm run lint
+npm run build
+```
+
+Server (from `server/`):
+
+```
+cd server
+npm ci --ignore-scripts
+cp .env.example .env
+```
+
+Edit `server/.env`: set `DATABASE_URL` to an empty database you own and `JWT_SECRET` to a long random string; the other variables keep the values of `.env.example`. Then:
+
+```
+npm test
+```
+
+The tests seed the database themselves (`test/helpers.js`), so `npm run seed` is not needed first.
+
+Contract check (optional, not in CI): `npm run seed`, `npm start`, then in another terminal from the repository root `node tools/contract-check.mjs --base http://localhost:3001 --only 01-auth.md`; reseed and restart before each of the eight files.
+
+Pre-commit hook: `git config core.hooksPath .githooks`.
+
+The output of all of these on tag `final` is in `checks/gates-final.txt`. TODO: run them on a fresh clone of `final` and paste the output.
+
+## 4. Rules file timeline
+
+The rules file is `AGENTS.md`. Three commits changed it.
+
+| Date | Commit | Change | Why |
+| --- | --- | --- | --- |
+| 2026-11-09 | `0f8bb45` | Created: seven lines for the PA#2 static prototype (plain HTML and CSS, mobile first, landmarks, labels, no dependencies) | Team decision at the start of PA#2 |
+| 2026-11-30 | `4f8641a` | Rewritten for React: stack, the contract as the source of truth, a never list (no edits to `docs/api/` or `mock/`, no endpoint outside the contract, relative `/api` only, no data in components, three data states, no new dependency), screens rules, checks before a commit | PA#3 start; written from the PA#3 rubric (`AI-LOG.md` PA#3 entry 4) |
+| 2026-12-06 | `c8601bf` | Added "Server (PA#4)" (stack, order of checks 401/403/404/409/400, tests, red-then-green order), "Server: never" (never change a test, `docs/api` or the seed to make something pass; no string-built SQL; no fallback secret; no bare `cors()`; ownership rules; PDF `%PDF-` and 5 MB; no `.skip`/`.only`/`todo`; never commit `.env`) and check 5 (`npm test`, then contract-check one file at a time) | `AI-LOG.md` PA#4 entries 2 and 5 (the `JWT_SECRET` fallback and CORS findings, tests run one file at a time, tests not weakened), the incident in section 5.4, PA#4 rubric |
+
+Honest note: the rules file was changed only three times and the last change came at the end of PA#4. TODO: the team decides whether to add a line for the PA#5 gates (for example "never turn off a lint rule or add `eslint-disable`") before submitting; the commit would be listed here.
+
+## 5. Self-review
+
+### 5.1 ESLint found three bugs in assistant-written React code (PA#3 code, gate added in PA#5)
+
+- Produced: the PA#3 screens, written with the assistant, had `AuthProvider` and `RequireRole` exported from the same file as hooks (`react-refresh/only-export-components`), a ref written during render in `useRequest` (`react-hooks/refs`), `setState` at the start of data effects, an unused import and a dead assignment.
+- Caught by: the ESLint gate in CI. Run #3 on `b613d36` reported 11 errors; runs #4, #5 and #6 stayed red as the errors were fixed one group at a time; run #7 on `e569436` is green.
+- Fix commits: `5677ff9` (unused import, dead assignment), `23e89f7` (components moved out of `auth.jsx`), `c5a4599` (refs updated in a layout effect), `e569436` (no `setState` at the start of data effects). The rules were fixed, not disabled.
+- Rule afterwards: none in `AGENTS.md`; the gate is the rule (CI job `client` and the pre-commit hook run `npm run lint`). See the note in section 4.
+
+### 5.2 Signing in as another role landed on the previous user's page (PA#3)
+
+- Produced: a front end that, after sign-in, returned to the page remembered from the previous user (`/applications/A09`) and showed "Not available for your role".
+- Caught by: a browser walk of C1–C11 with the real React Router; the assistant's stand-in router had hidden it (`AI-LOG.md` PA#3 entry 5, correction 6).
+- Fix commit: `dc58818` (after sign-in, return only to a page of the signed-in role).
+- Rule afterwards: none; it is a screen bug covered by the walk in `FRONTEND.md`, not a repeatable assistant habit.
+
+### 5.3 The interview-setup screen did not check the 5-minute mark (PA#3)
+
+- Produced: the screen sent 16:01 to the API; the API answered 400 and the screen showed a message that was true only of other values, so it misled. The assistant's first answer was also wrong (it said the message was transient).
+- Caught by: Tài in the browser, by pressing Save setup (a person, not a gate); then checked against the contract (`02-setup.md`) and the mock.
+- Fix commit: `1474d80` (the time check also requires a multiple of 5 minutes). `AI-LOG.md` PA#3 entry 13.
+- Rule afterwards: the contract is the source of truth and a screen checks what it states, already in `4f8641a`'s "Never" list; no new line.
+
+### 5.4 Sign-in tests that only passed on a seeded database (PA#4)
+
+- Produced: `server/test/auth.test.js` (issue #13) was run only after `npm run seed`; on the empty database the PA#4 rubric uses, its five sign-in tests failed.
+- Caught by: running `npm test` on an empty database (Tài's run on PR #16; reported again in `AI-LOG.md` PA#4 entries 3 and 5).
+- Fix commit: `73bc3fa` (the test seeds the database in `before()`; no assertion changed). `npm test` also runs one file at a time since parallel files reseed one database.
+- Rule afterwards: `c8601bf` — "`npm test` runs one file at a time and each file reseeds the database", and the CI server job runs on an empty database with no `npm run seed` first (`4f1dd00`).
+
+### 5.5 The red test commits looked green in CI (PA#4)
+
+- Produced: the PA#4 "(red)" test commits passed CI because no server job existed on `main`; the gate that should show red did not run the tests.
+- Caught by: the team reading the Actions list: no run was red when a red commit was pushed.
+- Fix commit: `4f1dd00` adds the server job. Its runs #20 and #22 failed (the `test` script was not yet on the branch) and #45 and #46 on `a7dadf2` are green.
+- Rule afterwards: `c8601bf` check 5 (the server tests run in CI on every push); the rule "red commit, then code" is in the same commit.
+
+## 6. Human gates
+
+| Step that cannot be undone with one command | Who ran it | Where it is recorded |
+| --- | --- | --- |
+| Pushing to GitHub and merging every pull request into `main` | Tran Phuoc Tai (all merges of PR #9 to #27) | merge commits `Merge pull request #N` authored by Tran Phuoc Tai; the assistant never pushes or merges (`AI-LOG.md` entries "By hand") |
+| Rewriting five shared commits of PR #16 (`git filter-branch`, `--force-with-lease`) | Done after Khang agreed in the chat | `AI-LOG.md` PA#4 entry 3 |
+| Reseeding the database (`npm run seed` wipes and reloads every table) | The person running the server, on their own machine | `AGENTS.md` check 5; the graders do the same before each contract file |
+| Confirming a schedule (campaign becomes read-only) | Not run by hand outside tests and the contract-check; the server refuses later changes with 409 | `docs/api/05-schedule.md`, tests R7 |
+| Putting a student's CV or personal data in a prompt or the seed | Never done: seed names and CVs are fictional | `AGENTS.md` never list; `.env.example` has no values |
+| Tagging `final` and building the zip | A person (TODO: name and date after it is done) | git tag, `SELF_ASSESSMENT_REPORT.md` |
+
+Work kept by hand: TODO: the team names at least one piece of work it did not give to the assistant and why, with the matching `Tool: none` or `Rejected` entry in `AI-LOG.md` (the `AI-LOG.md` PA#4 entry 5 says Nhân chose the issue and agreed to run PostgreSQL 17 in Docker; the code was written by the assistant).
+
+Secrets: no `.env` was ever committed. A search of every commit (`git log --all -p -G'JWT_SECRET=...'`) finds only the placeholder in `server/.env.example`, a random secret generated at run time in `.github/workflows/ci.yml`, and a local-only example password in `BACKEND.md`. TODO: re-run the search on the final commit.
+
+Known open item: 14 older commits carry assistant `Co-Authored-By`/`Claude-Session` trailers (Khang's PR #12 and Tài's PA#3 work). TODO: the team decides whether to leave them as they are or ask the lecturer; history is not rewritten without that decision.
+
+## 7. What we would change
+
+TODO: written by the team. Draft for the team to edit: set up the server test job in CI on the first day, before the first red test. In PA#4 the "(red)" test commits were green in CI for two days because the server job did not exist (section 5.5), so the gate that proves a test can fail did not run; the client gates, by contrast, were red and fixed within an hour of being added (runs #1 to #7).
