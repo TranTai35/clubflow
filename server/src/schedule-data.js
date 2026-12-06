@@ -10,6 +10,7 @@ import { checkRows } from './schedule-rules.js';
 
 export const scheduleConfirmed = () =>
   new ApiError(409, 'SCHEDULE_CONFIRMED', 'The schedule is confirmed and can no longer change.');
+export const rowNotFound = () => new ApiError(404, 'NOT_FOUND', 'There is no row for this application.');
 export const noDraft = () => new ApiError(409, 'NO_DRAFT', 'There is no draft schedule. Generate one first.');
 
 /** The campaign's schedule row; `lock` takes a row lock inside a transaction. */
@@ -22,13 +23,19 @@ export async function scheduleHeader(db, campaignId, { lock = false } = {}) {
 /** What the planner needs from the interview setup: the rooms and the interviewers. */
 export async function interviewSetup(db, campaignId) {
   const rooms = await db.query('SELECT room_id FROM setup_rooms WHERE campaign_id = $1 ORDER BY sort_order, room_id', [campaignId]);
-  const interviewers = await db.query('SELECT DISTINCT interviewer_id AS id FROM interviewer_positions ORDER BY 1');
+  const interviewers = await db.query(
+    `SELECT DISTINCT ip.interviewer_id AS id, u.name
+       FROM interviewer_positions ip JOIN users u ON u.id = ip.interviewer_id ORDER BY 1`,
+  );
+  const allRooms = await db.query('SELECT id, name FROM rooms ORDER BY sort_order, id');
   const positions = await db.query('SELECT interviewer_id, position_id FROM interviewer_positions');
   const times = await db.query('SELECT interviewer_id, start_time, end_time FROM interviewer_availability ORDER BY interviewer_id, sort_order');
   return {
     roomIds: rooms.rows.map((r) => r.room_id),
+    rooms: allRooms.rows,
     interviewers: interviewers.rows.map((iv) => ({
       id: iv.id,
+      name: iv.name,
       positionIds: positions.rows.filter((p) => p.interviewer_id === iv.id).map((p) => p.position_id),
       availability: times.rows.filter((t) => t.interviewer_id === iv.id).map((t) => ({ start: t.start_time, end: t.end_time })),
     })),
@@ -56,10 +63,8 @@ export async function shortlistedApplications(db) {
   }));
 }
 
-/** The schedule as the contract writes it (the `schedule` object of docs/api/05-schedule.md). */
-export async function readSchedule(db = pool) {
-  const { rows: campaigns } = await db.query('SELECT id FROM campaigns ORDER BY id LIMIT 1');
-  const head = await scheduleHeader(db, campaigns[0].id);
+/** The rows of the draft with the names the contract shows, in application order. */
+export async function loadRows(db) {
   const { rows } = await db.query(
     `SELECT r.application_id, r.start_time, r.end_time, r.interviewer_id, r.room_id, r.unassigned_reason,
             a.applicant_id, u.name AS applicant_name, a.position_id, p.title AS position_title,
@@ -72,6 +77,14 @@ export async function readSchedule(db = pool) {
        LEFT JOIN rooms rm ON rm.id = r.room_id
       ORDER BY r.application_id`,
   );
+  return rows;
+}
+
+/** The schedule as the contract writes it (the `schedule` object of docs/api/05-schedule.md). */
+export async function readSchedule(db = pool) {
+  const { rows: campaigns } = await db.query('SELECT id FROM campaigns ORDER BY id LIMIT 1');
+  const head = await scheduleHeader(db, campaigns[0].id);
+  const rows = await loadRows(db);
 
   const checked = checkRows(
     rows.map((r) => ({

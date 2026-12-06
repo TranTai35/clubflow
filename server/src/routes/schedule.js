@@ -1,22 +1,42 @@
 // The interview schedule (docs/api/05-schedule.md), Executive only:
 //   GET  /api/schedule            the schedule (status none until a draft is generated)
 //   POST /api/schedule/generate   R5: a new draft that follows the brief
+//   PUT  /api/schedule/rows/:applicationId           R6: edit a row; the draft is checked again
+//   POST /api/schedule/rows/:applicationId/resolve   R6: move a Conflict row to a free time
 //
 // Checks in the contract's order: token (401), role (403), the schedule already
-// confirmed (409), then the body (400).
+// confirmed (409), no draft (409), the row (404), then the body (400).
 
 import express from 'express';
 import { authenticate, requireRole } from '../auth.js';
 import { campaignRow } from '../campaign-data.js';
 import { withTransaction } from '../db.js';
-import { validationError } from '../errors.js';
-import { readSchedule, interviewSetup, scheduleConfirmed, scheduleHeader, shortlistedApplications } from '../schedule-data.js';
-import { DURATIONS, WINDOW_FIRST, WINDOW_LAST, planDraft, toMin } from '../schedule-rules.js';
-import { bodyOf, isString } from '../validate.js';
+import { ApiError, validationError } from '../errors.js';
+import {
+  interviewSetup,
+  loadRows,
+  noDraft,
+  readSchedule,
+  rowNotFound,
+  scheduleConfirmed,
+  scheduleHeader,
+  shortlistedApplications,
+} from '../schedule-data.js';
+import {
+  DURATIONS,
+  WINDOW_FIRST,
+  WINDOW_LAST,
+  checkRows,
+  editProblems,
+  findFreeTime,
+  isClock,
+  planDraft,
+  toHHMM,
+  toMin,
+} from '../schedule-rules.js';
+import { bodyOf, isApplicationId } from '../validate.js';
 
 export const scheduleRouter = express.Router();
-
-const isClock = (v) => isString(v) && /^([01]\d|2[0-3]):[0-5]\d$/.test(v);
 
 /** The body of generate: the campaign's interview date, a window and a duration. */
 function generateErrors(body, interviewDate) {
@@ -77,6 +97,115 @@ scheduleRouter.post('/generate', authenticate, requireRole('executive'), async (
         WHERE campaign_id = $5`,
       [body.date, body.windowStart, body.windowEnd, body.duration, campaign.id],
     );
+    return readSchedule(db);
+  });
+  res.json({ schedule });
+});
+
+/**
+ * What an edit or a resolve works on, with the schedule row locked: the draft must
+ * exist and not be confirmed, and the application must have a row.
+ * Returns what the row's checks need.
+ */
+async function draftRow(db, applicationId) {
+  const campaign = await campaignRow(db, { lock: true });
+  const head = await scheduleHeader(db, campaign.id, { lock: true });
+  if (head.status === 'confirmed') throw scheduleConfirmed();
+  if (head.status !== 'draft') throw noDraft();
+
+  const rows = await loadRows(db);
+  const row = isApplicationId(applicationId) ? rows.find((r) => r.application_id === applicationId) : undefined;
+  if (!row) throw rowNotFound();
+
+  const setup = await interviewSetup(db, campaign.id);
+  const app = (await shortlistedApplications(db)).find((a) => a.id === applicationId);
+  return { campaign, head, rows, row, setup, slots: app?.slots ?? [] };
+}
+
+const moveRow = (db, applicationId, { start, end, interviewerId, roomId }) =>
+  db.query(
+    `UPDATE schedule_rows
+        SET start_time = $1, end_time = $2, interviewer_id = $3, room_id = $4, unassigned_reason = NULL
+      WHERE application_id = $5`,
+    [start, end, interviewerId, roomId, applicationId],
+  );
+
+const markChanged = (db, campaignId) => db.query('UPDATE schedules SET has_unsaved_changes = TRUE WHERE campaign_id = $1', [campaignId]);
+
+// R6 — Edit (or + Assign Slot). The values are checked field by field; when they
+// pass, the row is stored and the whole draft is checked again by readSchedule:
+// the answer can make this row and the rows it touches Conflict.
+scheduleRouter.put('/rows/:applicationId', authenticate, requireRole('executive'), async (req, res) => {
+  const schedule = await withTransaction(async (db) => {
+    const { campaign, head, row, setup, slots } = await draftRow(db, req.params.applicationId);
+    const body = bodyOf(req);
+    const details = editProblems(body, {
+      windowStart: head.window_start,
+      windowEnd: head.window_end,
+      duration: head.duration,
+      applicantName: row.applicant_name,
+      positionId: row.position_id,
+      positionTitle: row.position_title,
+      slots,
+      interviewers: setup.interviewers,
+      roomIds: setup.roomIds,
+      rooms: setup.rooms,
+    });
+    if (Object.keys(details).length) throw validationError(details);
+
+    await moveRow(db, row.application_id, {
+      start: body.start,
+      end: toHHMM(toMin(body.start) + head.duration),
+      interviewerId: body.interviewerId,
+      roomId: body.roomId,
+    });
+    await markChanged(db, campaign.id);
+    return readSchedule(db);
+  });
+  res.json({ schedule });
+});
+
+// R6 — Resolve: moves a Conflict row to the first time, interviewer and room that
+// overlap nothing.
+scheduleRouter.post('/rows/:applicationId/resolve', authenticate, requireRole('executive'), async (req, res) => {
+  const schedule = await withTransaction(async (db) => {
+    const { campaign, head, rows, row, setup, slots } = await draftRow(db, req.params.applicationId);
+
+    const checked = checkRows(
+      rows.map((r) => ({
+        applicationId: r.application_id,
+        applicantId: r.applicant_id,
+        applicantName: r.applicant_name,
+        start: r.start_time,
+        end: r.end_time,
+        interviewerId: r.interviewer_id,
+        interviewerName: r.interviewer_name,
+        roomId: r.room_id,
+        roomName: r.room_name,
+        reason: r.unassigned_reason,
+      })),
+    );
+    if (checked.get(row.application_id).status !== 'conflict') {
+      throw new ApiError(409, 'NOT_IN_CONFLICT', `${row.application_id} is not in conflict. Use Edit to change it.`);
+    }
+
+    const free = findFreeTime({
+      applicantId: row.applicant_id,
+      positionId: row.position_id,
+      slots,
+      others: rows
+        .filter((r) => r.application_id !== row.application_id && r.start_time !== null)
+        .map((r) => ({ applicantId: r.applicant_id, start: r.start_time, end: r.end_time, interviewerId: r.interviewer_id, roomId: r.room_id })),
+      interviewers: setup.interviewers,
+      roomIds: setup.roomIds,
+      windowStart: head.window_start,
+      windowEnd: head.window_end,
+      duration: head.duration,
+    });
+    if (!free) throw new ApiError(409, 'NO_FREE_SLOT', 'Nothing valid is free. Widen the window or the interview setup.');
+
+    await moveRow(db, row.application_id, free);
+    await markChanged(db, campaign.id);
     return readSchedule(db);
   });
   res.json({ schedule });

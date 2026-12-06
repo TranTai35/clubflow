@@ -3,6 +3,7 @@
 //
 //   planDraft   R5: which time, interviewer and room each shortlisted application gets
 //   checkRows   R6: after any change, which rows overlap (same applicant, interviewer or room)
+//   editProblems, findFreeTime   R6: what an edit may be, and where Resolve moves a row
 
 export const WINDOW_FIRST = '07:00';
 export const WINDOW_LAST = '20:00';
@@ -16,6 +17,8 @@ export const toMin = (hhmm) => {
 
 /** Minutes since midnight as 'HH:MM'. */
 export const toHHMM = (min) => `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`;
+
+export const isClock = (v) => typeof v === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(v);
 
 const overlaps = (aStart, aEnd, bStart, bEnd) => aStart < bEnd && bStart < aEnd;
 const inside = (start, end, ranges) => ranges.some((r) => start >= r.start && end <= r.end);
@@ -139,4 +142,88 @@ export function checkRows(rows) {
     );
   }
   return result;
+}
+
+/** Ranges in minutes as '09:00–11:00, 13:00–14:00'; ranges that touch are joined. */
+function describeRanges(ranges) {
+  const sorted = ranges.map((r) => ({ start: toMin(r.start), end: toMin(r.end) })).sort((a, b) => a.start - b.start);
+  const merged = [];
+  for (const r of sorted) {
+    const last = merged.at(-1);
+    if (last && r.start <= last.end) last.end = Math.max(last.end, r.end);
+    else merged.push({ ...r });
+  }
+  return merged.map((r) => `${toHHMM(r.start)}–${toHHMM(r.end)}`).join(', ');
+}
+
+/**
+ * R6. What an edit may be (PUT /api/schedule/rows/:applicationId): the time is
+ * inside the window and the whole interview fits inside a slot the applicant
+ * chose; the interviewer is assigned to the position and free for the whole
+ * interview; the room is one of the campaign's rooms. One message per field.
+ * It does not look at the other rows: overlaps are not an error, checkRows
+ * marks them Conflict.
+ *
+ *   ctx  { windowStart, windowEnd, duration, applicantName, positionId, positionTitle,
+ *          slots: [{start, end}], interviewers: [{id, name, positionIds, availability}],
+ *          roomIds (the campaign's), rooms: [{id, name}] (all) }
+ */
+export function editProblems(body, ctx) {
+  const details = {};
+  let start = null;
+
+  if (!isClock(body.start)) {
+    details.start = 'Choose a time as HH:MM.';
+  } else {
+    start = toMin(body.start);
+    const end = start + ctx.duration;
+    if (start < toMin(ctx.windowStart) || end > toMin(ctx.windowEnd)) {
+      details.start = `Choose a time inside the window ${ctx.windowStart}–${ctx.windowEnd}.`;
+    } else if (!inside(start, end, ctx.slots.map((s) => ({ start: toMin(s.start), end: toMin(s.end) })))) {
+      details.start = `${ctx.applicantName} is available ${describeRanges(ctx.slots)} only.`;
+    }
+  }
+
+  const iv = ctx.interviewers.find((i) => i.id === body.interviewerId);
+  if (!iv) {
+    details.interviewerId = 'Choose one of the interviewers.';
+  } else if (!iv.positionIds.includes(ctx.positionId)) {
+    details.interviewerId = `${iv.name} does not interview for ${ctx.positionTitle}.`;
+  } else if (start !== null && !details.start) {
+    const ranges = iv.availability.map((a) => ({ start: toMin(a.start), end: toMin(a.end) }));
+    if (!inside(start, start + ctx.duration, ranges)) details.interviewerId = `${iv.name} is available ${describeRanges(iv.availability)} only.`;
+  }
+
+  if (!ctx.roomIds.includes(body.roomId)) {
+    const known = ctx.rooms.find((r) => r.id === body.roomId);
+    details.roomId = known ? `${known.name} is not one of the campaign's rooms.` : 'Choose one of the campaign\'s rooms.';
+  }
+  return details;
+}
+
+/**
+ * R6. Where Resolve moves a row: the first time of the window (from the earliest, in
+ * steps of the duration) with an interviewer of the position and a room that no
+ * other row uses then, inside a slot the applicant chose, at which the applicant has
+ * no other interview. Returns { start, end, interviewerId, roomId } or null.
+ *
+ *   others  the other rows of the draft that have a time:
+ *           [{ applicantId, start, end, interviewerId, roomId }]
+ */
+export function findFreeTime({ applicantId, positionId, slots, others, interviewers, roomIds, windowStart, windowEnd, duration }) {
+  const chosen = slots.map((s) => ({ start: toMin(s.start), end: toMin(s.end) }));
+  const busy = others.map((o) => ({ ...o, start: toMin(o.start), end: toMin(o.end) }));
+  for (const start of candidateStarts(windowStart, windowEnd, duration)) {
+    const end = start + duration;
+    if (!inside(start, end, chosen)) continue;
+    if (busy.some((o) => o.applicantId === applicantId && overlaps(start, end, o.start, o.end))) continue;
+    for (const iv of interviewers.filter((i) => i.positionIds.includes(positionId))) {
+      const free = iv.availability.map((a) => ({ start: toMin(a.start), end: toMin(a.end) }));
+      if (!inside(start, end, free)) continue;
+      if (busy.some((o) => o.interviewerId === iv.id && overlaps(start, end, o.start, o.end))) continue;
+      const roomId = roomIds.find((r) => !busy.some((o) => o.roomId === r && overlaps(start, end, o.start, o.end)));
+      if (roomId !== undefined) return { start: toHHMM(start), end: toHHMM(end), interviewerId: iv.id, roomId };
+    }
+  }
+  return null;
 }
