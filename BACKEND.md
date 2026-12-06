@@ -74,10 +74,10 @@ through the API.
 
 | Rule | Enforced in (file) | Test that proves it | Requests that show it |
 |---|---|---|---|
-| R1 A campaign publishes only when it is complete | TODO | TODO | TODO |
-| R2 An application is checked before it is stored | TODO | TODO | TODO |
-| R3 One application per position | TODO | TODO | TODO |
-| R4 A decision changes one application | TODO | TODO | TODO |
+| R1 A campaign publishes only when it is complete | `server/src/campaign-check.js` (`checkCampaign`), `server/src/routes/campaign.js` (`POST /publish`) | `server/test/r1-campaign-publish.test.js`: `R1 a closing date before the opening date and a position with no title or quota return 400 per field and nothing is published`, and 4 more `R1 …` | [R1 checks](#r1-checks) |
+| R2 An application is checked before it is stored | `server/src/routes/applications.js` (`checkApplicationForm`, `POST /`), `server/src/uploads.js`, `server/src/campaign-data.js` (`acceptsApplications`) | `server/test/r2-application-checks.test.js`: `R2 a slot that is not one of the club's, or no slot, returns 400 and nothing is stored`, `R2 applying after the campaign is closed returns 409 CAMPAIGN_CLOSED and nothing is stored`, and 5 more `R2 …` | [R2 checks](#r2-checks) |
+| R3 One application per position | `server/src/routes/applications.js` (`POST /`, duplicate check under the application lock); `UNIQUE (applicant_id, position_id)` in `server/db/schema.sql` | `server/test/r3-one-application-per-position.test.js`: `R3 second application for the same position returns 409 with the id of the first`, and 3 more `R3 …` | [R3 checks](#r3-checks) |
+| R4 A decision changes one application | `server/src/routes/applications.js` (`changeOne`, `PATCH /:id/status`, `PUT /:id/note`) | `server/test/r4-decision-one-application.test.js`: `R4 shortlisting A01 leaves A02 as it was`, `R4 the internal note stays with the application it was written on`, and 5 more `R4 …` | [R4 checks](#r4-checks) |
 | R5 The draft schedule follows the brief | TODO | TODO | TODO |
 | R6 Every edit is checked again | TODO | TODO | TODO |
 | R7 Confirmation has conditions, and then nothing changes | TODO | TODO | TODO |
@@ -86,13 +86,362 @@ through the API.
 | S2 No secret in the code | `server/src/config.js` | TODO | TODO: history search for secrets; start the server without `JWT_SECRET` |
 | S3 No open CORS | TODO | TODO | TODO |
 | S4 Ownership checks and the hidden internal note | TODO | TODO | TODO |
-| S5 Upload checks | TODO | TODO | TODO |
+| S5 Upload checks | `server/src/uploads.js` (Multer limits, `cvProblem`, `storeCv`, `cvPath`), `server/src/routes/applications.js` (`POST /`, `GET /:id/cv`) | `server/test/s5-cv-upload.test.js`: `S5 a PDF of 5 MB plus one byte is refused and nothing is stored`, `S5 an HTML file named cv.pdf sent as application/pdf is refused and nothing is stored`, `S5 a real PDF named ../../index.js is stored under a name the server makes up, inside UPLOAD_DIR`, `S5 a stored CV is served as application/pdf, only to who may open it` | [S5 checks](#s5-checks) |
+
+Each check below starts from a fresh seed (`npm run seed`, then `npm start`) and creates what it needs
+through the API. `{{file:<name>:<size>}}` is a generated file of that size; a name ending in `.pdf`
+starts with `%PDF-`, any other name is plain text.
+
+### R1 checks
+
+Publishing with a closing date before the opening date, an empty title and a quota of 0 is refused with a
+message per field:
+
+```http
+POST /api/campaign/publish
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{"name": "SAB Recruitment 2026", "hostClub": "Student Activities Board (SAB)", "description": "Join the team that runs SAB's campus campaigns.", "opensOn": "2026-11-23", "closesOn": "2026-11-20", "interviewDate": "2026-12-09", "instructions": "Apply once per position.", "departments": [{"id": "dep-media", "name": "Media & Communications", "positions": [{"id": "pos-content", "title": "Content", "quota": 2, "description": "Write posts and articles.", "requirements": "A writing sample."}, {"id": "pos-comms", "title": "", "quota": 0, "description": "Run SAB's channels.", "requirements": "Clear writing."}]}, {"id": "dep-events", "name": "Events", "positions": [{"id": "pos-events", "title": "Event Operations", "quota": 2, "description": "Plan and run events.", "requirements": "Weekend availability."}]}]}
+```
+
+```http
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+
+{"error": {"code": "VALIDATION_ERROR", "message": "The campaign cannot be published yet.", "details": {"closesOn": "The closing date must be after the opening date.", "departments[0].positions[1].title": "Enter the position title.", "departments[0].positions[1].quota": "Enter a quota from 1 to 50."}}}
+```
+
+The published campaign did not change (closing date still 4 December), and the body was kept as the draft:
+
+```http
+GET /api/campaign
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"campaign": {"id": "cmp-2026", "name": "SAB Recruitment 2026", "hostClub": "Student Activities Board (SAB)", "description": "…", "opensOn": "2026-11-23", "closesOn": "2026-12-04", "interviewDate": "2026-12-09", "instructions": "…", "phase": "open", "departments": [{"id": "dep-media", "name": "Media & Communications", "positions": [{"id": "pos-content", "title": "Content", "quota": 2, "description": "…", "requirements": "…"}, …]}, …]}}
+```
+
+```http
+GET /api/campaign/draft
+Authorization: Bearer {{token:exec}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"campaign": {"id": "cmp-2026", "name": "SAB Recruitment 2026", "hostClub": "Student Activities Board (SAB)", "description": "Join the team that runs SAB's campus campaigns.", "opensOn": "2026-11-23", "closesOn": "2026-11-20", "interviewDate": "2026-12-09", "instructions": "Apply once per position.", "departments": [{"id": "dep-media", "name": "Media & Communications", "positions": [{"id": "pos-content", "title": "Content", "quota": 2, "description": "…", "requirements": "…"}, …]}, …], "phase": "open", "publishedAt": "2026-11-22T20:00:00+07:00", "draftSavedAt": "…", "hasUnpublishedChanges": true}}
+```
+
+### R2 checks
+
+A slot that is not one of the club's is refused, and nothing is stored:
+
+```sh
+curl -i http://localhost:3001/api/applications \
+  -H "Authorization: Bearer {{token:studentD}}" \
+  -F positionId=pos-content \
+  -F "fullName=Đỗ Đức Thắng" \
+  -F studentId=24120004 \
+  -F email=studentd@clubflow.test \
+  -F phone=0901000004 \
+  -F "faculty=Business Administration" \
+  -F "statement=I organise events for my faculty." \
+  -F availability=slot-0900 \
+  -F availability=slot-2200 \
+  -F "cv=@{{file:thang-cv.pdf:40KB}};type=application/pdf"
+```
+
+```http
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+
+{"error": {"code": "VALIDATION_ERROR", "message": "Some fields need attention.", "details": {"availability": "Choose times from the club's slots."}}}
+```
+
+After the Executive closes applications, a correct application is refused with `409`:
+
+```http
+POST /api/campaign/close
+Authorization: Bearer {{token:exec}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"campaign": {"id": "cmp-2026", "name": "SAB Recruitment 2026", "hostClub": "Student Activities Board (SAB)", "description": "…", "opensOn": "2026-11-23", "closesOn": "2026-12-04", "interviewDate": "2026-12-09", "instructions": "…", "phase": "closed", "departments": […]}}
+```
+
+```sh
+curl -i http://localhost:3001/api/applications \
+  -H "Authorization: Bearer {{token:studentD}}" \
+  -F positionId=pos-content \
+  -F "fullName=Đỗ Đức Thắng" \
+  -F studentId=24120004 \
+  -F email=studentd@clubflow.test \
+  -F phone=0901000004 \
+  -F "faculty=Business Administration" \
+  -F "statement=I organise events for my faculty." \
+  -F availability=slot-0900 \
+  -F "cv=@{{file:thang-cv.pdf:40KB}};type=application/pdf"
+```
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/json
+
+{"error": {"code": "CAMPAIGN_CLOSED", "message": "Applications for this campaign are closed.", "details": {}}}
+```
+
+Neither request stored an application (the next id would have been A09):
+
+```http
+GET /api/applications/A09
+Authorization: Bearer {{token:exec}}
+```
+
+```http
+HTTP/1.1 404 Not Found
+Content-Type: application/json
+
+{"error": {"code": "NOT_FOUND", "message": "There is no application A09.", "details": {}}}
+```
+
+The statement limit (300 words) and the CV checks are shown in `docs/api/03-applications.md` and in
+[S5 checks](#s5-checks).
+
+### R3 checks
+
+Student A applying for Content again gets `409` with the id of A01:
+
+```sh
+curl -i http://localhost:3001/api/applications \
+  -H "Authorization: Bearer {{token:studentA}}" \
+  -F positionId=pos-content \
+  -F "fullName=Student A" \
+  -F studentId=24120001 \
+  -F email=studenta@clubflow.test \
+  -F phone=0901000001 \
+  -F "faculty=Information Technology" \
+  -F "statement=Applying again by mistake." \
+  -F availability=slot-0900 \
+  -F "cv=@{{file:student-a-cv.pdf:40KB}};type=application/pdf"
+```
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/json
+
+{"error": {"code": "DUPLICATE_APPLICATION", "message": "You already applied for this position.", "details": {"applicationId": "A01"}}}
+```
+
+Another position of the same campaign is allowed:
+
+```sh
+curl -i http://localhost:3001/api/applications \
+  -H "Authorization: Bearer {{token:studentA}}" \
+  -F positionId=pos-events \
+  -F "fullName=Student A" \
+  -F studentId=24120001 \
+  -F email=studenta@clubflow.test \
+  -F phone=0901000001 \
+  -F "faculty=Information Technology" \
+  -F "statement=I can also help at SAB's events on weekends." \
+  -F availability=slot-1300 \
+  -F "cv=@{{file:student-a-cv.pdf:40KB}};type=application/pdf"
+```
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json
+
+{"application": {"id": "A09", "applicant": {"id": "u-studenta", "name": "Student A", "studentId": "24120001", "email": "studenta@clubflow.test"}, "position": {"id": "pos-events", "title": "Event Operations", "department": "Events"}, "submittedAt": "…", "status": "submitted", "interview": null, "result": null, "phone": "0901000001", "faculty": "Information Technology", "statement": "I can also help at SAB's events on weekends.", "availability": [{"id": "slot-1300", "start": "13:00", "end": "14:00"}], "cv": {"fileName": "student-a-cv.pdf", "size": 40960}}}
+```
+
+### R4 checks
+
+Shortlisting A01 changes A01 only:
+
+```http
+PATCH /api/applications/A01/status
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{"status": "shortlisted"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"application": {"id": "A01", "applicant": {…}, "position": {…}, "submittedAt": "2026-11-24T09:12:00+07:00", "status": "shortlisted", "interview": null, "result": null, "phone": "0901000001", "faculty": "Information Technology", "statement": "…", "availability": […], "cv": {…}, "note": "Strong writing sample. Ask about deadlines in the interview."}}
+```
+
+```http
+GET /api/applications/A02
+Authorization: Bearer {{token:exec}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"application": {"id": "A02", "applicant": {…}, "position": {…}, "submittedAt": "2026-11-24T09:20:00+07:00", "status": "submitted", "interview": null, "result": null, "phone": "0901000001", "faculty": "Information Technology", "statement": "…", "availability": […], "cv": {…}, "note": ""}}
+```
+
+A note written on A02 stays on A02; A01 keeps its own:
+
+```http
+PUT /api/applications/A02/note
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{"note": "Good channel ideas."}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"application": {"id": "A02", "applicant": {…}, "position": {…}, "submittedAt": "2026-11-24T09:20:00+07:00", "status": "submitted", "interview": null, "result": null, "phone": "0901000001", "faculty": "Information Technology", "statement": "…", "availability": […], "cv": {…}, "note": "Good channel ideas."}}
+```
+
+```http
+GET /api/applications/A01
+Authorization: Bearer {{token:exec}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"application": {"id": "A01", "applicant": {…}, "position": {…}, "submittedAt": "2026-11-24T09:12:00+07:00", "status": "shortlisted", "interview": null, "result": null, "phone": "0901000001", "faculty": "Information Technology", "statement": "…", "availability": […], "cv": {…}, "note": "Strong writing sample. Ask about deadlines in the interview."}}
+```
+
+### S5 checks
+
+A PDF of 5 MB plus one byte (5 242 881 bytes) is refused:
+
+```sh
+curl -i http://localhost:3001/api/applications \
+  -H "Authorization: Bearer {{token:studentD}}" \
+  -F positionId=pos-content \
+  -F "fullName=Đỗ Đức Thắng" \
+  -F studentId=24120004 \
+  -F email=studentd@clubflow.test \
+  -F phone=0901000004 \
+  -F "faculty=Business Administration" \
+  -F "statement=I organise events for my faculty." \
+  -F availability=slot-0900 \
+  -F "cv=@{{file:big-cv.pdf:5242881B}};type=application/pdf"
+```
+
+```http
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+
+{"error": {"code": "VALIDATION_ERROR", "message": "Some fields need attention.", "details": {"cv": "The CV must be at most 5 MB."}}}
+```
+
+An HTML file (the repository's `index.html`) named `cv.pdf` and sent as `application/pdf` is refused,
+because it does not start with `%PDF-`:
+
+```sh
+curl -i http://localhost:3001/api/applications \
+  -H "Authorization: Bearer {{token:studentD}}" \
+  -F positionId=pos-content \
+  -F "fullName=Đỗ Đức Thắng" \
+  -F studentId=24120004 \
+  -F email=studentd@clubflow.test \
+  -F phone=0901000004 \
+  -F "faculty=Business Administration" \
+  -F "statement=I organise events for my faculty." \
+  -F availability=slot-0900 \
+  -F "cv=@index.html;filename=cv.pdf;type=application/pdf"
+```
+
+```http
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+
+{"error": {"code": "VALIDATION_ERROR", "message": "Some fields need attention.", "details": {"cv": "The CV must be a PDF file."}}}
+```
+
+Neither file was stored, and no application was made:
+
+```http
+GET /api/applications/A09
+Authorization: Bearer {{token:exec}}
+```
+
+```http
+HTTP/1.1 404 Not Found
+Content-Type: application/json
+
+{"error": {"code": "NOT_FOUND", "message": "There is no application A09.", "details": {}}}
+```
+
+A real PDF named `../../index.js` is accepted and stored under a name the server makes up; only the last
+part of the name is shown:
+
+```sh
+curl -i http://localhost:3001/api/applications \
+  -H "Authorization: Bearer {{token:studentD}}" \
+  -F positionId=pos-content \
+  -F "fullName=Đỗ Đức Thắng" \
+  -F studentId=24120004 \
+  -F email=studentd@clubflow.test \
+  -F phone=0901000004 \
+  -F "faculty=Business Administration" \
+  -F "statement=I organise events for my faculty." \
+  -F availability=slot-0900 \
+  -F "cv=@{{file:cv.pdf:4KB}};filename=../../index.js;type=application/pdf"
+```
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json
+
+{"application": {"id": "A09", "applicant": {"id": "u-studentd", "name": "Đỗ Đức Thắng", "studentId": "24120004", "email": "studentd@clubflow.test"}, "position": {"id": "pos-content", "title": "Content", "department": "Media & Communications"}, "submittedAt": "…", "status": "submitted", "interview": null, "result": null, "phone": "0901000004", "faculty": "Business Administration", "statement": "I organise events for my faculty.", "availability": [{"id": "slot-0900", "start": "09:00", "end": "10:00"}], "cv": {"fileName": "index.js", "size": 4096}}}
+```
+
+The file is in `UPLOAD_DIR` as `<uuid>.pdf` (for example `server/uploads/3f2b6c1e-….pdf`), next to the
+seed's `A01.pdf` … `A08.pdf`; nothing was written at `../../index.js`. It comes back as a PDF:
+
+```http
+GET /api/applications/A09/cv
+Authorization: Bearer {{token:studentD}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/pdf
+X-Content-Type-Options: nosniff
+```
 
 ## 6. Uploads
 
-TODO: what each upload accepts (PDF only, first bytes `%PDF-`, at most 5 MB), where files go
-(`UPLOAD_DIR`, outside `server/src/`), the name the server stores them under, and who may open a CV
-(the applicant who owns it, the Executive, the interviewer assigned to that application).
+One upload: the CV on the application form (`POST /api/applications`, field `cv`, `multipart/form-data`).
+
+- **Accepts** — one PDF of at most 5 MB (5 242 880 bytes). A PDF is a file whose first bytes are `%PDF-`;
+  the file name and the declared type are not trusted. Multer (`server/src/uploads.js`) keeps the file in
+  memory and stops reading past 5 MB; a larger file, a file that does not start with `%PDF-` or a missing
+  file gets `400 VALIDATION_ERROR` with a message for `cv`.
+- **Nothing kept on refusal** — the file is written only after every check of the application has passed
+  (R2, R3). If the database then refuses the application, the written file is removed.
+- **Where files go** — the folder named by `UPLOAD_DIR` (`uploads`, so `server/uploads/`, outside
+  `server/src/`; ignored by git). Each file gets a name the server makes up, `<random UUID>.pdf`; the
+  client's file name is stored only as text (its last part, without any path) and shown as
+  `cv.fileName`. The seed puts `A01.pdf` … `A08.pdf` there for the seeded applications.
+- **Who may open a CV** (`GET /api/applications/:id/cv`) — the Executive; the applicant who owns the
+  application; the interviewer assigned to it in the confirmed schedule. No token: `401`; anyone else
+  `403`; no such application `404`. The file is sent as `application/pdf` with
+  `X-Content-Type-Options: nosniff` and `Cache-Control: private, no-store`, never as HTML.
 
 ## 7. Sign-in
 
