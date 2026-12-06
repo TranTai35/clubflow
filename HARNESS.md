@@ -23,7 +23,8 @@ GitHub Actions page of `TranTai35/clubflow`. Where the history has nothing to po
 | Contract check | each file of `docs/api/` against a running server | `tools/contract-check.mjs` (course tool, `1c9e546`) | `node tools/contract-check.mjs --base http://localhost:3001 --only <file>.md` | locally, on a fresh seed, one file at a time; not in CI | `1c9e546` | TODO: no commit records a failing run; the one-stream run with 29 FAIL is described in `AI-LOG.md` PA#4 entry 6 |
 | Pre-commit hook | runs the two client gates before a commit that touches `client/` | `.githooks/pre-commit` (plain sh) | `git config core.hooksPath .githooks` once per clone | on commit | `7835b71` | TODO: no recorded failure |
 
-No gate has `continue-on-error`, `.skip`, `.only` or `todo` (`git grep -nE '\.(skip|only)\(|todo' -- server/test` prints nothing), and no lint rule is turned off.
+No gate has `continue-on-error`, `.skip`, `.only` or `todo` (`git grep -nE '\.(skip|only)\(|todo' -- server/test` prints nothing), and `client/eslint.config.js` turns no rule off.
+One `eslint-disable-line react-hooks/exhaustive-deps` exists in `client/src/pages/executive/ApplicationReview.jsx` (line 71, the debounced search effect). It was written with the PA#3 screen in `6d4cfa3` (2026-11-30), before the ESLint gate existed, and was not added to make a gate pass (`git log -S'eslint-disable-line'` finds only that commit). Reason: the effect must run only when the debounced text changes; adding `params`, `q` and `setParams` to the dependency list would rerun it on every URL change. TODO: the team either removes the comment by restructuring the effect (own commit, then re-walk C7) or keeps it with this reason.
 The red runs of the client gates were left red on purpose until their fix commits (the messages of `51ef822` and `b613d36` say so).
 
 ## 3. How to run them
@@ -106,16 +107,15 @@ Honest note: the rules file was changed only three times and the last change cam
 ### 5.4 Sign-in tests that only passed on a seeded database (PA#4)
 
 - Produced: `server/test/auth.test.js` (issue #13) was run only after `npm run seed`; on the empty database the PA#4 rubric uses, its five sign-in tests failed.
-- Caught by: running `npm test` on an empty database (Tài's run on PR #16; reported again in `AI-LOG.md` PA#4 entries 3 and 5).
+- Caught by: the CI server job on an empty PostgreSQL. Nhân ran it on a temporary rehearsal branch (run #21, `b801a8d`, red: 49 tests, 38 pass, 5 fail, 6 cancelled, every failure in `auth.test.js`) and reported it in a comment on PR #17 (2026-12-04). Tài repeated the finding as a review comment on PR #16 (2026-12-05) and Khang fixed it. `AI-LOG.md` PA#4 entries 3 and 5 record it.
 - Fix commit: `73bc3fa` (the test seeds the database in `before()`; no assertion changed). `npm test` also runs one file at a time since parallel files reseed one database.
 - Rule afterwards: `c8601bf` — "`npm test` runs one file at a time and each file reseeds the database", and the CI server job runs on an empty database with no `npm run seed` first (`4f1dd00`).
 
-### 5.5 The red test commits looked green in CI (PA#4)
+### 5.5 Gap, not an assistant error: the server tests were not in CI until 2026-12-04
 
-- Produced: the PA#4 "(red)" test commits passed CI because no server job existed on `main`; the gate that should show red did not run the tests.
-- Caught by: the team reading the Actions list: no run was red when a red commit was pushed.
-- Fix commit: `4f1dd00` adds the server job. Its runs #20 and #22 failed (the `test` script was not yet on the branch) and #45 and #46 on `a7dadf2` are green.
-- Rule afterwards: `c8601bf` check 5 (the server tests run in CI on every push); the rule "red commit, then code" is in the same commit.
+- What the history shows: issue #8 (opened by Tài, 2026-12-01) lists "run the server tests in CI" as an open item for after the server foundation. Nhân added the `server` job in PR #18 (`4f1dd00`, 2026-12-04). Until then the "(red)" test commits were not run by CI. Runs #20 and #22 on `4f1dd00` are red because the `test` script was not on the branch (`Missing script: "test"`, written in PR #18); #45 and #46 on `a7dadf2` are green.
+- Who closed the gap is recorded: Nhân wrote the `server` job and PR #18 (`4f1dd00`, "Refs #8"). Who first noticed that the "(red)" test commits were not showing red in CI is not recorded in any pull request, issue or comment, so this is kept as a gap and not counted as one of the incidents above.
+- Rule afterwards: `c8601bf` check 5 (the server tests run in CI on every push).
 
 ## 6. Human gates
 
