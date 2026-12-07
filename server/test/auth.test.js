@@ -59,6 +59,14 @@ describe('POST /api/auth/login', () => {
     assert.equal(jwt.verify(r.body.token, config.jwtSecret).sub, 'u-studenta');
   });
 
+  test('the token expires within 24 hours of sign-in', async () => {
+    const r = await call('/api/auth/login', { method: 'POST', body: { email: 'studenta@clubflow.test', password: 'studenta-demo' } });
+    assert.equal(r.status, 200);
+    const { iat, exp } = jwt.verify(r.body.token, config.jwtSecret);
+    assert.ok(Number.isInteger(exp), 'the token has an exp');
+    assert.ok(exp - iat <= 24 * 60 * 60, `exp is ${exp - iat} s after iat; the limit is 86400 s`);
+  });
+
   test('the e-mail is matched without regard to case', async () => {
     const r = await call('/api/auth/login', { method: 'POST', body: { email: 'Exec@ClubFlow.TEST', password: 'exec-demo' } });
     assert.equal(r.status, 200);

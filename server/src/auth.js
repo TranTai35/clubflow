@@ -16,9 +16,9 @@ import { forbidden, unauthenticated } from './errors.js';
 export const ROLES = Object.freeze(['executive', 'applicant', 'interviewer']);
 
 const ALGORITHM = 'HS256';
-// The contract says a token stays valid until the user signs out on the front end
-// (there is no sign-out endpoint); seven days covers a marking session and the demo.
-const LIFETIME = '7d';
+// The rubric allows an exp at most 24 hours after sign-in. There is no sign-out
+// endpoint, so a token simply runs out; twelve hours covers a marking session and the demo.
+const LIFETIME = '12h';
 
 /** A signed token for `user`; the user id is the JWT subject. */
 export function signToken(user) {

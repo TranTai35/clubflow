@@ -1052,7 +1052,7 @@ Every endpoint of `docs/api/README.md` (29) is served, and `npm test` passes on 
   screening decision of an application after a draft exists does not change the rows of that draft. The
   Executive generates the draft again; confirmation refuses a draft that no longer matches the shortlist, but
   it does not recheck a room that was removed from the setup, or an interviewer whose availability changed.
-- **No sign-out endpoint and no token revocation.** The contract has none; a token stays valid for 7 days
-  (`server/src/auth.js`) unless the account is deleted.
+- **No sign-out endpoint and no token revocation.** The contract has none; a token stays valid for 12 hours
+  (`LIFETIME` in `server/src/auth.js`, tested in `server/test/auth.test.js`) unless the account is deleted.
 - **No limit on sign-in attempts.** Not asked for by the brief or the rubric.
 - **The front end's use of the real API** is described in `FRONTEND.md`, not here: this document covers the server.
