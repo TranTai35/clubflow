@@ -18,10 +18,10 @@ GitHub Actions page of `TranTai35/clubflow`. Where the history has nothing to po
 | --- | --- | --- | --- | --- | --- | --- |
 | Formatter check | `client/` is formatted | Prettier 3 | `npm run format:check` (in `client/`) | pre-commit hook, CI job `client` | config `c7a07c6`, CI step `51ef822`, hook `7835b71` | CI run #1 on `51ef822` (Prettier step failed: `client/` not yet formatted); green run #2 on `ba47b91` |
 | Linter | no unused code, hooks rules, fast-refresh rule | ESLint 10 (flat config: `@eslint/js` recommended, `react-hooks`, `react-refresh`) | `npm run lint` (in `client/`) | pre-commit hook, CI job `client` | `b613d36` | CI run #3 on `b613d36` (11 errors); runs #4, #5, #6 still red; green run #7 on `e569436` |
-| Build | `client/` builds | Vite | `npm run build` (in `client/`) | CI job `client` | step in `51ef822` | TODO: no red run found; the build step has not failed in the runs read |
+| Build | `client/` builds | Vite | `npm run build` (in `client/`) | CI job `client` | step in `51ef822` | No red run recorded: the build step has not failed in the runs read |
 | Server tests | every rule R1–R8 and S1–S5, real HTTP requests on an empty PostgreSQL | `node:test` | `npm test` (in `server/`) | CI job `server`; locally | script `dd51f92` (Khang), CI job `4f1dd00` (Nhân) | CI runs #20 and #22 on `4f1dd00` (Test step failed); green runs #45 and #46 on `a7dadf2`. Red tests before code: `8c9da4b` (R5), then the R6–R8 red commits (see `BACKEND.md` section 5) |
-| Contract check | each file of `docs/api/` against a running server | `tools/contract-check.mjs` (course tool, `1c9e546`) | `node tools/contract-check.mjs --base http://localhost:3001 --only <file>.md` | locally, on a fresh seed, one file at a time; not in CI | `1c9e546` | TODO: no commit records a failing run; the one-stream run with 29 FAIL is described in `AI-LOG.md` PA#4 entry 6 |
-| Pre-commit hook | runs the two client gates before a commit that touches `client/` | `.githooks/pre-commit` (plain sh) | `git config core.hooksPath .githooks` once per clone | on commit | `7835b71` | TODO: no recorded failure |
+| Contract check | each file of `docs/api/` against a running server | `tools/contract-check.mjs` (course tool, `1c9e546`) | `node tools/contract-check.mjs --base http://localhost:3001 --only <file>.md` | locally, on a fresh seed, one file at a time; not in CI | `1c9e546` | Locally, while the server was incomplete: the CV download, apply and status examples of `03-applications.md` failed (`AI-LOG.md` PA#4 entry 2); 19/19 after R2–R4 and S5 (entry 5). The one-stream run with 29 FAIL (entry 6) was a wrong invocation, not a server defect |
+| Pre-commit hook | runs the two client gates before a commit that touches `client/` | `.githooks/pre-commit` (plain sh) | `git config core.hooksPath .githooks` once per clone | on commit | `7835b71` | No failure recorded |
 
 No gate has `continue-on-error`, `.skip`, `.only` or `todo` (`git grep -nE '\.(skip|only)\(|todo' -- server/test` prints nothing), and `client/eslint.config.js` turns no rule off.
 The one `eslint-disable-line react-hooks/exhaustive-deps` that existed in `client/src/pages/executive/ApplicationReview.jsx` (the debounced search effect) was written with the PA#3 screen in `6d4cfa3`, before the ESLint gate existed, and was not added to make a gate pass. It was removed in `4b16c03` (2026-12-07): the search box now calls `useDebouncedCallback` from its change handler. CI runs #71 and #72 on `166e278` are green, and `git grep -n 'eslint-disable' -- client/src` prints nothing.
@@ -97,6 +97,7 @@ The rules file was created on 2026-11-09 for PA#2, rewritten on 2026-11-30 for P
 - Caught by: a browser walk of C1–C11 with the real React Router; the assistant's stand-in router had hidden it (`AI-LOG.md` PA#3 entry 5, correction 6).
 - Fix commit: `dc58818` (after sign-in, return only to a page of the signed-in role).
 - Rule afterwards: none; it is a screen bug covered by the walk in `FRONTEND.md`, not a repeatable assistant habit.
+- Still open: the fix checks the role, not the user. Signing out as studentA and in as studentE returns to `/applications/A01`, which studentE may not open; the server refuses it and the screen shows an error (`AI-LOG.md` PA#4 entry 8).
 
 ### 5.3 The interview-setup screen did not check the 5-minute mark (PA#3)
 
@@ -122,19 +123,25 @@ The rules file was created on 2026-11-09 for PA#2, rewritten on 2026-11-30 for P
 
 | Step that cannot be undone with one command | Who ran it | Where it is recorded |
 | --- | --- | --- |
-| Pushing to GitHub and merging every pull request into `main` | Tran Phuoc Tai (all merges of PR #9 to #27) | merge commits `Merge pull request #N` authored by Tran Phuoc Tai; the assistant never pushes or merges (`AI-LOG.md` entries "By hand") |
-| Rewriting five shared commits of PR #16 (`git filter-branch`, `--force-with-lease`) | Done after Khang agreed in the chat | `AI-LOG.md` PA#4 entry 3 |
+| Pushing to GitHub and merging every pull request into `main` | Merges: Tran Phuoc Tai (every pull request merged so far). Pushes: by team members, or by the assistant at a member's request | merge commits `Merge pull request #N` authored by Tran Phuoc Tai; `AI-LOG.md` PA#4 entries 3 and 6 |
+| Rewriting five shared commits of PR #16 (`git filter-branch`, `--force-with-lease`) | The assistant, only after Khang agreed in the chat | `AI-LOG.md` PA#4 entry 3 |
 | Reseeding the database (`npm run seed` wipes and reloads every table) | The person running the server, on their own machine | `AGENTS.md` check 5; the graders do the same before each contract file |
 | Confirming a schedule (campaign becomes read-only) | Not run by hand outside tests and the contract-check; the server refuses later changes with 409 | `docs/api/05-schedule.md`, tests R7 |
 | Putting a student's CV or personal data in a prompt or the seed | Never done: seed names and CVs are fictional | `AGENTS.md` never list; `.env.example` has no values |
 | Tagging `final` and building the zip | A person (TODO: name and date after it is done) | git tag, `SELF_ASSESSMENT_REPORT.md` |
 
-Work kept by hand: TODO: the team names at least one piece of work it did not give to the assistant and why, with the matching `Tool: none` or `Rejected` entry in `AI-LOG.md` (the `AI-LOG.md` PA#4 entry 5 says Nhân chose the issue and agreed to run PostgreSQL 17 in Docker; the code was written by the assistant).
+Work kept by hand:
 
-Secrets: no `.env` was ever committed. A search of every commit (`git log --all -p -G'JWT_SECRET=...'`) finds only the placeholder in `server/.env.example`, a random secret generated at run time in `.github/workflows/ci.yml`, and a local-only example password in `BACKEND.md`. TODO: re-run the search on the final commit.
+- Merging into `main`: Tài merged every pull request, so that a person decides what enters the shared branch (merge commits).
+- The role-by-role walk of the main flow: Tài did it in his own browser; the assistant gave the steps and checked what he reported (`AI-LOG.md` PA#3 entry 12). A walk like this is where a person caught the 5-minute bug of section 5.3.
+- The first real Vite builds: Tài ran them on his machine, because the assistant could not install packages in its sandbox (`AI-LOG.md` PA#3 entries 7 and 8, `Tool — none`).
+
+Secrets: no `.env` was ever committed. A search of every commit (`git log --all -p -G'JWT_SECRET=...'`) finds only the placeholder in `server/.env.example`, a random secret generated at run time in `.github/workflows/ci.yml`, and a local-only example password in `BACKEND.md` (documentation and tests also name the variable, with no real value). Searched again on 7 December 2026 over every branch, at commit `ed16626`: the only `.env` file ever added is `server/.env.example`.
 
 Left as is: 14 older commits on `main` carry assistant `Co-Authored-By`/`Claude-Session` trailers (eight of Khang's PR #12, six of Tài's PA#3 work, 30 November to 2 December). Tài decided on 7 December 2026 not to rewrite history for them, because the PA#5 rubric does not ask for it and rewriting five shared commits once (`AI-LOG.md` PA#4 entry 3) needed everyone's agreement. No commit made after those carries such a trailer. TODO: Khang and Nhân confirm.
 
 ## 7. What we would change
 
-TODO: written by the team. Draft for the team to edit: set up the server test job in CI on the first day, before the first red test. In PA#4 the "(red)" test commits were green in CI for two days because the server job did not exist (section 5.5), so the gate that proves a test can fail did not run; the client gates, by contrast, were red and fixed within an hour of being added (runs #1 to #7).
+Set up the server test job in CI on the first day, before the first red test. The client gates were added with their CI job and showed red, then green, the same evening (runs #1 to #7, 1 December). The server job came later: it was written on 4 December (`4f1dd00`) and reached `main` on 6 December (`352c9b8`, PR #18). Until then CI did not run the server tests, and the proof that the "(red)" tests failed is the local output recorded in `AI-LOG.md`.
+
+We would also run `npm test` on an empty database before opening a pull request, which would have caught section 5.4 before review.
