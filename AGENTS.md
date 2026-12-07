@@ -32,6 +32,10 @@ Read this file, `brief.md` and `docs/api/README.md` before writing code. The rul
   wrapper.
 - Never write "verified", template footers ("©", Privacy Policy, Terms…) or sample people who are
   both an applicant and an interviewer.
+- Never make a gate pass by weakening it: no `eslint-disable` comment, no rule turned off in
+  `client/eslint.config.js`, no file added to `client/.prettierignore`, no `continue-on-error` in
+  `.github/workflows/ci.yml`. Fix the code. If a gate really must give way, the reason goes into
+  `HARNESS.md` and into the commit message of that change first.
 
 ## Server (PA#4)
 
@@ -87,7 +91,8 @@ Read this file, `brief.md` and `docs/api/README.md` before writing code. The rul
 2. `git diff -- docs/api mock` — no change the team did not ask for.
 3. In the browser, with the mock in `normal`, `slow`, `error` and `empty` modes: each data screen
    shows loading, error + Retry, and empty states; routes open directly and after a reload.
-4. `npm run build` in `client/`; the built `client/dist/` is what is marked.
+4. In `client/`: `npm run format:check`, `npm run lint` and `npm run build`; the built `client/dist/` is
+   what is marked. The pre-commit hook and CI run the first two (`git config core.hooksPath .githooks`).
 5. For the server, in `server/`: `npm run seed`, then `npm test`; then with a fresh seed and the server
    running, `node tools/contract-check.mjs --only <file>` for each file of `docs/api/` (each file runs on
    its own, on a fresh seed). `git diff -- server/test docs/api mock` shows no change the team did not ask
