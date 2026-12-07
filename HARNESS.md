@@ -67,7 +67,7 @@ Contract check (optional, not in CI): `npm run seed`, `npm start`, then in anoth
 
 Pre-commit hook: `git config core.hooksPath .githooks`.
 
-The output of all of these on tag `final` is in `checks/gates-final.txt`. TODO: run them on a fresh clone of `final` and paste the output.
+The output of all of these, run on a fresh clone of `main` at `0d58e7e` with an empty database, is in `checks/gates-final.txt`. The file says at its top how to check that the tag `final` changes nothing in `client/` or `server/` after that run.
 
 ## 4. Rules file timeline
 
@@ -133,7 +133,7 @@ Work kept by hand: TODO: the team names at least one piece of work it did not gi
 
 Secrets: no `.env` was ever committed. A search of every commit (`git log --all -p -G'JWT_SECRET=...'`) finds only the placeholder in `server/.env.example`, a random secret generated at run time in `.github/workflows/ci.yml`, and a local-only example password in `BACKEND.md`. TODO: re-run the search on the final commit.
 
-Known open item: 14 older commits carry assistant `Co-Authored-By`/`Claude-Session` trailers (Khang's PR #12 and Tài's PA#3 work). TODO: the team decides whether to leave them as they are or ask the lecturer; history is not rewritten without that decision.
+Left as is: 14 older commits on `main` carry assistant `Co-Authored-By`/`Claude-Session` trailers (eight of Khang's PR #12, six of Tài's PA#3 work, 30 November to 2 December). Tài decided on 7 December 2026 not to rewrite history for them, because the PA#5 rubric does not ask for it and rewriting five shared commits once (`AI-LOG.md` PA#4 entry 3) needed everyone's agreement. No commit made after those carries such a trailer. TODO: Khang and Nhân confirm.
 
 ## 7. What we would change
 
