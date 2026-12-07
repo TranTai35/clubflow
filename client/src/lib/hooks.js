@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useRequest } from '../auth.jsx';
 
 export function useTitle(title) {
@@ -52,14 +52,24 @@ export function useResource(path) {
   return { ...state, reload, setData };
 }
 
-/** The value, once it has stopped changing for `ms`. */
-export function useDebounced(value, ms = 250) {
-  const [v, setV] = useState(value);
-  useEffect(() => {
-    const t = setTimeout(() => setV(value), ms);
-    return () => clearTimeout(t);
-  }, [value, ms]);
-  return v;
+/**
+ * Calls `fn` once `ms` after the last call, always with the newest `fn`. A call still waiting
+ * when the screen goes away is dropped.
+ */
+export function useDebouncedCallback(fn, ms = 250) {
+  const latest = useRef(fn);
+  const timer = useRef(null);
+  useLayoutEffect(() => {
+    latest.current = fn;
+  });
+  useEffect(() => () => clearTimeout(timer.current), []);
+  return useCallback(
+    (...args) => {
+      clearTimeout(timer.current);
+      timer.current = setTimeout(() => latest.current(...args), ms);
+    },
+    [ms],
+  );
 }
 
 /** Runs one action at a time: { busy, run } — the submit button is disabled while busy. */
