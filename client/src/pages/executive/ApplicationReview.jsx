@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useRequest } from '../../auth.jsx';
-import { useAction, useDebounced, useResource, useTitle } from '../../lib/hooks.js';
+import { useAction, useDebouncedCallback, useResource, useTitle } from '../../lib/hooks.js';
 import { formatDate, formatMoment, STATUS_LABEL } from '../../lib/format.js';
 import { downloadText, toCsv } from '../../lib/csv.js';
 import { Field, FormMessage } from '../../components/Field.jsx';
@@ -60,15 +60,17 @@ function Review({ items, setItems }) {
 
   // the search box updates the URL once typing pauses (no request is sent: the list is local)
   const [search, setSearch] = useState(q);
-  const debounced = useDebounced(search, 250);
-  useEffect(() => {
-    if (debounced === q) return;
+  const updateQuery = useDebouncedCallback((text) => {
     const next = new URLSearchParams(params);
-    if (debounced) next.set('q', debounced);
+    if (text) next.set('q', text);
     else next.delete('q');
     next.delete('page');
     setParams(next, { replace: true });
-  }, [debounced]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, 250);
+  const onSearchChange = (e) => {
+    setSearch(e.target.value);
+    updateQuery(e.target.value);
+  };
 
   const setParam = (k, v) => {
     const next = new URLSearchParams(params);
@@ -175,7 +177,7 @@ function Review({ items, setItems }) {
               type="search"
               placeholder="Name, student ID, e-mail or A01"
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={onSearchChange}
             />
             <Field
               id="f-position"
