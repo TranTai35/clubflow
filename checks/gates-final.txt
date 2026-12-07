@@ -1,0 +1,969 @@
+# Gates on a fresh clone
+
+Every command of HARNESS.md section 3, run on 2026-12-07 in a new `git clone` of this repository,
+at the commit named under "Commit" below (main after PR #36). Node 24 for `client`, the same
+Node for `server` (CI uses Node 22 for the server job). The database was a new, empty
+PostgreSQL 17 database (`clubflow_final`); `server/.env` was the developer's own file with
+`DATABASE_URL` pointing at that database. Everything below the line is the command output as the
+batch file wrote it, with colour codes removed and one heading shortened (it wrongly said
+`server/.env` came from `.env.example`). Nothing else is changed.
+
+How to read it:
+- A gate passes when its output ends without an error: Prettier says "All matched files use
+  Prettier code style!", ESLint prints nothing, the build prints "built in", and the server test
+  run ends with `pass 94`, `fail 0`, `skipped 0`, `todo 0`.
+- The batch file also meant to print each command's exit code, but the lines `exit code:` were
+  lost (cmd read the digit before `>>` as a file handle). The output above each missing line
+  is the evidence instead.
+- `git status` lists the two files in `client/dist` only because Windows rewrites line endings;
+  `git diff --ignore-cr-at-eol --stat` printed nothing, so the built files are the committed ones
+  (same file names `index-Do3KxG_x.js` and `index-WBWyk4Y-.css`).
+- The tag `final` must not change `client/` or `server/` after this run; check with
+  `git diff --stat 0d58e7e final -- client server` (no output expected).
+
+----------------------------------------------------------------------
+
+## Commit
+0d58e7e962b3690edb146bacc6018f50405873e3 Merge pull request #36 from TranTai35/docs/ci-runs-png-two-milestones (2026-12-07 10:31:22 +0700)
+## Versions
+v24.18.0
+11.16.0
+
+## client: npm ci --ignore-scripts
+
+added 153 packages, and audited 154 packages in 17s
+
+30 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+
+## client: npm run format:check
+
+> clubflow-client@0.3.0 format:check
+> prettier --check .
+
+Checking formatting...
+All matched files use Prettier code style!
+
+## client: npm run lint
+
+> clubflow-client@0.3.0 lint
+> eslint .
+
+
+## client: npm run build
+
+> clubflow-client@0.3.0 build
+> vite build
+
+vite v6.4.6 building for production...
+transforming...
+✓ 70 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.89 kB │ gzip:   0.53 kB
+dist/assets/index-WBWyk4Y-.css   12.77 kB │ gzip:   3.29 kB
+dist/assets/index-Do3KxG_x.js   352.40 kB │ gzip: 106.25 kB
+✓ built in 785ms
+
+## server: npm ci --ignore-scripts
+
+added 102 packages, and audited 103 packages in 2s
+
+33 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+
+## server: npm test, on an empty PostgreSQL database
+
+> clubflow-server@0.1.0 test
+> node --test --test-concurrency=1
+
+POST /api/auth/login 200
+▶ POST /api/auth/login
+  ✔ a demo account gets a token and its user (107.6735ms)
+POST /api/auth/login 200
+  ✔ the e-mail is matched without regard to case (63.7878ms)
+POST /api/auth/login 401
+POST /api/auth/login 401
+  ✔ a wrong password and an unknown e-mail get the same 401 (174.0407ms)
+POST /api/auth/login 400
+POST /api/auth/login 400
+POST /api/auth/login 400
+POST /api/auth/login 400
+POST /api/auth/login 400
+  ✔ missing or malformed fields get 400 with one message per field (83.3968ms)
+POST /api/auth/login 400
+  ✔ a body that is not JSON gets 400 in the error shape (5.4299ms)
+✔ POST /api/auth/login (1168.4228ms)
+GET /api/applications 401
+▶ authenticate: 401 for every token the server did not issue
+  ✔ no Authorization header (5.6679ms)
+GET /api/applications 401
+  ✔ not a Bearer header (3.1058ms)
+GET /api/applications 401
+  ✔ the mock token format (1.7839ms)
+GET /api/applications 401
+  ✔ alg none (14.7423ms)
+GET /api/applications 401
+  ✔ another secret (3.3022ms)
+GET /api/applications 401
+  ✔ expired (2.0036ms)
+GET /api/applications 401
+  ✔ an account that does not exist (2.2083ms)
+GET /api/applications 200
+  ✔ the role comes from the database, not from the token (15.1509ms)
+✔ authenticate: 401 for every token the server did not issue (48.8127ms)
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+GET /api/applications 403
+GET /api/applications/A01 403
+▶ requireRole and S4 (own applications, no internal note)
+  ✔ S4: an interviewer may not list or open applications (37.3351ms)
+GET /api/applications 200
+GET /api/applications 200
+GET /api/applications 200
+  ✔ S4: the Executive lists all eight; each applicant only their own (50.6406ms)
+GET /api/applications/A03 403
+  ✔ S4: an applicant cannot open another applicant's application (21.3238ms)
+GET /api/applications/A01 200
+GET /api/applications/A01 200
+GET /api/applications 200
+GET /api/applications 200
+  ✔ S4: the internal note reaches the Executive and no one else (42.3692ms)
+GET /api/applications/A01 200
+  ✔ dates and moments are written as the contract writes them (17.0837ms)
+GET /api/applications/A01'%20OR%20'1'%3D'1 404
+POST /api/auth/login 401
+  ✔ S1: SQL in an id or an e-mail is only data (91.3436ms)
+✔ requireRole and S4 (own applications, no internal note) (534.1873ms)
+▶ S1: no query built from strings
+  ✔ S1: queries never splice a request value into SQL (1.8356ms)
+✔ S1: no query built from strings (1.9346ms)
+▶ S2: no secret in the code
+  ✔ S2: the server stops with the reason when JWT_SECRET is missing (173.9471ms)
+  ✔ S2: no fallback secret in the source, no .env file in git (42.719ms)
+✔ S2: no secret in the code (216.7745ms)
+GET /api/applications 401
+GET /api/applications 401
+▶ S3: no open CORS
+  ✔ S3: only CORS_ORIGIN gets Access-Control-Allow-Origin (5.0221ms)
+OPTIONS /api/applications 403
+OPTIONS /api/applications 204
+  ✔ S3: a preflight from another origin is refused, from CORS_ORIGIN accepted (32.5528ms)
+GET /api/applications 401
+  ✔ S3: without CORS_ORIGIN no origin gets a CORS header (2.4015ms)
+  ✔ S3: no cors package and no wildcard origin in the source (3.8612ms)
+✔ S3: no open CORS (47.0409ms)
+✔ test\helpers.js (307.5715ms)
+POST /api/auth/login 200
+GET /api/campaign 200
+POST /api/campaign/publish 400
+GET /api/campaign 200
+GET /api/campaign/draft 200
+POST /api/campaign/publish 200
+GET /api/campaign 200
+▶ R1 — a campaign publishes only when it is complete
+  ✔ R1 a closing date before the opening date and a position with no title or quota return 400 per field and nothing is published (1096.9817ms)
+POST /api/auth/login 200
+GET /api/campaign 200
+POST /api/campaign/publish 400
+GET /api/campaign 200
+GET /api/campaign/draft 200
+POST /api/campaign/publish 200
+  ✔ R1 required fields left empty return 400 with a message for each and the campaign stays a draft (917.6142ms)
+POST /api/auth/login 200
+GET /api/campaign 200
+POST /api/campaign/publish 400
+GET /api/campaign 200
+POST /api/campaign/publish 200
+GET /api/campaign 200
+  ✔ R1 a position with no quota or a department with no position returns 400 and nothing is published (1219.9571ms)
+POST /api/auth/login 200
+GET /api/campaign 200
+POST /api/campaign/publish 400
+GET /api/campaign 200
+POST /api/campaign/publish 200
+  ✔ R1 an interview date on or before the closing date returns 400 and nothing is published (1078.4959ms)
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/campaign/publish 403
+POST /api/campaign/publish 200
+  ✔ R1 only the Executive publishes (969.6009ms)
+✔ R1 — a campaign publishes only when it is complete (5284.4852ms)
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/applications 201
+GET /api/applications 200
+▶ R2 — an application is checked before it is stored
+  ✔ R2 an application that passes every check is stored and answered with 201 (1038.4146ms)
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/applications 400
+GET /api/applications 200
+POST /api/auth/login 200
+POST /api/applications 201
+  ✔ R2 a statement over 300 words returns 400 and nothing is stored (1053.4021ms)
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/applications 400
+POST /api/auth/login 200
+POST /api/applications 400
+GET /api/applications 200
+POST /api/auth/login 200
+POST /api/applications 201
+  ✔ R2 a slot that is not one of the club's, or no slot, returns 400 and nothing is stored (1126.2181ms)
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/applications 400
+GET /api/applications 200
+POST /api/auth/login 200
+POST /api/applications 201
+  ✔ R2 missing or malformed fields return 400 with one message per field and nothing is stored (1013.7815ms)
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/applications 400
+GET /api/applications 200
+POST /api/auth/login 200
+POST /api/applications 201
+  ✔ R2 a CV over 5 MB returns 400 for the CV and nothing is stored; exactly 5 MB is accepted (1030.402ms)
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/applications 400
+GET /api/applications 200
+POST /api/auth/login 200
+POST /api/applications 201
+  ✔ R2 a CV that is not a PDF returns 400 and nothing is stored (1011.9535ms)
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/applications 201
+POST /api/campaign/close 200
+POST /api/auth/login 200
+POST /api/applications 409
+GET /api/applications 200
+  ✔ R2 applying after the campaign is closed returns 409 CAMPAIGN_CLOSED and nothing is stored (1008.4332ms)
+✔ R2 — an application is checked before it is stored (7284.4321ms)
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/applications 409
+POST /api/auth/login 200
+GET /api/applications 200
+POST /api/auth/login 200
+POST /api/applications 201
+POST /api/auth/login 200
+GET /api/applications 200
+▶ R3 — one application per position
+  ✔ R3 second application for the same position returns 409 with the id of the first (1250.739ms)
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/applications 201
+POST /api/auth/login 200
+POST /api/applications 409
+GET /api/applications 200
+  ✔ R3 a new application blocks a second one for its position, with its own id (1120.0903ms)
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/applications 201
+  ✔ R3 the same position applied for by another student is allowed (933.2934ms)
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/applications 400
+POST /api/auth/login 200
+POST /api/applications 409
+  ✔ R3 an invalid form for a position already applied for is a 400, checked before the duplicate (1059.7065ms)
+✔ R3 — one application per position (4365.5581ms)
+POST /api/auth/login 200
+GET /api/applications/A02 200
+PATCH /api/applications/A01/status 200
+GET /api/applications/A01 200
+GET /api/applications/A02 200
+▶ R4 — a decision changes one application
+  ✔ R4 shortlisting A01 leaves A02 as it was (1042.4649ms)
+POST /api/auth/login 200
+GET /api/applications/A02 200
+PATCH /api/applications/A01/status 200
+GET /api/applications/A01 200
+GET /api/applications/A02 200
+POST /api/auth/login 200
+GET /api/applications 200
+  ✔ R4 rejecting A01 leaves A02 as it was (998.27ms)
+POST /api/auth/login 200
+GET /api/applications/A01 200
+PATCH /api/applications/A02/status 200
+GET /api/applications/A01 200
+  ✔ R4 a decision on A02 leaves A01 and its note as they were (945.8919ms)
+POST /api/auth/login 200
+GET /api/applications/A02 200
+PUT /api/applications/A01/note 200
+GET /api/applications/A01 200
+GET /api/applications/A02 200
+PUT /api/applications/A02/note 200
+GET /api/applications/A02 200
+GET /api/applications/A01 200
+POST /api/auth/login 200
+GET /api/applications/A01 200
+  ✔ R4 the internal note stays with the application it was written on (1163.583ms)
+POST /api/auth/login 200
+GET /api/applications/A01 200
+PATCH /api/applications/A01/status 400
+GET /api/applications/A01 200
+PATCH /api/applications/A01/status 200
+  ✔ R4 a status that does not exist returns 400 and changes nothing (1204.5479ms)
+POST /api/auth/login 200
+GET /api/applications/A01 200
+POST /api/auth/login 200
+PATCH /api/applications/A01/status 403
+PUT /api/applications/A01/note 403
+GET /api/applications/A01 200
+PATCH /api/applications/A01/status 200
+PUT /api/applications/A01/note 200
+  ✔ R4 only the Executive decides or writes a note (1238.5124ms)
+POST /api/auth/login 200
+PATCH /api/applications/A99/status 404
+PATCH /api/applications/A01/status 200
+  ✔ R4 a decision on an application that does not exist returns 404 (956.2567ms)
+✔ R4 — a decision changes one application (7552.0848ms)
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+PATCH /api/applications/A01/status 200
+POST /api/campaign/close 200
+POST /api/schedule/generate 200
+▶ R5 — the draft schedule follows the brief
+  ✔ R5 only shortlisted applications are scheduled (1372.1304ms)
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+PATCH /api/applications/A01/status 200
+PATCH /api/applications/A02/status 200
+POST /api/campaign/close 200
+POST /api/schedule/generate 200
+  ✔ R5 each assignment has the position's interviewer, a campaign room and the slot duration (1418.8177ms)
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+PATCH /api/applications/A01/status 200
+PATCH /api/applications/A02/status 200
+POST /api/campaign/close 200
+POST /api/schedule/generate 200
+  ✔ R5 an interview sits where the interviewer and the applicant are both free (1789.9755ms)
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+PATCH /api/applications/A01/status 200
+POST /api/campaign/close 200
+POST /api/schedule/generate 200
+  ✔ R5 the duration asked for is the one used (30 minutes) (1626.9532ms)
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/schedule/generate 400
+  ✔ R5 a window or duration that cannot work is refused with a message per field (1646.6212ms)
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+PATCH /api/applications/A01/status 200
+PATCH /api/applications/A02/status 200
+POST /api/campaign/close 200
+POST /api/schedule/generate 200
+  ✔ R5 the same student is never in two overlapping interviews (1487.3498ms)
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+PATCH /api/applications/A01/status 200
+PATCH /api/applications/A02/status 200
+POST /api/campaign/close 200
+POST /api/schedule/generate 200
+  ✔ R5 one interviewer or one room is never given two interviews at once as valid assignments (1587.9815ms)
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+PATCH /api/applications/A01/status 200
+PATCH /api/applications/A02/status 200
+POST /api/campaign/close 200
+POST /api/schedule/generate 200
+GET /api/applications/A05 200
+  ✔ R5 an application that cannot be placed is Unassigned with its reason, not rejected (1608.5569ms)
+✔ R5 — the draft schedule follows the brief (12540.831ms)
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+PATCH /api/applications/A01/status 200
+PATCH /api/applications/A02/status 200
+POST /api/campaign/close 200
+POST /api/schedule/generate 200
+POST /api/schedule/rows/A02/resolve 200
+PUT /api/schedule/rows/A02 200
+▶ R6 — every edit is checked again
+  ✔ R6 moving A01 and A02 both to 09:00-09:20 makes both Conflict, naming each other (1544.1359ms)
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+PATCH /api/applications/A01/status 200
+PATCH /api/applications/A02/status 200
+POST /api/campaign/close 200
+POST /api/schedule/generate 200
+POST /api/schedule/rows/A02/resolve 200
+PUT /api/schedule/rows/A04 200
+  ✔ R6 giving one interviewer two interviews at once makes both Conflict (1482.379ms)
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+PATCH /api/applications/A01/status 200
+PATCH /api/applications/A02/status 200
+POST /api/campaign/close 200
+POST /api/schedule/generate 200
+POST /api/schedule/rows/A02/resolve 200
+PUT /api/schedule/rows/A04 200
+  ✔ R6 giving one room two interviews at once makes both Conflict (1748.1893ms)
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+PATCH /api/applications/A01/status 200
+PATCH /api/applications/A02/status 200
+POST /api/campaign/close 200
+POST /api/schedule/generate 200
+POST /api/schedule/rows/A02/resolve 200
+PUT /api/schedule/rows/A05 200
+  ✔ R6 an edit that breaks no rule leaves every row valid (1566.6466ms)
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+PATCH /api/applications/A01/status 200
+PATCH /api/applications/A02/status 200
+POST /api/campaign/close 200
+POST /api/schedule/generate 200
+POST /api/schedule/rows/A02/resolve 200
+GET /api/schedule 200
+PUT /api/schedule/rows/A04 400
+GET /api/schedule 200
+  ✔ R6 an edit that breaks the rules is refused with a message per field and changes nothing (1705.5812ms)
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+PATCH /api/applications/A01/status 200
+PATCH /api/applications/A02/status 200
+POST /api/campaign/close 200
+POST /api/schedule/generate 200
+POST /api/schedule/rows/A02/resolve 200
+  ✔ R6 resolving a conflict moves the row to a time that overlaps nothing (1839.0067ms)
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+PATCH /api/applications/A01/status 200
+PATCH /api/applications/A02/status 200
+POST /api/campaign/close 200
+POST /api/schedule/generate 200
+POST /api/schedule/rows/A03/resolve 409
+  ✔ R6 a row that is not in conflict cannot be resolved (1756.9378ms)
+✔ R6 — every edit is checked again (11645.0933ms)
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+PATCH /api/applications/A01/status 200
+PATCH /api/applications/A02/status 200
+POST /api/schedule/generate 200
+POST /api/schedule/confirm 409
+GET /api/schedule 200
+POST /api/campaign/close 200
+POST /api/schedule/rows/A02/resolve 200
+PUT /api/schedule/rows/A05 200
+POST /api/schedule/confirm 200
+▶ R7 — confirmation has conditions
+  ✔ R7 confirmation is refused with 409 while applications are still open (1540.6913ms)
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+PATCH /api/applications/A01/status 200
+PATCH /api/applications/A02/status 200
+POST /api/campaign/close 200
+POST /api/schedule/generate 200
+POST /api/schedule/confirm 409
+GET /api/schedule 200
+  ✔ R7 confirmation is refused with 409 naming every conflict and every unassigned application (1518.8546ms)
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+PATCH /api/applications/A01/status 200
+POST /api/campaign/close 200
+POST /api/schedule/generate 200
+POST /api/schedule/confirm 409
+  ✔ R7 confirmation is refused with 409 while an application is still submitted (1666.3625ms)
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/campaign/close 200
+POST /api/schedule/confirm 409
+  ✔ R7 confirmation without a draft is refused with 409 (1651.8064ms)
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+PATCH /api/applications/A01/status 200
+PATCH /api/applications/A02/status 200
+POST /api/campaign/close 200
+POST /api/schedule/generate 200
+POST /api/schedule/rows/A02/resolve 200
+PUT /api/schedule/rows/A05 200
+POST /api/schedule/save 200
+POST /api/schedule/confirm 200
+  ✔ R7 a ready schedule is confirmed (1990.3987ms)
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+PATCH /api/applications/A01/status 200
+PATCH /api/applications/A02/status 200
+POST /api/campaign/close 200
+POST /api/schedule/generate 200
+POST /api/schedule/rows/A02/resolve 200
+PUT /api/schedule/rows/A05 200
+POST /api/schedule/save 200
+POST /api/schedule/confirm 403
+POST /api/schedule/confirm 403
+POST /api/schedule/confirm 200
+  ✔ R7 only the Executive confirms (1806.1755ms)
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+PATCH /api/applications/A01/status 200
+PATCH /api/applications/A02/status 200
+POST /api/campaign/close 200
+POST /api/schedule/generate 200
+POST /api/schedule/rows/A02/resolve 200
+PUT /api/schedule/rows/A05 200
+POST /api/schedule/save 200
+POST /api/schedule/confirm 200
+POST /api/schedule/confirm 409
+  ✔ R7 confirming twice is refused with 409 (1732.3752ms)
+✔ R7 — confirmation has conditions (11909.2899ms)
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+PATCH /api/applications/A01/status 200
+PATCH /api/applications/A02/status 200
+POST /api/campaign/close 200
+POST /api/schedule/generate 200
+POST /api/schedule/rows/A02/resolve 200
+PUT /api/schedule/rows/A05 200
+POST /api/schedule/save 200
+POST /api/schedule/confirm 200
+GET /api/schedule 200
+POST /api/schedule/generate 409
+GET /api/schedule 200
+▶ R7 — then nothing changes
+  ✔ R7 after confirmation generating a new draft is refused with 409 (1805.9849ms)
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+PATCH /api/applications/A01/status 200
+PATCH /api/applications/A02/status 200
+POST /api/campaign/close 200
+POST /api/schedule/generate 200
+POST /api/schedule/rows/A02/resolve 200
+PUT /api/schedule/rows/A05 200
+POST /api/schedule/save 200
+POST /api/schedule/confirm 200
+GET /api/schedule 200
+PUT /api/schedule/rows/A01 409
+GET /api/schedule 200
+  ✔ R7 after confirmation editing a row is refused with 409 (1928.0095ms)
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+PATCH /api/applications/A01/status 200
+PATCH /api/applications/A02/status 200
+POST /api/campaign/close 200
+POST /api/schedule/generate 200
+POST /api/schedule/rows/A02/resolve 200
+PUT /api/schedule/rows/A05 200
+POST /api/schedule/save 200
+POST /api/schedule/confirm 200
+POST /api/schedule/save 409
+  ✔ R7 after confirmation saving the draft is refused with 409 (1779.6893ms)
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+PATCH /api/applications/A01/status 200
+PATCH /api/applications/A02/status 200
+POST /api/campaign/close 200
+POST /api/schedule/generate 200
+POST /api/schedule/rows/A02/resolve 200
+PUT /api/schedule/rows/A05 200
+POST /api/schedule/save 200
+POST /api/schedule/confirm 200
+POST /api/campaign/publish 409
+  ✔ R7 after confirmation changing the campaign is refused with 409 (1770.3229ms)
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+PATCH /api/applications/A01/status 200
+PATCH /api/applications/A02/status 200
+POST /api/campaign/close 200
+POST /api/schedule/generate 200
+POST /api/schedule/rows/A02/resolve 200
+PUT /api/schedule/rows/A05 200
+POST /api/schedule/save 200
+POST /api/schedule/confirm 200
+PUT /api/interview-setup 409
+  ✔ R7 after confirmation changing the interview setup is refused with 409 (1715.9994ms)
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+PATCH /api/applications/A01/status 200
+PATCH /api/applications/A02/status 200
+POST /api/campaign/close 200
+POST /api/schedule/generate 200
+POST /api/schedule/rows/A02/resolve 200
+PUT /api/schedule/rows/A05 200
+POST /api/schedule/save 200
+POST /api/schedule/confirm 200
+PATCH /api/applications/A01/status 409
+GET /api/applications/A01 200
+  ✔ R7 after confirmation changing an application is refused with 409 (1604.858ms)
+✔ R7 — then nothing changes (10605.6923ms)
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+PATCH /api/applications/A01/status 200
+PATCH /api/applications/A02/status 200
+POST /api/campaign/close 200
+POST /api/schedule/generate 200
+POST /api/schedule/rows/A02/resolve 200
+PUT /api/schedule/rows/A05 200
+POST /api/schedule/save 200
+POST /api/schedule/confirm 200
+POST /api/interviews/A01/assessment 403
+POST /api/interviews/A01/assessment 403
+POST /api/interviews/A01/assessment 403
+POST /api/interviews/A01/assessment 201
+▶ R8 — assessments
+  ✔ R8 only the assigned interviewer submits an assessment (1600.3422ms)
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+PATCH /api/applications/A01/status 200
+PATCH /api/applications/A02/status 200
+POST /api/campaign/close 200
+POST /api/schedule/generate 200
+POST /api/schedule/rows/A02/resolve 200
+PUT /api/schedule/rows/A05 200
+POST /api/schedule/save 200
+POST /api/schedule/confirm 200
+POST /api/interviews/A01/assessment 201
+POST /api/interviews/A01/assessment 409
+GET /api/interviews/A01 200
+  ✔ R8 an assessment is submitted once and cannot be replaced (1342.1649ms)
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+PATCH /api/applications/A01/status 200
+PATCH /api/applications/A02/status 200
+POST /api/campaign/close 200
+POST /api/schedule/generate 200
+POST /api/schedule/rows/A02/resolve 200
+PUT /api/schedule/rows/A05 200
+POST /api/schedule/save 200
+POST /api/schedule/confirm 200
+POST /api/interviews/A01/assessment 400
+GET /api/interviews/A01 200
+  ✔ R8 an assessment is checked: a score of 1-5, pass or fail, and comments (1740.9451ms)
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+PATCH /api/applications/A01/status 200
+PATCH /api/applications/A02/status 200
+POST /api/campaign/close 200
+POST /api/schedule/generate 200
+POST /api/schedule/rows/A02/resolve 200
+PUT /api/schedule/rows/A05 200
+POST /api/schedule/save 200
+POST /api/interviews/A01/assessment 404
+POST /api/schedule/confirm 200
+POST /api/interviews/A01/assessment 201
+  ✔ R8 an assessment is refused until the schedule is confirmed (1808.401ms)
+✔ R8 — assessments (6494.4857ms)
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+PATCH /api/applications/A01/status 200
+PATCH /api/applications/A02/status 200
+POST /api/campaign/close 200
+POST /api/schedule/generate 200
+POST /api/schedule/rows/A02/resolve 200
+PUT /api/schedule/rows/A05 200
+POST /api/schedule/save 200
+POST /api/schedule/confirm 200
+POST /api/interviews/A01/assessment 201
+POST /api/interviews/A02/assessment 201
+PUT /api/applications/A01/result 200
+GET /api/applications 200
+POST /api/applications/A01/result/publish 200
+GET /api/applications 200
+PUT /api/applications/A02/result 200
+POST /api/applications/A02/result/publish 200
+GET /api/applications 200
+GET /api/interviews/A01 200
+▶ R8 — results
+  ✔ R8 the Executive records Pass or Fail, publishes it, and the applicant sees it on that application (1836.6956ms)
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+PATCH /api/applications/A01/status 200
+PATCH /api/applications/A02/status 200
+POST /api/campaign/close 200
+POST /api/schedule/generate 200
+POST /api/schedule/rows/A02/resolve 200
+PUT /api/schedule/rows/A05 200
+POST /api/schedule/save 200
+POST /api/schedule/confirm 200
+PUT /api/applications/A01/result 200
+GET /api/notifications 200
+POST /api/applications/A01/result/publish 200
+GET /api/notifications 200
+GET /api/notifications 200
+  ✔ R8 publishing a result sends the applicant an in-app notification (1756.2331ms)
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+PATCH /api/applications/A01/status 200
+PATCH /api/applications/A02/status 200
+POST /api/campaign/close 200
+POST /api/schedule/generate 200
+POST /api/schedule/rows/A02/resolve 200
+PUT /api/schedule/rows/A05 200
+POST /api/schedule/save 200
+PUT /api/applications/A03/result 409
+POST /api/schedule/confirm 200
+PUT /api/applications/A03/result 200
+  ✔ R8 a result is refused until the schedule is confirmed (1671.3281ms)
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+PATCH /api/applications/A01/status 200
+PATCH /api/applications/A02/status 200
+POST /api/campaign/close 200
+POST /api/schedule/generate 200
+POST /api/schedule/rows/A02/resolve 200
+PUT /api/schedule/rows/A05 200
+POST /api/schedule/save 200
+POST /api/schedule/confirm 200
+PUT /api/applications/A06/result 409
+PUT /api/applications/A03/result 200
+  ✔ R8 an application with no interview has no result (1795.3238ms)
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+PATCH /api/applications/A01/status 200
+PATCH /api/applications/A02/status 200
+POST /api/campaign/close 200
+POST /api/schedule/generate 200
+POST /api/schedule/rows/A02/resolve 200
+PUT /api/schedule/rows/A05 200
+POST /api/schedule/save 200
+POST /api/schedule/confirm 200
+POST /api/applications/A01/result/publish 409
+PUT /api/applications/A01/result 200
+POST /api/applications/A01/result/publish 200
+PUT /api/applications/A01/result 409
+POST /api/applications/A01/result/publish 409
+GET /api/applications 200
+  ✔ R8 a published result cannot change, and nothing is published before a decision (1900.7088ms)
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+PATCH /api/applications/A01/status 200
+PATCH /api/applications/A02/status 200
+POST /api/campaign/close 200
+POST /api/schedule/generate 200
+POST /api/schedule/rows/A02/resolve 200
+PUT /api/schedule/rows/A05 200
+POST /api/schedule/save 200
+POST /api/schedule/confirm 200
+PUT /api/applications/A01/result 400
+  ✔ R8 a decision is checked: pass or fail (1740.5594ms)
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/auth/login 200
+PATCH /api/applications/A01/status 200
+PATCH /api/applications/A02/status 200
+POST /api/campaign/close 200
+POST /api/schedule/generate 200
+POST /api/schedule/rows/A02/resolve 200
+PUT /api/schedule/rows/A05 200
+POST /api/schedule/save 200
+POST /api/schedule/confirm 200
+PUT /api/applications/A01/result 403
+POST /api/applications/A01/result/publish 403
+PUT /api/applications/A01/result 403
+POST /api/applications/A01/result/publish 403
+PUT /api/applications/A01/result 200
+  ✔ R8 only the Executive records and publishes a result (1918.4932ms)
+✔ R8 — results (12620.5231ms)
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/applications 400
+GET /api/applications 200
+POST /api/auth/login 200
+POST /api/applications 201
+▶ S5 — CV uploads have limits
+  ✔ S5 a PDF of 5 MB plus one byte is refused and nothing is stored (1210.3277ms)
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/applications 400
+GET /api/applications 200
+POST /api/auth/login 200
+POST /api/applications 400
+POST /api/auth/login 200
+POST /api/applications 201
+  ✔ S5 an HTML file named cv.pdf sent as application/pdf is refused and nothing is stored (1252.1493ms)
+POST /api/auth/login 200
+POST /api/auth/login 200
+POST /api/applications 201
+POST /api/auth/login 200
+GET /api/applications/A09/cv 200
+  ✔ S5 a real PDF named ../../index.js is stored under a name the server makes up, inside UPLOAD_DIR (1180.1078ms)
+POST /api/auth/login 200
+POST /api/auth/login 200
+GET /api/applications/A01/cv 200
+GET /api/applications/A01/cv 200
+GET /api/applications/A01/cv 401
+POST /api/auth/login 200
+GET /api/applications/A01/cv 403
+POST /api/auth/login 200
+GET /api/applications/A01/cv 403
+GET /api/applications/A99/cv 404
+  ✔ S5 a stored CV is served as application/pdf, only to who may open it (1322.6054ms)
+✔ S5 — CV uploads have limits (4967.1475ms)
+✔ test\schedule-flow.js (313.7408ms)
+ℹ tests 94
+ℹ suites 17
+ℹ pass 94
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 108947.7765
+
+## git status after the gates, and client/dist against the committed files (line endings ignored)
+ M client/dist/assets/index-Do3KxG_x.js
+ M client/dist/assets/index-WBWyk4Y-.css
