@@ -128,7 +128,7 @@ The rules file was created on 2026-11-09 for PA#2, rewritten on 2026-11-30 for P
 | Reseeding the database (`npm run seed` wipes and reloads every table) | The person running the server, on their own machine | `AGENTS.md` check 5; the graders do the same before each contract file |
 | Confirming a schedule (campaign becomes read-only) | Not run by hand outside tests and the contract-check; the server refuses later changes with 409 | `docs/api/05-schedule.md`, tests R7 |
 | Putting a student's CV or personal data in a prompt or the seed | Never done: seed names and CVs are fictional | `AGENTS.md` never list; `.env.example` has no values |
-| Tagging `final` and building the zip | A person (TODO: name and date after it is done) | git tag, `SELF_ASSESSMENT_REPORT.md` |
+| Tagging `final` and building the zip | Tran Phuoc Tai, 7 December 2026: `git tag final` on `main` after the last pull request, then the two zips of the repository folder with `.git` | git tag, `SELF_ASSESSMENT_REPORT.md` |
 
 Work kept by hand:
 
