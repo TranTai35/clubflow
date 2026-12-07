@@ -67,7 +67,7 @@ Contract check (optional, not in CI): `npm run seed`, `npm start`, then in anoth
 
 Pre-commit hook: `git config core.hooksPath .githooks`.
 
-The output of all of these, run on a fresh clone of `main` at `0d58e7e` with an empty database, is in `checks/gates-final.txt`. The file says at its top how to check that the tag `final` changes nothing in `client/` or `server/` after that run.
+The output of all of these, run on a fresh clone of `main` at `769395e` (PR #40, the last change to `server/`) with an empty database, is in `checks/gates-final.txt`. The file says at its top how to check that the tag `final` changes nothing in `client/` or `server/` after that run.
 
 ## 4. Rules file timeline
 
