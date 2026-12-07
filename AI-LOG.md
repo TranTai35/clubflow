@@ -414,3 +414,11 @@ Trần Phước Tài ran the real Vite build on his machine (entry 8).
   2. *Lint and Prettier not runnable at first.* `npm run format:check` and `npm run lint` failed with "not recognized" because Tài's `client/node_modules` was installed before the gates were added; `npm ci --ignore-scripts` fixed it, and `BACKEND.md` section 2 now has that step.
   3. *A search term that proved nothing.* `Student` matches every demo e-mail, so the list did not shrink; the check of the filter used `Linh` instead.
 - **Checks** — By Tài: after `npm ci --ignore-scripts`, `npm run format:check` and `npm run lint` clean, `npm run build`. In the browser against the real server (assistant): typing sets `?q=` after about a second, clearing removes it, typing on page 2 drops `page`, opening and closing an application keeps the search and the filters. CI runs #71 and #72 on `166e278` are green; no test, `docs/api` or seed changed.
+
+### 10. Rules file: never weaken a gate (2026-12-07, commit `b18f2b2`)
+
+- **Tool** — Claude in claude.ai, as in entry 9.
+- **Request** — "thêm dòng AGENTS", after the assistant had offered a line for the gates in `AGENTS.md`.
+- **Changed** — `AGENTS.md`: one line in the "Never" list (no `eslint-disable`, no rule turned off, no Prettier ignore, no `continue-on-error`; an exception needs its reason in `HARNESS.md` and the commit message first), and check 4 now lists `npm run format:check`, `npm run lint` and `npm run build`. `HARNESS.md` section 4 has the new row.
+- **Rejected or corrected** — Entry 9 was written before this line existed and says nothing about a rule; this entry is the correction, not an edit of entry 9. The assistant also dropped its idea of adding the same text to the server "Never" list, which already forbids `.skip`, `.only` and `todo`.
+- **Checks** — `git diff --ignore-cr-at-eol -- AGENTS.md` shows only those two changes; no code, test, gate or `docs/api` file changed.

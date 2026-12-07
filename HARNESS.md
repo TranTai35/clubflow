@@ -71,15 +71,16 @@ The output of all of these on tag `final` is in `checks/gates-final.txt`. TODO: 
 
 ## 4. Rules file timeline
 
-The rules file is `AGENTS.md`. Three commits changed it.
+The rules file is `AGENTS.md`. Four commits changed it.
 
 | Date | Commit | Change | Why |
 | --- | --- | --- | --- |
 | 2026-11-09 | `0f8bb45` | Created: seven lines for the PA#2 static prototype (plain HTML and CSS, mobile first, landmarks, labels, no dependencies) | Team decision at the start of PA#2 |
 | 2026-11-30 | `4f8641a` | Rewritten for React: stack, the contract as the source of truth, a never list (no edits to `docs/api/` or `mock/`, no endpoint outside the contract, relative `/api` only, no data in components, three data states, no new dependency), screens rules, checks before a commit | PA#3 start; written from the PA#3 rubric (`AI-LOG.md` PA#3 entry 4) |
 | 2026-12-06 | `c8601bf` | Added "Server (PA#4)" (stack, order of checks 401/403/404/409/400, tests, red-then-green order), "Server: never" (never change a test, `docs/api` or the seed to make something pass; no string-built SQL; no fallback secret; no bare `cors()`; ownership rules; PDF `%PDF-` and 5 MB; no `.skip`/`.only`/`todo`; never commit `.env`) and check 5 (`npm test`, then contract-check one file at a time) | `AI-LOG.md` PA#4 entries 2 and 5 (the `JWT_SECRET` fallback and CORS findings, tests run one file at a time, tests not weakened), the incident in section 5.4, PA#4 rubric |
+| 2026-12-07 | `b18f2b2` | Added to "Never": a gate is never made to pass by weakening it (no `eslint-disable`, no rule turned off, no Prettier ignore, no `continue-on-error`); an exception needs its reason in `HARNESS.md` and the commit message first. Check 4 now lists `npm run format:check`, `npm run lint` and `npm run build` | The ESLint incidents of section 5.1 and the removal of the last `eslint-disable` (`4b16c03`, `AI-LOG.md` entry 9) |
 
-Honest note: the rules file was changed only three times and the last change came at the end of PA#4. TODO: the team decides whether to add a line for the PA#5 gates (for example "never turn off a lint rule or add `eslint-disable`") before submitting; the commit would be listed here.
+The rules file was created on 2026-11-09 for PA#2, rewritten on 2026-11-30 for PA#3, and extended on 2026-12-06 (the server) and 2026-12-07 (the gates). The last two rows trace to `AI-LOG.md` PA#4 entries 2 and 5, section 5.4, and section 5.1 with entry 9.
 
 ## 5. Self-review
 
