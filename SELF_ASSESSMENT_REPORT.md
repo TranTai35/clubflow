@@ -4,12 +4,12 @@ Team: Trần Phước Tài (24127119), Nguyễn Đặng Hoàng Khang (24127410),
 Final commit: the tag `final`. The earlier reports (PA#2, PA#3) are in the history of this file.
 
 Both milestones are handed in with the same repository folder. The PA#4 zip is named
-`24127119-24127410-24127476_86.zip` and the PA#5 zip `24127119-24127410-24127476_82.zip`; each number is the total of
+`24127119-24127410-24127476_88.zip` and the PA#5 zip `24127119-24127410-24127476_82.zip`; each number is the total of
 its own table below.
 
 ## PA#4: Express back end
 
-**Final self-assessed total: 86/100**
+**Final self-assessed total: 88/100**
 
 | # | Criterion | Points claimed | Evidence and rationale |
 |---|---|---:|---|
@@ -17,13 +17,13 @@ its own table below.
 | 2 | The rules R1–R8 | 14/15 | One test group per rule, named with its id (`server/test/`), each sending real HTTP requests; R1–R4 `b332814`…`43a68b2`, R5–R8 `9d9bcf3`…`2a10ef1`. The checks of `BACKEND.md` § 5 were run on a fresh seed (`AI-LOG.md` PA#4 entry 8). Held back: § 9 lists that the draft does not follow a later change of the interview setup. |
 | 3 | The whole flow on the real API | 8/10 | C1–C11 walked in the built `client/dist/` on the real server with the demo accounts; the data was still there after a server restart; a changed `JWT_SECRET` sent the browser to sign-in (`AI-LOG.md` PA#4 entry 8). Held back: after a confirmed schedule the **Regenerate draft** button is still shown and the 409 gives no message on screen; after switching account the app returns to `/applications/A01` and shows an error. Both are in entry 8 and were not fixed. |
 | 4 | Structure, database and seed | 5/5 | `server/src/` split into modules with one `config.js` that reads the environment; `server/db/schema.sql`; `npm run seed` run twice gives the same state (entry 8); only `DATABASE_URL` finds the database. |
-| 5 | Sign-in, JWT and roles | 7/10 | Passwords hashed with bcryptjs, same answer for a wrong password and an unknown e-mail, role read from the token, tests for a missing, wrong-secret, `alg: none`, expired and edited token (`server/test/auth.test.js`). Held back: the token lives 7 days (`LIFETIME` in `server/src/auth.js`), and the rubric asks for at most 24 hours. |
+| 5 | Sign-in, JWT and roles | 9/10 | Passwords hashed with bcryptjs, same answer for a wrong password and an unknown e-mail, role read from the token, tests for a missing, wrong-secret, `alg: none`, expired and edited token (`server/test/auth.test.js`). The token expires 12 hours after sign-in (`LIFETIME` in `server/src/auth.js`); the test `the token expires within 24 hours of sign-in` was committed red first, then the code (`AI-LOG.md` PA#4 entry 11). Held back: the front end keeps the token until it is refused, and there is no sign-out endpoint, so a token cannot be revoked before it expires. |
 | 6 | The five security flaws S1–S5 | 14/15 | S1 queries take request data as `$n` parameters; S2 no fallback secret, the server exits with code 1 without `JWT_SECRET` (`server/src/config.js`, checked by hand in entry 8 after a wrong first attempt); S3 CORS only for the origin in `CORS_ORIGIN` (`server/src/app.js`); S4 ownership checks and the note hidden; S5 `%PDF-` check, size limit, stored name made up, served as `application/pdf`. Secret search over all branches and commits: clean (entry 8). Held back: one point for the gaps we did not probe with our own requests beyond the tests. |
 | 7 | Tests | 8/10 | `npm test` passes: 94 tests, 94 pass, 0 fail, 0 skipped, 0 todo (`checks/gates-final.txt`), also in CI (the `Server tests` job). R1–R4, S5 and R5–R8 were written first and committed red (`07be7b4`…`7e183a8`, `8c9da4b`…`a9bdc2c`, messages end in "(red)"). Held back: the tests of S1–S4 (`dd51f92`) came after the code (`754b3bd`, `3d27ded`), and two test commits changed existing tests (`73bc3fa` seeds in `before()`, `8a689f7` checks S2 and S3 by behaviour); both are explained in `AI-LOG.md` PA#4 entries 2–4. |
 | 8 | The brief and the rules file | 4/5 | `brief.md` holds the prompts for PA#4; `AGENTS.md` has "Server (PA#4)" and "Server: never" (`c8601bf`). Held back: the detailed working brief was written by the assistant from the rubric, which `brief.md` says plainly. |
 | 9 | AI-LOG.md | 9/10 | `## PA#4` has ten entries by all three members, each with tool, request, Changed and Rejected; wrong results are recorded with the check that caught them (entry 5 and 6 for the tests, entry 8 for the wrong S2 check and the unusable first clone). |
 | 10 | Commit history | 4/5 | Tests before code for R1–R8 and S5, one commit per rule, messages say what changed, each member under their own name. Held back: the S1–S4 commits mix tests and code across a few commits. |
-| | **Total** | **86/100** | |
+| | **Total** | **88/100** | |
 
 ## PA#5: Harness and AI dossier
 
@@ -41,7 +41,6 @@ its own table below.
 
 ## What we did not manage
 
-- The token lives 7 days; the rubric asks for 24 hours at most.
 - The S1–S4 tests were written after the code, not before it.
 - The draft schedule does not follow a later change of the interview setup (`BACKEND.md` § 9).
 - After a confirmed schedule the **Regenerate draft** button is still shown with no message; after an account switch the app returns to an application the new user may not open.

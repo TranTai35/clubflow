@@ -422,3 +422,12 @@ Trần Phước Tài ran the real Vite build on his machine (entry 8).
 - **Changed** — `AGENTS.md`: one line in the "Never" list (no `eslint-disable`, no rule turned off, no Prettier ignore, no `continue-on-error`; an exception needs its reason in `HARNESS.md` and the commit message first), and check 4 now lists `npm run format:check`, `npm run lint` and `npm run build`. `HARNESS.md` section 4 has the new row.
 - **Rejected or corrected** — Entry 9 was written before this line existed and says nothing about a rule; this entry is the correction, not an edit of entry 9. The assistant also dropped its idea of adding the same text to the server "Never" list, which already forbids `.skip`, `.only` and `todo`.
 - **Checks** — `git diff --ignore-cr-at-eol -- AGENTS.md` shows only those two changes; no code, test, gate or `docs/api` file changed.
+
+### 11. Token lifetime: 7 days to 12 hours (2026-12-07, commits `7c2cc06`, `aea81d3`, `7dd4f0e`)
+
+- **Tool** — Claude in claude.ai, as in entry 10.
+- **Request** — Found while scoring PA#4 against its rubric: "sửa token" (fix the token lifetime), after the assistant had pointed out that the token lives 7 days and the rubric allows at most 24 hours.
+- **Changed** — In this order, each its own commit: `7c2cc06` adds the test `the token expires within 24 hours of sign-in` to `server/test/auth.test.js` (no existing test touched); `aea81d3` sets `LIFETIME = '12h'` in `server/src/auth.js`; `7dd4f0e` changes the sentence in `BACKEND.md` section 9. Entry 2 above still says 7 days; it was true when written and is not edited, this entry is the correction.
+- **Rejected or corrected** — The 7 days were the assistant's own choice in issue #13 (entry 2), and entry 7 checked the number in `BACKEND.md` against the code but not against the rubric, so nobody compared it with the 24-hour limit until the self-assessment. The first version of the PA#4 self-assessment gave this criterion 7/10 for it.
+- **Checks** — Red first: `node --test test/auth.test.js` failed only the new test, with `exp is 604800 s after iat; the limit is 86400 s`, and the other 26 passed. After `aea81d3`: the file passes 27/27 and `npm test` gives 95 tests, 95 pass, 0 fail, 0 skipped, 0 todo. `git diff` of `server/test` shows only the 8 added lines. `checks/gates-final.txt` was run again on a fresh clone of the merged commit, because `server/` changed after the first run.
+
