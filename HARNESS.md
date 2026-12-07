@@ -138,7 +138,7 @@ Work kept by hand:
 
 Secrets: no `.env` was ever committed. A search of every commit (`git log --all -p -G'JWT_SECRET=...'`) finds only the placeholder in `server/.env.example`, a random secret generated at run time in `.github/workflows/ci.yml`, and a local-only example password in `BACKEND.md` (documentation and tests also name the variable, with no real value). Searched again on 7 December 2026 over every branch, at commit `ed16626`: the only `.env` file ever added is `server/.env.example`.
 
-Left as is: 14 older commits on `main` carry assistant `Co-Authored-By`/`Claude-Session` trailers (eight of Khang's PR #12, six of Tài's PA#3 work, 30 November to 2 December). Tài decided on 7 December 2026 not to rewrite history for them, because the PA#5 rubric does not ask for it and rewriting five shared commits once (`AI-LOG.md` PA#4 entry 3) needed everyone's agreement. No commit made after those carries such a trailer. TODO: Khang and Nhân confirm.
+Left as is: 14 older commits on `main` carry assistant `Co-Authored-By`/`Claude-Session` trailers (eight of Khang's PR #12, six of Tài's PA#3 work, 30 November to 2 December). Tài decided on 7 December 2026 not to rewrite history for them, because the PA#5 rubric does not ask for it and rewriting five shared commits once (`AI-LOG.md` PA#4 entry 3) needed everyone's agreement. No commit made after those carries such a trailer. Khang confirmed this decision on 7 December 2026 (in the chat with the assistant). TODO: Nhân confirms.
 
 ## 7. What we would change
 
