@@ -57,11 +57,24 @@ CI uses the `postgres:17` image) with an empty database named `clubflow`.
    npm start
    npm test
    ```
-6. Once per clone, so `git commit` runs the pre-commit hook (Prettier and ESLint for `client/`):
+6. Install the front end's packages once, from the repository root. The pre-commit hook and the client
+   gates (Prettier, ESLint, build) need them; a `client/node_modules` made before the gates were added
+   has no `prettier` or `eslint` ("'prettier' is not recognized"), so run it again after pulling:
+
+   ```
+   cd client
+   npm ci --ignore-scripts
+   cd ..
+   ```
+7. Once per clone, so `git commit` runs the pre-commit hook (Prettier and ESLint for `client/`):
 
    ```
    git config core.hooksPath .githooks
    ```
+
+The gates, each from its own folder: in `client/` run `npm run format:check`, `npm run lint` and
+`npm run build`; in `server/` run `npm test`. CI runs the same commands (Node 24 for the client, Node 22
+and an empty PostgreSQL 17 for the server).
 
 `.env` is ignored by git; never commit it. The only file that is committed is `.env.example`, which holds
 placeholders.
